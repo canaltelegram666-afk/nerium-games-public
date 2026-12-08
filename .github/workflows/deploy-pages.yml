@@ -1,9 +1,11 @@
-name: Publish compiled NERIUM Games
+name: Publish NERIUM Games
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
 
 permissions:
   contents: read
@@ -15,28 +17,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout private NERIUM source
+        uses: actions/checkout@v4
+        with:
+          repository: canaltelegram666-afk/juegosneriumchannel
+          # Temporary until PR #10 is merged; then change this to main.
+          ref: github-pages-migration
+          token: ${{ secrets.NERIUM_SOURCE_TOKEN }}
+          path: source
+          persist-credentials: false
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
-      - name: Download compiled site from the private build
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Cookie Defense dependencies
+        working-directory: source/cookie-defense_-holiday-siege
+        run: npm install --no-audit --no-fund
+
+      - name: Check TypeScript
+        working-directory: source/cookie-defense_-holiday-siege
+        run: npm run lint
+
+      - name: Build Cookie Defense
+        working-directory: source/cookie-defense_-holiday-siege
         env:
-          ARTIFACT_URL: "${{ vars.NERIUM_BUILD_ARTIFACT_URL || '' }}"
-          INITIAL_ARTIFACT_URL: "https://sdmntprdenmarkeast.oaiusercontent.com/files/00000000-c3fc-8210-aed8-d74e0dee1c4e/raw?se=2026-12-08T14%3A03%3A12Z&sp=r&sv=2026-06-06&sr=b&scid=c2618cf6-d54d-5fdd-be48-c0f97b52bee6&skoid=3804227d-1b52-417d-afd9-9ffbb50fa53e&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-08T08%3A20%3A29Z&ske=2026-12-09T08%3A20%3A29Z&sks=b&skv=2026-06-06&sig=/uAY38ipE%2Be1MjPBHDKaVt28ESogxWtxkUe5ZOyK72w%3D"
+          VITE_API_BASE_URL: https://cookie-defense-api.canaltelegram666.workers.dev
+        run: npm run build
+
+      - name: Assemble NERIUM V6 and Cookie Defense
         run: |
-          set -euo pipefail
-          DOWNLOAD_URL="${ARTIFACT_URL:-$INITIAL_ARTIFACT_URL}"
-          curl --fail --location --retry 5 --retry-delay 5 "$DOWNLOAD_URL" --output /tmp/nerium-pages.zip
-          mkdir -p /tmp/nerium-pages _site
-          unzip -q /tmp/nerium-pages.zip -d /tmp/nerium-pages
-          tar -xf /tmp/nerium-pages/artifact.tar -C _site
+          cd source
+          node scripts/build-pages.mjs
+          mkdir -p _site/cookie-defense
+          cp -R cookie-defense_-holiday-siege/dist/. _site/cookie-defense/
+          touch _site/.nojekyll
           test -f _site/index.html
           test -f _site/flor/index.html
           test -f _site/mascota/index.html
@@ -47,8 +69,15 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: source/_site
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
