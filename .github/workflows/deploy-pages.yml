@@ -1,0 +1,54 @@
+name: Publish compiled NERIUM Games
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Download compiled site from the private build
+        env:
+          ARTIFACT_URL: "${{ vars.NERIUM_BUILD_ARTIFACT_URL || '' }}"
+          INITIAL_ARTIFACT_URL: "https://sdmntprdenmarkeast.oaiusercontent.com/files/00000000-c3fc-8210-aed8-d74e0dee1c4e/raw?se=2026-12-08T14%3A03%3A12Z&sp=r&sv=2026-06-06&sr=b&scid=c2618cf6-d54d-5fdd-be48-c0f97b52bee6&skoid=3804227d-1b52-417d-afd9-9ffbb50fa53e&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-08T08%3A20%3A29Z&ske=2026-12-09T08%3A20%3A29Z&sks=b&skv=2026-06-06&sig=/uAY38ipE%2Be1MjPBHDKaVt28ESogxWtxkUe5ZOyK72w%3D"
+        run: |
+          set -euo pipefail
+          DOWNLOAD_URL="${ARTIFACT_URL:-$INITIAL_ARTIFACT_URL}"
+          curl --fail --location --retry 5 --retry-delay 5 "$DOWNLOAD_URL" --output /tmp/nerium-pages.zip
+          mkdir -p /tmp/nerium-pages _site
+          unzip -q /tmp/nerium-pages.zip -d /tmp/nerium-pages
+          tar -xf /tmp/nerium-pages/artifact.tar -C _site
+          test -f _site/index.html
+          test -f _site/flor/index.html
+          test -f _site/mascota/index.html
+          test -f _site/cookie-defense/index.html
+          grep -q 'Cookie Defense' _site/index.html
+          grep -q '/nerium-games-public/cookie-defense/' _site/cookie-defense/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
