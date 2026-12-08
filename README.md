@@ -10,7 +10,7 @@ Cada juego mantiene su propia cuenta independiente:
 - **Flor de la Muerte:** temporalmente en mantenimiento mientras se prepara su nueva etapa.
 - **Dragón del Grupo:** registro y acceso propios, con nombre visible, contraseña y avatar.
 
-Los perfiles permiten elegir un icono o subir una imagen. Telegram continúa disponible en Flor y Dragón para quienes ya lo utilizan.
+Los perfiles permiten elegir un icono o subir una imagen, muestran el usuario fijo y el correo asociado para recuperación. Telegram ya no se utiliza como método de acceso.
 
 ## Reinicio integral
 El progreso, las cuentas y las puntuaciones de los tres juegos se han reiniciado. Los servicios generales de NERIUM se conservan. Flor permanece en mantenimiento.
