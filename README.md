@@ -11,5 +11,8 @@ Cada juego mantiene su propia cuenta independiente:
 
 Los perfiles permiten elegir un icono o subir una imagen. Telegram continúa disponible en Flor y Dragón para quienes ya lo utilizan.
 
+## API y datos
+Cookie Defense utiliza su Cloudflare Worker como API y Neon para cuentas, perfiles, puntuaciones y progreso. Flor y Dragón también utilizan sus Workers y Neon; los secretos no se publican en este repositorio.
+
 ## Publicación
 GitHub Actions obtiene la fuente privada, compila los juegos y publica el resultado en GitHub Pages. Este repositorio contiene únicamente el sitio público compilado y su workflow; no contiene credenciales ni datos de cuentas.
