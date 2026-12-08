@@ -32,7 +32,7 @@ Cookie Defense utiliza su Cloudflare Worker como API y Neon para cuentas, perfil
 
 ## Navegación y compatibilidad
 
-- El menú oficial se abre mediante un enlace web normal, no como Telegram Mini App.
+- El menú oficial se abre mediante un enlace web normal, no como Telegram Mini App. La compilación sustituye también la antigua portada archivada por el HTML adaptable mantenido en la fuente privada.
 - El diseño del portal se adapta a ordenador, tablet y móvil: tres columnas en escritorio, dos en tablet y una en móvil.
 - Los juegos se abren en sus rutas web oficiales dentro del mismo sitio.
 
