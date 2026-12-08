@@ -14,7 +14,7 @@ Los perfiles permiten elegir un icono o subir una imagen. Los datos y las contra
 
 ## Recuperación de contraseña
 
-Al crear una cuenta se genera un **código personal de recuperación** de un solo uso. El jugador debe guardarlo fuera del juego. Para restablecer la contraseña se introduce el nombre de usuario, el código y una contraseña nueva.
+Al crear una cuenta se genera un **código personal de recuperación** de 48 caracteres, de un solo uso, que se muestra una sola vez. El jugador debe guardarlo fuera del juego. Para restablecer la contraseña se introduce el nombre de usuario, el código y una contraseña nueva.
 
 Después de usarlo, el código anterior queda invalidado y el sistema entrega uno nuevo. Los códigos se almacenan mediante hash en Neon. Tras cinco intentos incorrectos, la recuperación de esa cuenta se bloquea temporalmente durante 15 minutos.
 
