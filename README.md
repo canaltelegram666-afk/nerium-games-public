@@ -1,5 +1,7 @@
 # NERIUM Games
 
+**Única dirección oficial:** https://canaltelegram666-afk.github.io/nerium-games-public/
+
 Sitio público de juegos NERIUM, compilado desde el repositorio privado.
 
 ## Cuentas y perfiles
