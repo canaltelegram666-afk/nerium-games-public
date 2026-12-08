@@ -30,6 +30,12 @@ El progreso, las cuentas y las puntuaciones de los tres juegos se han reiniciado
 
 Cookie Defense utiliza su Cloudflare Worker como API y Neon para cuentas, perfiles, puntuaciones y progreso. Flor y Dragón también utilizan sus Workers y Neon; los secretos no se publican en este repositorio.
 
+## Navegación y compatibilidad
+
+- El menú oficial se abre mediante un enlace web normal, no como Telegram Mini App.
+- El diseño del portal se adapta a ordenador, tablet y móvil: tres columnas en escritorio, dos en tablet y una en móvil.
+- Los juegos se abren en sus rutas web oficiales dentro del mismo sitio.
+
 ## Publicación
 
 GitHub Actions obtiene la fuente privada, compila los juegos y publica el resultado en GitHub Pages. Este repositorio contiene únicamente el sitio público compilado y su workflow; no contiene credenciales ni datos de cuentas.
