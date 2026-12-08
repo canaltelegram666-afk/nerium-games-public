@@ -10,7 +10,7 @@ Cada juego utiliza una cuenta independiente mediante nombre de usuario y contras
 
 - **Cookie Defense:** cuenta propia, nombre visible editable, usuario fijo, cambio de contraseña y avatar.
 - **Flor de la Muerte:** temporalmente en mantenimiento; se puede administrar la cuenta mientras el juego permanece cerrado.
-- **Dragón del Grupo:** cuenta propia, nombre visible, contraseña, avatar y marcos de clasificación.
+- **Dragón del Grupo:** temporalmente en mantenimiento; se puede administrar la cuenta desde su pantalla de mantenimiento.
 
 Los perfiles permiten elegir un icono o subir una imagen. Los datos y las contraseñas se guardan en Neon; las contraseñas se almacenan mediante hash.
 
