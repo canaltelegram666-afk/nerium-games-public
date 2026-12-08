@@ -23,3 +23,10 @@ Cookie Defense utiliza su Cloudflare Worker como API y Neon para cuentas, perfil
 
 ## Publicación
 GitHub Actions obtiene la fuente privada, compila los juegos y publica el resultado en GitHub Pages. Este repositorio contiene únicamente el sitio público compilado y su workflow; no contiene credenciales ni datos de cuentas.
+
+
+## Marcos de clasificación
+Los tres primeros puestos del ranking global histórico desbloquean un marco permanente para el avatar: **oro** (1.º), **plata** (2.º) y **bronce** (3.º). El jugador puede equipar cualquiera de los marcos que haya conseguido.
+
+## Contacto
+NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores contactan mediante el grupo oficial. El correo personal de cada jugador se utiliza únicamente para verificación y recuperación automática de la cuenta.
