@@ -39,3 +39,5 @@ Los tres primeros puestos del ranking global histórico desbloquean un marco per
 ## Contacto
 
 NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores contactan mediante el grupo oficial.
+
+Última actualización: 8 de diciembre de 2026.
