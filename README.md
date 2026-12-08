@@ -1,7 +1,15 @@
-# NERIUM Games — public deployment
+# NERIUM Games
 
-This repository is the public GitHub Pages deployment controller for NERIUM Games.
+Sitio público de juegos NERIUM, compilado desde el repositorio privado.
 
-The application source remains in the private `juegosneriumchannel` repository. GitHub Actions reads that private source using the repository secret `NERIUM_SOURCE_TOKEN`, builds the static site, and publishes the compiled output to GitHub Pages.
+## Cuentas y perfiles
+Cada juego mantiene su propia cuenta independiente:
 
-The public site contains the NERIUM menu, Flor de la Muerte, Dragón del Grupo, and Cookie Defense. User accounts and game progress are handled by the existing backend services; private database credentials are not included in this repository.
+- **Cookie Defense:** usuario fijo, nombre visible editable, cambio de contraseña y avatar.
+- **Flor de la Muerte:** registro y acceso propios, con nombre visible, contraseña y avatar.
+- **Dragón del Grupo:** registro y acceso propios, con nombre visible, contraseña y avatar.
+
+Los perfiles permiten elegir un icono o subir una imagen. Telegram continúa disponible en Flor y Dragón para quienes ya lo utilizan.
+
+## Publicación
+GitHub Actions obtiene la fuente privada, compila los juegos y publica el resultado en GitHub Pages. Este repositorio contiene únicamente el sitio público compilado y su workflow; no contiene credenciales ni datos de cuentas.
