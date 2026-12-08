@@ -16,7 +16,7 @@ Los perfiles permiten elegir un icono o subir una imagen. Telegram continúa dis
 El progreso, las cuentas y las puntuaciones de los tres juegos se han reiniciado. Los servicios generales de NERIUM se conservan. Flor permanece en mantenimiento.
 
 ## Correo y recuperación
-La recuperación de contraseña está preparada mediante enlaces temporales. Para activarla hay que configurar en los tres Workers las variables secretas `RESEND_API_KEY` y `EMAIL_FROM` con una cuenta y un remitente verificado de Resend.
+El correo se solicita al crear la cuenta y se utiliza para recuperar la contraseña; al iniciar sesión se puede usar el nombre de usuario. La recuperación de contraseña está preparada mediante enlaces temporales. Para activarla hay que configurar en los tres Workers las variables secretas `RESEND_API_KEY` y `EMAIL_FROM` con una cuenta y un remitente verificado de Resend.
 
 ## API y datos
 Cookie Defense utiliza su Cloudflare Worker como API y Neon para cuentas, perfiles, puntuaciones y progreso. Flor y Dragón también utilizan sus Workers y Neon; los secretos no se publican en este repositorio.
