@@ -53,3 +53,9 @@ Los tres primeros puestos del ranking global histórico desbloquean un marco per
 NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores contactan mediante el grupo oficial.
 
 Última actualización: 9 de diciembre de 2026.
+
+## Último ajuste de equilibrio
+
+- Se retira el modo Contrarreloj; la campaña diaria queda como única modalidad de minijuegos.
+- Se mantiene la evolución con el coste de XP multiplicado por cuatro.
+- La API bloquea las recompensas de versiones antiguas que intenten seguir usando Contrarreloj.
