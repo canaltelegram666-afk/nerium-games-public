@@ -42,7 +42,7 @@ GitHub Actions obtiene la fuente privada, compila los juegos y publica el result
 
 ## Clasificación de Dragón
 
-El ranking global, semanal y de rachas consolida las entradas por nombre de usuario normalizado. La evolución del dragón usa una curva de 500 XP × nivel²: el nivel 7 requiere 18.000 XP acumulados del grupo. Cada jugador aparece una sola vez, también cuando el perfil propio ya está incluido en los datos recibidos del servidor. Las posiciones, la paginación y las recompensas de podio se calculan sobre jugadores únicos.
+El ranking global, semanal y de rachas consolida las entradas por nombre de usuario normalizado. La evolución del dragón usa una curva de 500 XP × nivel²: el nivel 7 requiere 18.000 XP acumulados del grupo. Los XP ya obtenidos por los jugadores se conservan. Cada jugador aparece una sola vez, también cuando el perfil propio ya está incluido en los datos recibidos del servidor. Las posiciones, la paginación y las recompensas de podio se calculan sobre jugadores únicos.
 
 ## Marcos de clasificación
 
