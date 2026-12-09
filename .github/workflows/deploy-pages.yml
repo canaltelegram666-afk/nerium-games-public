@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: canaltelegram666-afk/juegosneriumchannel
-          # Temporary until PR #10 is merged; then change this to main.
+          # Use the validated private source branch until PR #10 is merged.
           ref: github-pages-migration
           token: ${{ secrets.NERIUM_SOURCE_TOKEN }}
           path: source
@@ -108,3 +108,16 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published Dragon game and account API
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error "${PAGE_URL}mascota/" -o /tmp/dragon.html; then
+              break
+            fi
+            sleep 5
+          done
+          grep -q '<title>Dragón del Grupo' /tmp/dragon.html
+          curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"ready":true'
