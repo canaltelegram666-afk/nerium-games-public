@@ -42,7 +42,7 @@ GitHub Actions obtiene la fuente privada, compila los juegos y publica el result
 
 ## Clasificación de Dragón
 
-El ranking global, semanal y de rachas consolida las entradas por nombre de usuario normalizado. Se han afinado los retos de memoria y la búsqueda de runas del dragón; se valida el reinicio semanal y el bloqueo visual de los minijuegos diarios. Cada jugador aparece una sola vez, también cuando el perfil propio ya está incluido en los datos recibidos del servidor. Las posiciones, la paginación y las recompensas de podio se calculan sobre jugadores únicos.
+El ranking global, semanal y de rachas consolida las entradas por nombre de usuario normalizado. Se han afinado los retos de memoria y la búsqueda de runas del dragón; se valida el ciclo semanal UTC y el cálculo de puntos del grupo. Cada jugador aparece una sola vez, también cuando el perfil propio ya está incluido en los datos recibidos del servidor. Las posiciones, la paginación y las recompensas de podio se calculan sobre jugadores únicos.
 
 ## Marcos de clasificación
 
