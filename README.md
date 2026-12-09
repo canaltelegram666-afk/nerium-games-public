@@ -69,3 +69,4 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Compartir logros del Dragón publicará el reconocimiento en el tema Dinámicas mediante NERIUM COMUNITY.
 - El botón «Compartir mis logros» del Dragón usa la plantilla competitiva de NERIUM COMUNITY.
 - Las publicaciones de logros muestran el XP, el título equipado y la liga vigente del jugador.
+- «Compartir mis logros» publica el XP acumulado, el título equipado y la liga en el tema Dinámicas, mediante NERIUM COMUNITY.
