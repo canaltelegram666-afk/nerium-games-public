@@ -42,7 +42,7 @@ GitHub Actions obtiene la fuente privada, compila los juegos y publica el result
 
 ## Clasificación de Dragón
 
-El ranking global, semanal y de rachas consolida las entradas por nombre de usuario normalizado. La escala competitiva y la progresión del dragón se han reajustado; se están afinando los minijuegos. Cada jugador aparece una sola vez, también cuando el perfil propio ya está incluido en los datos recibidos del servidor. Las posiciones, la paginación y las recompensas de podio se calculan sobre jugadores únicos.
+El ranking global, semanal y de rachas consolida las entradas por nombre de usuario normalizado. La progresión competitiva, la evolución del dragón y los minijuegos están en actualización. Cada jugador aparece una sola vez, también cuando el perfil propio ya está incluido en los datos recibidos del servidor. Las posiciones, la paginación y las recompensas de podio se calculan sobre jugadores únicos.
 
 ## Marcos de clasificación
 
