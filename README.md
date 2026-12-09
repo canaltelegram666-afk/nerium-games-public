@@ -66,5 +66,5 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Logros de XP actualizados a la nueva escala: 600 XP para Primera Chispa, 5.000 XP para Plata y 13.000 XP para Oro Solar.
 - Límite de cinco duelos completados por jugador y día, con contador diario reiniciado en UTC.
 - El contador de duelos diarios se conserva en el perfil y vuelve a cero con el cambio de día UTC.
-- El botón «Compartir mis logros» publica en el tema Dinámicas el XP total acumulado, el título equipado y la liga vigente, con acceso al menú oficial de juegos.
+- El botón «Compartir mis logros» publica en el tema Dinámicas el XP total acumulado, el título equipado y la liga vigente, con acceso al menú oficial de juegos; si falla, muestra el motivo.
 
