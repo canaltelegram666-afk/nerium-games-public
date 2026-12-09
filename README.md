@@ -59,3 +59,4 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Se retira el modo Contrarreloj; la campaña diaria queda como única modalidad de minijuegos.
 - Se mantiene la evolución con el coste de XP multiplicado por cuatro.
 - La API bloquea las recompensas de versiones antiguas que intenten seguir usando Contrarreloj.
+- La campaña diaria muestra únicamente su progreso diario; no quedan rondas ilimitadas.
