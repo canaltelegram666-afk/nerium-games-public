@@ -60,3 +60,8 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Se mantiene la evolución con el coste de XP multiplicado por cuatro.
 - La API bloquea las recompensas de versiones antiguas que intenten seguir usando Contrarreloj.
 - La campaña diaria muestra únicamente su progreso diario; no quedan rondas ilimitadas.
+
+## Ajustes de competición del Dragón
+
+- Logros de XP actualizados a la nueva escala: 600 XP para Primera Chispa, 5.000 XP para Plata y 13.000 XP para Oro Solar.
+- Límite de cinco duelos completados por jugador y día, con contador diario reiniciado en UTC.
