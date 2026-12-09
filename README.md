@@ -67,3 +67,4 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Límite de cinco duelos completados por jugador y día, con contador diario reiniciado en UTC.
 - El contador de duelos diarios se conserva en el perfil y vuelve a cero con el cambio de día UTC.
 - Compartir logros del Dragón publicará el reconocimiento en el tema Dinámicas mediante NERIUM COMUNITY.
+- El botón «Compartir mis logros» del Dragón usa la plantilla competitiva de NERIUM COMUNITY.
