@@ -89,6 +89,7 @@ jobs:
           grep -R -q 'Código personal de recuperación' _site/mascota/assets
           grep -R -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/assets
           grep -R -q 'Podio · Oro' _site/mascota/assets
+          grep -R -q 'avatar_data_url' _site/mascota/assets
           ! grep -R -q 'telegram-web-app.js' _site/mascota
           ! grep -R -q 'window.Telegram' _site/mascota
           ! grep -R -q 'nerium-juegos-dbed3.web.app' _site
