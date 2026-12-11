@@ -76,5 +76,5 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - **Derrota:** el jugador pierde 15 XP y el rival recibe +85 XP y el 2 % de los XP actuales del jugador.
 - El 2 % se calcula sobre los XP del jugador que pierde. Nadie puede bajar de 0 XP; si tiene menos de 15, pierde solo lo que le quede.
 - Los cambios de ambos perfiles y el resultado del duelo se registran de forma atómica en Neon.
-- La pestaña **Duelos** de la clasificación muestra el registro de la semana actual y se renueva cada lunes (UTC), junto con la clasificación semanal.
+- La pestaña **Duelos** de la clasificación muestra hasta 100 enfrentamientos recientes de la semana actual y se renueva cada lunes (UTC), junto con la clasificación semanal.
 - Se mantiene el límite de cinco duelos completados por jugador y día.
