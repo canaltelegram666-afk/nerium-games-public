@@ -12,7 +12,7 @@ Cada juego utiliza una cuenta independiente mediante nombre de usuario y contras
 - **Flor de la Muerte:** temporalmente en mantenimiento; se puede administrar la cuenta mientras el juego permanece cerrado.
 - **Dragón del Grupo:** temporalmente en mantenimiento; se puede administrar la cuenta desde su pantalla de mantenimiento.
 
-Los perfiles permiten elegir un icono o subir una imagen personalizada; el avatar del Dragón se comparte en la clasificación para que todos los jugadores puedan verlo. Los datos y las contraseñas se guardan en Neon; las contraseñas se almacenan mediante hash.
+Los perfiles permiten elegir un icono o subir una imagen personalizada; el avatar del Dragón se muestra a todos los jugadores en los rankings global, semanal y de rachas. Los datos y las contraseñas se guardan en Neon; las contraseñas se almacenan mediante hash.
 
 ## Recuperación de contraseña
 
