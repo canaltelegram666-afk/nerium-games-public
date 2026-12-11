@@ -10,7 +10,7 @@ Cada juego utiliza una cuenta independiente mediante nombre de usuario y contras
 
 - **Cookie Defense:** cuenta propia, nombre visible editable, usuario fijo, cambio de contraseña y avatar.
 - **Flor de la Muerte:** temporalmente en mantenimiento; se puede administrar la cuenta mientras el juego permanece cerrado.
-- **Dragón del Grupo:** temporalmente en mantenimiento; se puede administrar la cuenta desde su pantalla de mantenimiento.
+- **Dragón del Grupo:** cuenta independiente, progresión, clasificación global/semanal/rachas y duelos competitivos.
 
 Los perfiles permiten elegir un icono o subir una imagen personalizada; el avatar del Dragón se muestra a todos los jugadores en los rankings global, semanal y de rachas. Los datos y las contraseñas se guardan en Neon; las contraseñas se almacenan mediante hash.
 
@@ -52,7 +52,7 @@ Los tres primeros puestos del ranking global histórico desbloquean un marco per
 
 NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores contactan mediante el grupo oficial.
 
-Última actualización: 9 de diciembre de 2026.
+Última actualización: 12 de diciembre de 2026.
 
 ## Último ajuste de equilibrio
 
@@ -68,3 +68,13 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - El contador de duelos diarios se conserva en el perfil y vuelve a cero con el cambio de día UTC.
 - El botón «Compartir mis logros» publica en el tema Dinámicas el XP total acumulado, el título equipado y la liga vigente, con acceso al menú oficial de juegos. El envío del Dragón se conecta con COMUNITY mediante un enlace interno entre Workers y muestra un error legible si Telegram no acepta la publicación.
 
+
+## Duelos semanales del Dragón
+
+- Antes de iniciar cada duelo se muestran las reglas de puntuación.
+- **Victoria:** el ganador recibe +85 XP y el 2 % de los XP actuales del rival; el rival pierde 15 XP.
+- **Derrota:** el jugador pierde 15 XP y el rival recibe +85 XP y el 2 % de los XP actuales del jugador.
+- El 2 % se calcula sobre los XP del jugador que pierde. Nadie puede bajar de 0 XP; si tiene menos de 15, pierde solo lo que le quede.
+- Los cambios de ambos perfiles y el resultado del duelo se registran de forma atómica en Neon.
+- La pestaña **Duelos** de la clasificación muestra el registro de la semana actual y se renueva cada lunes (UTC), junto con la clasificación semanal.
+- Se mantiene el límite de cinco duelos completados por jugador y día.
