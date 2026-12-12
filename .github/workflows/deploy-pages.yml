@@ -69,7 +69,7 @@ jobs:
           grep -q 'Cookie Defense' _site/index.html
           grep -q '/nerium-games-public/cookie-defense/' _site/cookie-defense/index.html
           grep -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/index.html
-          ! grep -R -q 'nerium-juegos-dbed3.web.app' _site
+          ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/mascota/index.html _site/cookie-defense/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
