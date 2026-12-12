@@ -74,7 +74,9 @@ jobs:
           grep -q 'href="cookie-defense/"' _site/index.html
           grep -q '/nerium-games-public/cookie-defense/' _site/cookie-defense/index.html
           grep -R -q 'Comprobando tu cuenta' _site/cookie-defense/assets
-          grep -R -q 'CENTRO DE JUEGO' _site/cookie-defense/assets
+          grep -R -q 'mobile-app-shell' _site/cookie-defense/assets
+          grep -R -q 'mobile-game-shell' _site/cookie-defense/assets
+          grep -R -q 'max-width:480px' _site/cookie-defense/assets
           grep -R -q 'Galletas activas' _site/cookie-defense/assets
           grep -R -q 'Salón de Guardianes' _site/cookie-defense/assets
           grep -R -q 'una sola vez' _site/cookie-defense/assets
