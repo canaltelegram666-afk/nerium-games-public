@@ -74,6 +74,7 @@ jobs:
           grep -R -q 'Historial' _site/cookie-defense/assets
           grep -R -q 'Partidas recientes' _site/cookie-defense/assets
           grep -R -q 'Mejor puntuación' _site/cookie-defense/assets
+          grep -R -q 'Logros y Medallas Equipables' _site/cookie-defense/assets
           grep -R -q '/api/matches' _site/cookie-defense/assets
           grep -R -q 'cookie-defense-api.canaltelegram666.workers.dev' _site/cookie-defense/assets
           grep -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/index.html
