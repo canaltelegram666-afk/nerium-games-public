@@ -152,4 +152,5 @@ jobs:
             sleep 5
           done
           grep -q '<title>Dragón del Grupo' /tmp/dragon.html
-          grep -q 'nerium-dragon.canaltelegram666.workers.dev' /tmp/dragon.html
+          grep -q '/nerium-games-public/mascota/assets/' /tmp/dragon.html
+          curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"duelHistory":true'
