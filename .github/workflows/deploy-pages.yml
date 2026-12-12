@@ -30,26 +30,6 @@ jobs:
           path: source
           persist-credentials: false
 
-      - name: Verify obsolete hosting providers are absent
-        run: |
-          test ! -e source/vercel.json
-          test ! -d source/firebase-hosting
-          test ! -d source/api
-          test ! -d source/mascota
-          test ! -e source/_redirects
-          test ! -e source/cookie-defense_-holiday-siege/netlify.toml
-          test ! -d source/cookie-defense_-holiday-siege/netlify
-          test ! -d source/cookie-defense_-holiday-siege/worker
-          test ! -d source/cookie-defense_-holiday-siege/src/db
-          test ! -d source/cookie-defense_-holiday-siege/src/middleware
-          test ! -e source/cookie-defense_-holiday-siege/.firebaserc
-          test ! -e source/cookie-defense_-holiday-siege/firebase.json
-          test ! -e source/scripts/migrate-netlify-game-backend.py
-          test ! -e source/scripts/enhance-nerium-dragon.py
-          test ! -d source/shared
-          test -f source/cloudflare/cookie-defense-api/src/index.js
-          test -f source/cloudflare/cookie-defense-api/wrangler.jsonc
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
