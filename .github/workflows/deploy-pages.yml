@@ -71,6 +71,9 @@ jobs:
           grep -R -q 'Comprobando tu cuenta' _site/cookie-defense/assets
           grep -R -q 'CENTRO DE JUEGO' _site/cookie-defense/assets
           grep -R -q 'Galletas activas' _site/cookie-defense/assets
+          grep -R -q 'Historial' _site/cookie-defense/assets
+          grep -R -q '/api/matches' _site/cookie-defense/assets
+          grep -R -q 'cookie-defense-api.canaltelegram666.workers.dev' _site/cookie-defense/assets
           grep -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/index.html
           ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/mascota/index.html _site/cookie-defense/index.html
 
