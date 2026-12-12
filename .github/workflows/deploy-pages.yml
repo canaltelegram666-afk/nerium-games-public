@@ -73,6 +73,8 @@ jobs:
           grep -R -q 'Comprobando tu cuenta' _site/cookie-defense/assets
           grep -R -q 'CENTRO DE JUEGO' _site/cookie-defense/assets
           grep -R -q 'Galletas activas' _site/cookie-defense/assets
+          grep -R -q 'Salón de Guardianes' _site/cookie-defense/assets
+          grep -R -q 'una sola vez' _site/cookie-defense/assets
           grep -R -q 'Historial' _site/cookie-defense/assets
           grep -R -q 'Partidas recientes' _site/cookie-defense/assets
           grep -R -q 'Mejor puntuación' _site/cookie-defense/assets
