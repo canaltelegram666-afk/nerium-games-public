@@ -75,6 +75,8 @@ jobs:
           grep -R -q 'Galletas activas' _site/cookie-defense/assets
           grep -R -q 'Salón de Guardianes' _site/cookie-defense/assets
           grep -R -q 'una sola vez' _site/cookie-defense/assets
+          grep -R -q 'Defensas del Taller' _site/cookie-defense/assets
+          grep -R -q 'Elige una y toca un espacio libre' _site/cookie-defense/assets
           grep -R -q 'Historial' _site/cookie-defense/assets
           grep -R -q 'Partidas recientes' _site/cookie-defense/assets
           grep -R -q 'Mejor puntuación' _site/cookie-defense/assets
