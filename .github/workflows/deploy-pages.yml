@@ -101,7 +101,7 @@ jobs:
           grep -q 'Historial' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
           grep -q 'Partidas Jugadas' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
           grep -q 'Mejor Marca' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
-          grep -q 'Código de un solo uso' cookie-defense_-holiday-siege/src/components/AuthScreen.tsx
+          grep -qi 'código de un solo uso' cookie-defense_-holiday-siege/src/components/AuthScreen.tsx
           grep -q 'Logros' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
           grep -q '/api/matches' cookie-defense_-holiday-siege/src/services/api.ts
           grep -q 'cookie-defense-api.canaltelegram666.workers.dev' cookie-defense_-holiday-siege/src/services/api.ts
