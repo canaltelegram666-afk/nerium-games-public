@@ -78,5 +78,6 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Los cambios de ambos perfiles y el resultado del duelo se registran de forma atómica en Neon.
 - El resultado se confirma en el servidor antes de mostrar los puntos finales del duelo.
 - La pestaña **Duelos** de la clasificación muestra hasta 100 enfrentamientos recientes de la semana actual y se renueva cada lunes (UTC), junto con la clasificación semanal.
+- El botón de compartir muestra el estado de publicación, evita envíos duplicados y comunica los errores.
 - Cada fila indica la hora, el ganador, el perdedor y los XP realmente aplicados.
 - Se mantiene el límite de cinco duelos completados por jugador y día.
