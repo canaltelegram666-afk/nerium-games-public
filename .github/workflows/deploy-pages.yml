@@ -69,6 +69,9 @@ jobs:
           test -f _site/mascota/index.html
           test -f _site/cookie-defense/index.html
           grep -q 'Cookie Defense' _site/index.html
+          grep -q 'href="flor/"' _site/index.html
+          grep -q 'href="mascota/"' _site/index.html
+          grep -q 'href="cookie-defense/"' _site/index.html
           grep -q '/nerium-games-public/cookie-defense/' _site/cookie-defense/index.html
           grep -R -q 'Comprobando tu cuenta' _site/cookie-defense/assets
           grep -R -q 'CENTRO DE JUEGO' _site/cookie-defense/assets
@@ -115,3 +118,11 @@ jobs:
           grep -q '<title>Guardianes del Polo' /tmp/cookie-defense.html
           grep -q '/nerium-games-public/cookie-defense/assets/' /tmp/cookie-defense.html
           curl --fail --silent --show-error https://cookie-defense-api.canaltelegram666.workers.dev/health | grep -q '"service":"cookie-defense-api"'
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error "${PAGE_URL}mascota/" -o /tmp/dragon.html; then
+              break
+            fi
+            sleep 5
+          done
+          grep -q '<title>Dragón del Grupo' /tmp/dragon.html
+          grep -q 'nerium-dragon.canaltelegram666.workers.dev' /tmp/dragon.html
