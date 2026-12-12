@@ -90,15 +90,16 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Verify published Dragon game and account API
+      - name: Verify published Cookie Defense and API
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           for attempt in 1 2 3 4 5; do
-            if curl --fail --silent --show-error "${PAGE_URL}mascota/" -o /tmp/dragon.html; then
+            if curl --fail --silent --show-error "${PAGE_URL}cookie-defense/" -o /tmp/cookie-defense.html; then
               break
             fi
             sleep 5
           done
-          grep -q '<title>Dragón del Grupo' /tmp/dragon.html
-          curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"ready":true'
+          grep -q '<title>Guardianes del Polo' /tmp/cookie-defense.html
+          grep -q '/nerium-games-public/cookie-defense/assets/' /tmp/cookie-defense.html
+          curl --fail --silent --show-error https://cookie-defense-api.canaltelegram666.workers.dev/health | grep -q '"service":"cookie-defense-api"'
