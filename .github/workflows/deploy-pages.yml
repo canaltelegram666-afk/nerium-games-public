@@ -30,6 +30,14 @@ jobs:
           path: source
           persist-credentials: false
 
+      - name: Verify obsolete hosting providers are absent
+        run: |
+          test ! -e source/vercel.json
+          test ! -d source/firebase-hosting
+          test ! -d source/api
+          test ! -d source/mascota
+          test ! -e source/_redirects
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
