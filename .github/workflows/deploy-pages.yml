@@ -40,6 +40,24 @@ jobs:
           cache: npm
           cache-dependency-path: source/cookie-defense_-holiday-siege/package.json
 
+      - name: Restore GameBoost Dragon source
+        working-directory: source
+        run: node scripts/extract-dragon-gameboost.mjs
+
+      - name: Install GameBoost Dragon dependencies
+        working-directory: source/dragon-gameboost
+        run: npm install --no-audit --no-fund
+
+      - name: Check GameBoost Dragon
+        working-directory: source/dragon-gameboost
+        run: npm run lint
+
+      - name: Build GameBoost Dragon
+        working-directory: source/dragon-gameboost
+        env:
+          VITE_API_BASE_URL: https://nerium-dragon.canaltelegram666.workers.dev
+        run: npm run build
+
       - name: Install Cookie Defense dependencies
         working-directory: source/cookie-defense_-holiday-siege
         run: npm install --no-audit --no-fund
@@ -61,7 +79,7 @@ jobs:
           mkdir -p _site/flor _site/mascota _site/cookie-defense
           cp index.html _site/index.html
           cp -R flor/. _site/flor/
-          cp -R mascota/. _site/mascota/
+          cp -R dragon-gameboost/dist/. _site/mascota/
           cp -R cookie-defense_-holiday-siege/dist/. _site/cookie-defense/
           touch _site/.nojekyll
           test -f _site/index.html
@@ -88,8 +106,15 @@ jobs:
           grep -R -q 'Logros y Medallas Equipables' _site/cookie-defense/assets
           grep -R -q '/api/matches' _site/cookie-defense/assets
           grep -R -q 'cookie-defense-api.canaltelegram666.workers.dev' _site/cookie-defense/assets
-          grep -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/index.html
-          ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/mascota/index.html _site/cookie-defense/index.html
+          grep -R -q 'Crear cuenta' _site/mascota/assets
+          grep -R -q 'Iniciar sesión' _site/mascota/assets
+          grep -R -q 'Código personal de recuperación' _site/mascota/assets
+          grep -R -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/assets
+          grep -R -q 'Podio · Oro' _site/mascota/assets
+          ! grep -R -q 'telegram-web-app.js' _site/mascota
+          ! grep -R -q 'window.Telegram' _site/mascota
+          ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/cookie-defense/index.html
+          ! grep -R -q 'nerium-juegos-dbed3.web.app' _site/mascota
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
