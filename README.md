@@ -81,3 +81,10 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - El botón de compartir muestra el estado de publicación, evita envíos duplicados y comunica los errores.
 - Cada fila indica la hora, el ganador, el perdedor y los XP realmente aplicados.
 - Se mantiene el límite de cinco duelos completados por jugador y día.
+
+## Ajustes de Cookie Defense
+
+- Se ha corregido el alta y acceso de cuentas: la API crea el perfil inicial al registrar y reconoce correctamente las sesiones Bearer.
+- Las defensas tienen un alcance de ataque algo más compacto para reducir solapamientos.
+- Al colocar o mover defensas se muestran en rojo las zonas de separación no válidas.
+- Las defensas ya colocadas se pueden arrastrar con ratón o con el dedo, respetando el camino y la separación mínima.
