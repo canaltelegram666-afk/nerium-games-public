@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: cookie-defense_-holiday-siege/package.json
+          cache-dependency-path: source/cookie-defense_-holiday-siege/package.json
 
       - name: Restore GameBoost Dragon source
         working-directory: source
