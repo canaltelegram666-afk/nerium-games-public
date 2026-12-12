@@ -92,18 +92,16 @@ jobs:
           grep -q 'href="cookie-defense/"' _site/index.html
           grep -q '/nerium-games-public/cookie-defense/' _site/cookie-defense/index.html
           grep -R -q 'Comprobando tu cuenta' _site/cookie-defense/assets
-          grep -R -q 'mobile-app-shell' _site/cookie-defense/assets
-          grep -R -q 'mobile-game-shell' _site/cookie-defense/assets
-          grep -R -q 'max-width:480px' _site/cookie-defense/assets
-          grep -R -q 'Galletas activas' _site/cookie-defense/assets
+          grep -R -q 'Academia de Defensas' _site/cookie-defense/assets
           grep -R -q 'Salón de Guardianes' _site/cookie-defense/assets
           grep -R -q 'una sola vez' _site/cookie-defense/assets
-          grep -R -q 'Defensas del Taller' _site/cookie-defense/assets
-          grep -R -q 'Elige una y toca un espacio libre' _site/cookie-defense/assets
+          grep -R -q 'Tutorial de Defensas' _site/cookie-defense/assets
+          grep -R -q 'Toca para hacer su tutorial y desbloquear' _site/cookie-defense/assets
           grep -R -q 'Historial' _site/cookie-defense/assets
-          grep -R -q 'Partidas recientes' _site/cookie-defense/assets
-          grep -R -q 'Mejor puntuación' _site/cookie-defense/assets
-          grep -R -q 'Logros y Medallas Equipables' _site/cookie-defense/assets
+          grep -R -q 'Partidas Jugadas' _site/cookie-defense/assets
+          grep -R -q 'Mejor Marca' _site/cookie-defense/assets
+          grep -R -q 'Código de un solo uso' _site/cookie-defense/assets
+          grep -R -q 'Logros' _site/cookie-defense/assets
           grep -R -q '/api/matches' _site/cookie-defense/assets
           grep -R -q 'cookie-defense-api.canaltelegram666.workers.dev' _site/cookie-defense/assets
           grep -R -q 'Crear cuenta' _site/mascota/assets
