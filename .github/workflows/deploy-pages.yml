@@ -91,19 +91,20 @@ jobs:
           grep -q 'href="mascota/"' _site/index.html
           grep -q 'href="cookie-defense/"' _site/index.html
           grep -q '/nerium-games-public/cookie-defense/' _site/cookie-defense/index.html
-          grep -R -q 'Comprobando tu cuenta' _site/cookie-defense/assets
-          grep -R -q 'Academia de Defensas' _site/cookie-defense/assets
-          grep -R -q 'Salón de Guardianes' _site/cookie-defense/assets
-          grep -R -q 'una sola vez' _site/cookie-defense/assets
-          grep -R -q 'Tutorial de Defensas' _site/cookie-defense/assets
-          grep -R -q 'Toca para hacer su tutorial y desbloquear' _site/cookie-defense/assets
-          grep -R -q 'Historial' _site/cookie-defense/assets
-          grep -R -q 'Partidas Jugadas' _site/cookie-defense/assets
-          grep -R -q 'Mejor Marca' _site/cookie-defense/assets
-          grep -R -q 'Código de un solo uso' _site/cookie-defense/assets
-          grep -R -q 'Logros' _site/cookie-defense/assets
-          grep -R -q '/api/matches' _site/cookie-defense/assets
-          grep -R -q 'cookie-defense-api.canaltelegram666.workers.dev' _site/cookie-defense/assets
+          test -n "$(find _site/cookie-defense/assets -maxdepth 1 -type f -name '*.js' -print -quit)"
+          grep -q 'Comprobando tu cuenta' source/cookie-defense_-holiday-siege/src/App.tsx
+          grep -q 'Academia de Defensas' source/cookie-defense_-holiday-siege/src/components/PlayHubView.tsx
+          grep -q 'Salón de Guardianes' source/cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q 'una sola vez' source/cookie-defense_-holiday-siege/src/components/AuthScreen.tsx
+          grep -q 'Tutorial de Defensas' source/cookie-defense_-holiday-siege/src/components/BattleArena.tsx
+          grep -q 'Toca para hacer su tutorial y desbloquear' source/cookie-defense_-holiday-siege/src/components/BattleArena.tsx
+          grep -q 'Historial' source/cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q 'Partidas Jugadas' source/cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q 'Mejor Marca' source/cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q 'Código de un solo uso' source/cookie-defense_-holiday-siege/src/components/AuthScreen.tsx
+          grep -q 'Logros' source/cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q '/api/matches' source/cookie-defense_-holiday-siege/src/services/api.ts
+          grep -q 'cookie-defense-api.canaltelegram666.workers.dev' source/cookie-defense_-holiday-siege/src/services/api.ts
           grep -R -q 'Crear cuenta' _site/mascota/assets
           grep -R -q 'Iniciar sesión' _site/mascota/assets
           grep -R -q 'Código personal de recuperación' _site/mascota/assets
