@@ -72,6 +72,7 @@ jobs:
           grep -R -q 'CENTRO DE JUEGO' _site/cookie-defense/assets
           grep -R -q 'Galletas activas' _site/cookie-defense/assets
           grep -R -q 'Historial' _site/cookie-defense/assets
+          grep -R -q 'Partidas recientes' _site/cookie-defense/assets
           grep -R -q '/api/matches' _site/cookie-defense/assets
           grep -R -q 'cookie-defense-api.canaltelegram666.workers.dev' _site/cookie-defense/assets
           grep -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/index.html
