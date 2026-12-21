@@ -117,6 +117,8 @@ jobs:
           test -s _site/mascota/iconos/runas/11.svg
           test -s _site/mascota/iconos/1f977.svg
           test -s _site/mascota/iconos/1fab4.svg
+          test -s _site/mascota/iconos/cocina.svg
+          grep -R -F -q 'dragon-orbit' _site/mascota/assets
           ! grep -R -q 'telegram-web-app.js' _site/mascota
           ! grep -R -q 'window.Telegram' _site/mascota
           ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/cookie-defense/index.html
