@@ -112,6 +112,7 @@ jobs:
           grep -R -q 'Podio · Oro' _site/mascota/assets
           grep -R -q 'spin_slots' _site/mascota/assets
           grep -R -q 'Tragamonedas' _site/mascota/assets
+          grep -R -F -q 'nerium.trivia.1.' _site/mascota/assets
           ! grep -R -q 'telegram-web-app.js' _site/mascota
           ! grep -R -q 'window.Telegram' _site/mascota
           ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/cookie-defense/index.html
