@@ -113,7 +113,7 @@ jobs:
           grep -R -q 'spin_slots' _site/mascota/assets
           grep -R -q 'Tragamonedas' _site/mascota/assets
           grep -R -F -q 'nerium.trivia.1.' _site/mascota/assets
-          for stage in 1 2 3 4 5 sello; do test -s "_site/mascota/iconos/dragon/$stage.webp"; done
+          for stage in 1 2 3 4 5 sello guarida; do test -s "_site/mascota/iconos/dragon/$stage.webp"; done
           test -s _site/mascota/iconos/runas/11.svg
           test -s _site/mascota/iconos/1f977.svg
           test -s _site/mascota/iconos/1fab4.svg
