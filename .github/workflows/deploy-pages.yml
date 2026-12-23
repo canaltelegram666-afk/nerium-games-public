@@ -121,6 +121,7 @@ jobs:
           grep -R -F -q 'nerium.kitchen.' _site/mascota/assets
           grep -R -F -q 'set_duels_paused' _site/mascota/assets
           test -s _site/mascota/avisos.js
+          grep -R -F -q 'Pausar duelo' _site/mascota/assets
           test -s _site/mascota/manifest.webmanifest
           grep -R -F -q 'Activar notificaciones' _site/mascota/assets
           for icon in cocina/39 cocina/40 23f3 cocina/44; do test -s "_site/mascota/iconos/$icon.svg"; done
