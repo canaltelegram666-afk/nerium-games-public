@@ -121,6 +121,7 @@ jobs:
           grep -R -F -q 'nerium.kitchen.' _site/mascota/assets
           grep -R -F -q 'set_duels_paused' _site/mascota/assets
           test -s _site/mascota/avisos.js
+          grep -R -F -q 'Tiempo activo' _site/mascota/assets
           grep -R -F -q 'Pausar duelo' _site/mascota/assets
           test -s _site/mascota/manifest.webmanifest
           grep -R -F -q 'Activar notificaciones' _site/mascota/assets
