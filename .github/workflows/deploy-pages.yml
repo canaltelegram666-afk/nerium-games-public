@@ -119,6 +119,7 @@ jobs:
           test -s _site/mascota/iconos/1fab4.svg
           test -s _site/mascota/iconos/cocina.svg
           grep -R -F -q 'nerium.kitchen.' _site/mascota/assets
+          grep -R -F -q 'set_duels_paused' _site/mascota/assets
           for icon in cocina/39 cocina/40 23f3 cocina/44; do test -s "_site/mascota/iconos/$icon.svg"; done
           grep -R -F -q 'dragon-orbit' _site/mascota/assets
           grep -R -F -q 'obsidian-shade' _site/mascota/assets
