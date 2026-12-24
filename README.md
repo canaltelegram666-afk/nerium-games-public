@@ -48,11 +48,18 @@ El ranking global, semanal y de rachas consolida las entradas por nombre de usua
 
 Los tres primeros puestos del ranking global histórico desbloquean un marco permanente para el avatar: **oro** (1.º), **plata** (2.º) y **bronce** (3.º). El jugador puede equipar cualquiera de los marcos que haya conseguido.
 
+## Notificaciones móviles del Dragón
+
+- El Dragón permite recibir notificaciones del sistema del móvil aunque el juego no esté abierto, siempre que el jugador active los avisos y conceda permiso al navegador.
+- Se notifican los desafíos recibidos, los recordatorios de duelos, los resultados y las novedades.
+- El recordatorio diario es opcional: solo se envía a quienes lo activan y llevan al menos un día sin entrar. Respeta las horas de silencio configuradas.
+- En iPhone, para recibir avisos web, añade el juego a la pantalla de inicio desde Safari y ábrelo desde su icono (iOS 16.4 o posterior). En Android, utiliza un navegador compatible como Chrome.
+
 ## Contacto
 
 NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores contactan mediante el grupo oficial.
 
-Última actualización: 12 de diciembre de 2026.
+Última actualización: 24 de diciembre de 2026.
 
 ## Último ajuste de equilibrio
 
