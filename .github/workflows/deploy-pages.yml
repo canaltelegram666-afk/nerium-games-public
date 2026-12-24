@@ -126,6 +126,9 @@ jobs:
           grep -R -F -q 'Pausar duelo' _site/mascota/assets
           test -s _site/mascota/manifest.webmanifest
           grep -R -F -q 'Activar notificaciones' _site/mascota/assets
+          grep -R -F -q 'Racha en peligro' _site/mascota/assets
+          grep -R -F -q 'Recompensa diaria' _site/mascota/assets
+          grep -R -F -q 'previousEndpoint' _site/mascota/assets
           for icon in cocina/39 cocina/40 23f3 cocina/44; do test -s "_site/mascota/iconos/$icon.svg"; done
           grep -R -F -q 'dragon-orbit' _site/mascota/assets
           grep -R -F -q 'obsidian-shade' _site/mascota/assets
