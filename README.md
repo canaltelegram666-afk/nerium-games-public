@@ -90,4 +90,4 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Las defensas ya colocadas se pueden arrastrar con ratón o con el dedo, respetando el camino y la separación mínima.
 - Los zorros ocultos ya pueden ser detectados por las defensas normales cuando se acercan; LED y Ghost Piercing mantienen su ventaja de detección a distancia.
 
-<!-- deployment refresh: Dragon own-duel icon and favicon path fix 2026-12-24 -->
+<!-- deployment refresh: Dragon own-duel icon, real seal favicon and stray newline fix 2026-12-24 -->
