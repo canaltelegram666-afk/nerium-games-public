@@ -58,49 +58,6 @@ jobs:
           VITE_API_BASE_URL: https://nerium-dragon.canaltelegram666.workers.dev
         run: npm run build
 
-      - name: Auto-advance Dragon duel answers
-        run: |
-          node --input-type=module <<'NODE'
-          import { readdir, readFile, writeFile } from "node:fs/promises";
-
-          const assetsDir = "source/dragon-gameboost/dist/assets";
-          const count = (value, needle) => value.split(needle).length - 1;
-          const alias = "let S=o?r.sequence.length:s||c&&r.options.length===9?3:1,C=e=>z.jsx(`img`,{src:xn+`iconos/runas/`+e+`.svg`,alt:`Runa `+(e+1)});return z.jsxs";
-          const handler = "onClick:()=>function(e){if(!o&&y.includes(e))return x(y.filter(t=>t!==e));if(S===1)return x([e]);y.length<S&&x([...y,e])}(n)";
-          const replacementHandler = "onClick:()=>{if(!o&&y.includes(n))return x(y.filter(e=>e!==n));if(y.length>=S)return;let e=[...y,n];x(e);if(e.length===S){let t=e.map(e=>r.options[e]);submitNow(c?t.sort((e,t)=>e-t):t,v())}}";
-          const submitButton = "z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||y.length!==S,onClick:()=>{let e=y.map(e=>r.options[e]);n(c?e.sort((e,t)=>e-t):e,v())},children:[t?`Guardando…`:i<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,y.length,`/`,S]})";
-          const progressText = "z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+y.length+`/`+S+` · envío automático al completar`})";
-
-          let patchedAssets = 0;
-          for (const file of await readdir(assetsDir)) {
-            if (!file.endsWith(".js")) continue;
-            const path = `${assetsDir}/${file}`;
-            let code = await readFile(path, "utf8");
-            if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
-
-            if (count(code, alias) !== 1 || count(code, handler) !== 1 || count(code, submitButton) !== 1) {
-              throw new Error(`Unexpected Dragon duel bundle structure in ${file}; refusing to publish an unpatched build.`);
-            }
-
-            code = code.replace(alias, alias.replace(";return z.jsxs", ";let submitNow=n;return z.jsxs"));
-            code = code.replace(handler, replacementHandler);
-            code = code.replace(submitButton, progressText);
-
-            if (code.includes("Confirmar respuesta") || !code.includes("envío automático al completar")) {
-              throw new Error(`Dragon duel auto-submit verification failed in ${file}.`);
-            }
-
-            await writeFile(path, code);
-            patchedAssets += 1;
-          }
-
-          if (patchedAssets !== 1) {
-            throw new Error(`Expected to patch exactly one Dragon duel asset; patched ${patchedAssets}.`);
-          }
-
-          console.log("Dragon duels now submit each answer automatically when its required selections are complete.");
-          NODE
-
       - name: Install Cookie Defense dependencies
         working-directory: source/cookie-defense_-holiday-siege
         run: npm install --no-audit --no-fund
