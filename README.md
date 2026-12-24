@@ -89,3 +89,5 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Al colocar o mover defensas se muestran en rojo las zonas de separación no válidas.
 - Las defensas ya colocadas se pueden arrastrar con ratón o con el dedo, respetando el camino y la separación mínima.
 - Los zorros ocultos ya pueden ser detectados por las defensas normales cuando se acercan; LED y Ghost Piercing mantienen su ventaja de detección a distancia.
+
+<!-- deployment refresh: Dragon UI update 2026-12-24 -->
