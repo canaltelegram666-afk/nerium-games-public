@@ -99,6 +99,42 @@ jobs:
           console.log("Dragon duel answers now submit automatically once all required selections are made.");
           NODE
 
+      - name: Show the player's own duel status icon
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, readFile, writeFile } from "node:fs/promises";
+
+          const assetsDir = "source/dragon-gameboost/dist/assets";
+          const before = "e.isPlayer?e.duelsPaused?z.jsx(`span`,{title:`Tus duelos están bloqueados`,\"aria-label\":`Tus duelos están bloqueados`,className:`flex h-8 w-8 items-center justify-center rounded-lg border border-[#51464A] bg-[#292326] text-[#81777A] cursor-not-allowed`,children:z.jsx(pe,{className:`h-3.5 w-3.5`,\"aria-hidden\":`true`})}):null:";
+          const after = "e.isPlayer?z.jsx(`span`,{title:e.duelsPaused?`Tus duelos están bloqueados`:`Tus duelos están activos`,\"aria-label\":e.duelsPaused?`Tus duelos están bloqueados`:`Tus duelos están activos`,className:e.duelsPaused?`flex h-8 w-8 items-center justify-center rounded-lg border border-[#51464A] bg-[#292326] text-[#81777A] cursor-not-allowed`:`flex h-8 w-8 items-center justify-center rounded-lg border border-[#472028] bg-[#231216] text-[#E62E3D]`,children:z.jsx(pe,{className:`h-3.5 w-3.5`,\"aria-hidden\":`true`})}):";
+          let patched = 0;
+
+          for (const file of await readdir(assetsDir)) {
+            if (!file.endsWith(".js")) continue;
+            const path = `${assetsDir}/${file}`;
+            let code = await readFile(path, "utf8");
+            if (!code.includes("Tus duelos están bloqueados")) continue;
+
+            if (code.split(before).length - 1 !== 1) {
+              throw new Error(`Unexpected own-player duel icon structure in ${file}; refusing to publish an unverified change.`);
+            }
+
+            code = code.replace(before, after);
+            if (!code.includes("Tus duelos están activos") || code.includes(before)) {
+              throw new Error(`Own-player duel status icon verification failed in ${file}.`);
+            }
+
+            await writeFile(path, code);
+            patched += 1;
+          }
+
+          if (patched !== 1) {
+            throw new Error(`Expected to patch exactly one Dragon asset; patched ${patched}.`);
+          }
+
+          console.log("The current player now sees a red active or grey blocked duel-status icon.");
+          NODE
+
       - name: Install Cookie Defense dependencies
         working-directory: source/cookie-defense_-holiday-siege
         run: npm install --no-audit --no-fund
