@@ -93,6 +93,176 @@ jobs:
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
 
+      - name: Install sharp for rounded Dragon branding
+        working-directory: source/dragon-gameboost
+        run: npm install --no-save --no-audit --no-fund sharp
+
+      - name: Create rounded Dragon logo and browser icons
+        working-directory: source/dragon-gameboost
+        run: |
+          node --input-type=module <<'NODE'
+          import sharp from "sharp";
+          import { readFile, writeFile } from "node:fs/promises";
+          import path from "node:path";
+
+          const publicRoot = "public";
+          const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
+          const assets = await readJson(path.join(publicRoot, "dragon-assets-manifest.json"));
+          const finalStage = assets.stages.find((stage) => Number(stage.number) === 12);
+          if (!finalStage) throw new Error("Dragon final stage image (12) is missing from the asset manifest.");
+
+          const dragonPath = path.join(publicRoot, "iconos/dragon/stages", path.basename(finalStage.file));
+          const backgroundPath = path.join(publicRoot, "iconos/dragon/dragon-lair-volcanic.webp");
+          const backgroundBytes = await readFile(backgroundPath);
+          const dragonBytes = await sharp(dragonPath).trim().png().toBuffer();
+          const dragonCanvas = await sharp(dragonBytes)
+            .resize(820, 820, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+            .png()
+            .toBuffer();
+          const dragonMeta = await sharp(dragonCanvas).metadata();
+          const size = 1024;
+          const background = await sharp(backgroundBytes)
+            .resize(size, size, { fit: "cover", position: "attention" })
+            .modulate({ brightness: 0.9, saturation: 1.12 })
+            .png()
+            .toBuffer();
+
+          const warmLight = Buffer.from(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">' +
+            '<defs><radialGradient id="warm" cx="50%" cy="92%" r="72%">' +
+            '<stop offset="0" stop-color="#f45126" stop-opacity=".42"/>' +
+            '<stop offset="1" stop-color="#f45126" stop-opacity="0"/>' +
+            '</radialGradient></defs><rect width="1024" height="1024" fill="url(#warm)"/></svg>',
+          );
+          const border = Buffer.from(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">' +
+            '<rect x="7" y="7" width="1010" height="1010" rx="164" fill="none" stroke="#f08a55" stroke-opacity=".78" stroke-width="10"/>' +
+            '<rect x="19" y="19" width="986" height="986" rx="153" fill="none" stroke="#fff0d5" stroke-opacity=".24" stroke-width="3"/>' +
+            '</svg>',
+          );
+          const left = Math.round((size - dragonMeta.width) / 2);
+          const top = Math.round((size - dragonMeta.height) / 2) + 22;
+          const composed = await sharp(background)
+            .composite([
+              { input: warmLight, blend: "over" },
+              { input: dragonCanvas, left, top, blend: "over" },
+              { input: border, blend: "over" },
+            ])
+            .png()
+            .toBuffer();
+
+          const roundedMask = Buffer.from(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">' +
+            '<rect width="1024" height="1024" rx="164" fill="#fff"/></svg>',
+          );
+          const master = await sharp(composed)
+            .composite([{ input: roundedMask, blend: "dest-in" }])
+            .png()
+            .toBuffer();
+
+          const render = async (dimension) =>
+            sharp(master).resize(dimension, dimension, { fit: "fill" }).png({ compressionLevel: 9 }).toBuffer();
+
+          const png16 = await render(16);
+          const png32 = await render(32);
+          const png48 = await render(48);
+          await writeFile(path.join(publicRoot, "favicon-16.png"), png16);
+          await writeFile(path.join(publicRoot, "favicon-32.png"), png32);
+          await writeFile(path.join(publicRoot, "favicon-48.png"), png48);
+          await writeFile(path.join(publicRoot, "apple-touch-icon.png"), await render(180));
+          await writeFile(path.join(publicRoot, "icon-192.png"), await render(192));
+          await writeFile(path.join(publicRoot, "icon-512.png"), await render(512));
+          await writeFile(path.join(publicRoot, "logo-nacimiento.png"), await render(1024));
+
+          const icoPngs = [{ size: 16, data: png16 }, { size: 32, data: png32 }, { size: 48, data: png48 }];
+          const icoHeader = Buffer.alloc(6);
+          icoHeader.writeUInt16LE(0, 0);
+          icoHeader.writeUInt16LE(1, 2);
+          icoHeader.writeUInt16LE(icoPngs.length, 4);
+          const icoEntries = [];
+          let offset = 6 + icoPngs.length * 16;
+          for (const item of icoPngs) {
+            const entry = Buffer.alloc(16);
+            entry[0] = item.size;
+            entry[1] = item.size;
+            entry[2] = 0;
+            entry[3] = 0;
+            entry.writeUInt16LE(1, 4);
+            entry.writeUInt16LE(32, 6);
+            entry.writeUInt32LE(item.data.length, 8);
+            entry.writeUInt32LE(offset, 12);
+            icoEntries.push(entry);
+            offset += item.data.length;
+          }
+          await writeFile(
+            path.join(publicRoot, "favicon.ico"),
+            Buffer.concat([icoHeader, ...icoEntries, ...icoPngs.map((item) => item.data)]),
+          );
+
+          const masterBase64 = master.toString("base64");
+          const crestSvg =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">' +
+            '<image width="1024" height="1024" href="data:image/png;base64,' + masterBase64 + '"/>' +
+            '</svg>';
+          await writeFile(path.join(publicRoot, "dragon-crest.svg"), crestSvg);
+
+          const avatarPath = "src/components/AvatarBadge.tsx";
+          let avatar = await readFile(avatarPath, "utf8");
+          if (!avatar.includes("dragon-crest.svg")) {
+            throw new Error("AvatarBadge is not using the Dragon crest image; refusing to publish an incomplete menu logo update.");
+          }
+          avatar = avatar.replaceAll("rounded-full", "rounded-2xl");
+          avatar = avatar.replaceAll("dragon-crest.svg", "dragon-crest.svg?v=2");
+          await writeFile(avatarPath, avatar);
+
+          const cssPath = "src/index.css";
+          let css = await readFile(cssPath, "utf8");
+          const cssMarker = "/* NERIUM ROUNDED DRAGON CREST */";
+          if (!css.includes(cssMarker)) {
+            css +=
+              "\n" + cssMarker + "\n" +
+              'img[src*="dragon-crest.svg"] { border-radius: 18% !important; object-fit: cover; aspect-ratio: 1 / 1; }\n';
+            await writeFile(cssPath, css);
+          }
+
+          const htmlPath = "index.html";
+          let html = await readFile(htmlPath, "utf8");
+          html = html.replace(/dragon-crest\.svg(?:\?v=\d+)?/g, "dragon-crest.svg?v=2");
+          for (const name of ["favicon-16.png", "favicon-32.png", "favicon-48.png", "apple-touch-icon.png", "logo-nacimiento.png"]) {
+            const escaped = name.replaceAll(".", "\\.");
+            html = html.replace(new RegExp(escaped + "(?:\\?v=\\d+)?", "g"), name + "?v=7");
+          }
+          if (!html.includes("dragon-crest.svg?v=2") || !html.includes("favicon-32.png?v=7")) {
+            throw new Error("Dragon browser icon references were not updated in index.html.");
+          }
+          await writeFile(htmlPath, html);
+
+          const manifestPath = path.join(publicRoot, "manifest.webmanifest");
+          const webManifest = await readJson(manifestPath);
+          webManifest.icons = [
+            { src: "icon-192.png?v=7", sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: "icon-512.png?v=7", sizes: "512x512", type: "image/png", purpose: "any" },
+            { src: "dragon-crest.svg?v=2", sizes: "any", type: "image/svg+xml", purpose: "any" },
+          ];
+          await writeFile(manifestPath, JSON.stringify(webManifest, null, 2) + "\n");
+
+          for (const [file, dimension] of [
+            ["favicon-16.png", 16], ["favicon-32.png", 32], ["favicon-48.png", 48],
+            ["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512],
+            ["logo-nacimiento.png", 1024],
+          ]) {
+            const metadata = await sharp(path.join(publicRoot, file)).metadata();
+            if (metadata.width !== dimension || metadata.height !== dimension) {
+              throw new Error("Rounded Dragon icon dimension check failed for " + file);
+            }
+          }
+          const ico = await readFile(path.join(publicRoot, "favicon.ico"));
+          if (ico.readUInt16LE(2) !== 1 || ico.readUInt16LE(4) !== 3) {
+            throw new Error("Multi-size Dragon favicon.ico verification failed.");
+          }
+          console.log("Published branding source: final-stage Dragon + volcanic background, rounded corners; favicon, menu crest, PWA and social logo refreshed.");
+          NODE
+
       - name: Check GameBoost Dragon
         working-directory: source/dragon-gameboost
         run: npm run lint
