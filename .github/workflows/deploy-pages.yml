@@ -47,6 +47,370 @@ jobs:
       - name: Integrate new Dragon growth stages and branding
         working-directory: source
         run: node scripts/integrate-dragon-nerium-assets.mjs
+
+      - name: Inspect Dragon scene background styles
+        working-directory: source/dragon-gameboost
+        run: |
+          echo "===== SOURCE STYLE FILES ====="
+          find src -type f | sort | grep -E '\.(css|tsx|ts)
+      - name: Inspect private duel UI source
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          const source = await readFile(path, "utf8");
+          for (const term of ["async function request(", "function request(", "function start(", "async function start(", "playRequest('start'", "playRequest('answer'", "request('start'", "request('answer'", "onSubmit=", "function Round("]) {
+            const index = source.indexOf(term);
+            console.log("\\n===== SOURCE MARKER: " + term + " @ " + index + " =====");
+            if (index >= 0) console.log(source.slice(Math.max(0, index - 650), Math.min(source.length, index + 1900)));
+          }
+          console.log("\\n===== SOURCE SUMMARY =====", {length: source.length, roundOccurrences: (source.match(/Ronda/g)||[]).length, fiveOccurrences: source.split("/5").length - 1, fetchOccurrences: source.split("fetch(").length - 1});
+          NODE
+
+      - name: Install GameBoost Dragon dependencies
+        working-directory: source/dragon-gameboost
+        run: npm install --no-audit --no-fund
+
+      - name: Check GameBoost Dragon
+        working-directory: source/dragon-gameboost
+        run: npm run lint
+
+      - name: Build GameBoost Dragon
+        working-directory: source/dragon-gameboost
+        env:
+          VITE_API_BASE_URL: https://nerium-dragon.canaltelegram666.workers.dev
+        run: npm run build
+
+      - name: Auto-submit completed Dragon duel answers
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, readFile, writeFile } from "node:fs/promises";
+          import { spawnSync } from "node:child_process";
+
+          const assetsDir = "source/dragon-gameboost/dist/assets";
+          const count = (value, needle) => value.split(needle).length - 1;
+          const handler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
+          const replacementHandler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}}(u)";
+          const handlerCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: `const __dragonHandler = ({${replacementHandler}, children: null});`, encoding: "utf8" });
+          if (handlerCheck.status !== 0) {
+            throw new Error(`Dragon auto-submit handler syntax check failed: ${handlerCheck.stderr}`);
+          }
+          const confirmButton = "w>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||x.length!==w,onClick:()=>{let t=x.map(e=>i.options[e]);n(c?t.sort((e,t)=>e-t):t,b(),e.roundId)},children:[t?`Guardando…`:r<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,x.length,`/`,w]})";
+          const progressText = "w>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+x.length+`/`+w+` · envío automático al completar`})";
+
+          let patchedAssets = 0;
+          for (const file of await readdir(assetsDir)) {
+            if (!file.endsWith(".js")) continue;
+            const path = `${assetsDir}/${file}`;
+            let code = await readFile(path, "utf8");
+            if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
+
+          if (count(code, handler) !== 1 || count(code, confirmButton) !== 1) {
+              throw new Error(`Unexpected Dragon duel bundle structure in ${file}; refusing to publish an unpatched build.`);
+            }
+
+            code = code.replace(handler, replacementHandler);
+            code = code.replace(confirmButton, progressText);
+
+            if (code.includes("Confirmar respuesta") || !code.includes("envío automático al completar")) {
+              throw new Error(`Dragon duel auto-submit verification failed in ${file}.`);
+            }
+
+            const syntax = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: code, encoding: "utf8" });
+            if (syntax.status !== 0) {
+              throw new Error(`Dragon bundle syntax check failed in ${file}: ${syntax.stderr}`);
+            }
+
+            await writeFile(path, code);
+            patchedAssets += 1;
+          }
+
+          if (patchedAssets !== 1) {
+            throw new Error(`Expected to patch exactly one Dragon duel asset; patched ${patchedAssets}.`);
+          }
+
+          console.log("Dragon duel answers now submit automatically once all required selections are made.");
+          NODE
+
+      - name: Show the player's own duel status icon
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, readFile, writeFile } from "node:fs/promises";
+
+          const assetsDir = "source/dragon-gameboost/dist/assets";
+          const before = "e.isPlayer?e.duelsPaused?z.jsx(`span`,{title:`Tus duelos están bloqueados`,\"aria-label\":`Tus duelos están bloqueados`,className:`flex h-8 w-8 items-center justify-center rounded-lg border border-[#51464A] bg-[#292326] text-[#81777A] cursor-not-allowed`,children:z.jsx(pe,{className:`h-3.5 w-3.5`,\"aria-hidden\":`true`})}):null:";
+          const after = "e.isPlayer?z.jsx(`span`,{title:e.duelsPaused?`Tus duelos están bloqueados`:`Tus duelos están activos`,\"aria-label\":e.duelsPaused?`Tus duelos están bloqueados`:`Tus duelos están activos`,className:e.duelsPaused?`flex h-8 w-8 items-center justify-center rounded-lg border border-[#51464A] bg-[#292326] text-[#81777A] cursor-not-allowed`:`flex h-8 w-8 items-center justify-center rounded-lg border border-[#472028] bg-[#231216] text-[#E62E3D]`,children:z.jsx(pe,{className:`h-3.5 w-3.5`,\"aria-hidden\":`true`})}):";
+          let patched = 0;
+
+          for (const file of await readdir(assetsDir)) {
+            if (!file.endsWith(".js")) continue;
+            const path = `${assetsDir}/${file}`;
+            let code = await readFile(path, "utf8");
+            if (!code.includes("Tus duelos están bloqueados")) continue;
+
+            if (code.split(before).length - 1 !== 1) {
+              throw new Error(`Unexpected own-player duel icon structure in ${file}; refusing to publish an unverified change.`);
+            }
+
+            code = code.replace(before, after);
+            if (!code.includes("Tus duelos están activos") || code.includes(before)) {
+              throw new Error(`Own-player duel status icon verification failed in ${file}.`);
+            }
+
+            await writeFile(path, code);
+            patched += 1;
+          }
+
+          if (patched !== 1) {
+            throw new Error(`Expected to patch exactly one Dragon asset; patched ${patched}.`);
+          }
+
+          console.log("The current player now sees a red active or grey blocked duel-status icon.");
+          NODE
+
+      - name: Apply precision-only Dragon duels and clear rune/memory selections
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, readFile, writeFile } from "node:fs/promises";
+
+          const assetsDir = "source/dragon-gameboost/dist/assets";
+          const replacements = [
+            [
+              "Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.",
+              "Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos."
+            ],
+            [
+              "Mismos aciertos y tiempo · 0 XP para ambos.",
+              "Empate por aciertos · 0 XP para ambos."
+            ],
+            [
+              "e.xp>0?\u0060Victoria\u0060:e.score===e.against&&e.ms===e.rival_ms?\u0060Empate\u0060:\u0060Derrota\u0060",
+              "e.score===e.against?\u0060Empate\u0060:e.xp>0?\u0060Victoria\u0060:\u0060Derrota\u0060"
+            ],
+            [
+              "\u0060Tiempo activo · Tú \u0060",
+              "\u0060Tiempo de respuesta · Tú \u0060"
+            ],
+            [
+              "o&&!a&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:",
+              "o&&!a&&!t&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:"
+            ]
+          ];
+
+          let patchedAssets = 0;
+          for (const file of await readdir(assetsDir)) {
+            if (!file.endsWith(".js")) continue;
+            const path = `${assetsDir}/${file}`;
+            let code = await readFile(path, "utf8");
+            if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
+
+            for (const [before, after] of replacements) {
+              const count = code.split(before).length - 1;
+              if (count !== 1) {
+                throw new Error(`Expected exactly one occurrence of duel UI patch text in ${file}; found ${count}: ${before.slice(0, 80)}`);
+              }
+              code = code.replace(before, after);
+            }
+
+            if (code.includes("gana quien sume menos tiempo activo") ||
+                code.includes("e.score===e.against&&e.ms===e.rival_ms") ||
+                code.includes('"aria-pressed":y.includes(i)')) {
+              throw new Error(`Dragon duel balance verification failed in ${file}.`);
+            }
+
+            await writeFile(path, code);
+            patchedAssets += 1;
+          }
+
+          if (patchedAssets !== 1) {
+            throw new Error(`Expected to patch exactly one Dragon asset; patched ${patchedAssets}.`);
+          }
+
+          console.log("Dragon duels now use accuracy-only results; rune and memory selections clear visually while a response is saving.");
+          NODE
+
+      - name: Install Cookie Defense dependencies
+        working-directory: source/cookie-defense_-holiday-siege
+        run: npm install --no-audit --no-fund
+
+      - name: Check Cookie Defense
+        working-directory: source/cookie-defense_-holiday-siege
+        run: npm run lint
+
+      - name: Build Cookie Defense
+        working-directory: source/cookie-defense_-holiday-siege
+        env:
+          VITE_API_BASE_URL: https://cookie-defense-api.canaltelegram666.workers.dev
+        run: npm run build
+
+      - name: Assemble NERIUM games
+        run: |
+          cd source
+          rm -rf _site
+          mkdir -p _site/flor _site/mascota _site/cookie-defense
+          cp index.html _site/index.html
+          cp -R flor/. _site/flor/
+          cp -R dragon-gameboost/dist/. _site/mascota/
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const htmlPath = "_site/mascota/index.html";
+          let html = await readFile(htmlPath, "utf8");
+          const version = process.env.GITHUB_RUN_ID;
+          if (!version) throw new Error("GITHUB_RUN_ID is required to version Dragon assets.");
+          const updated = html.replace(/((?:src|href)=["'][^"']*\/assets\/[^"']+\.(?:js|css))(["'])/g, `$1?v=${version}$2`);
+          if (updated === html || !updated.includes(`?v=${version}`)) {
+            throw new Error("Could not add a cache-busting version to Dragon JS/CSS assets.");
+          }
+          await writeFile(htmlPath, updated);
+          console.log(`Dragon assets versioned with Pages run ${version} to prevent stale browser cache.`);
+          NODE
+          cp -R cookie-defense_-holiday-siege/dist/. _site/cookie-defense/
+          touch _site/.nojekyll
+          test -f _site/index.html
+          test -f _site/flor/index.html
+          test -f _site/mascota/index.html
+          test -f _site/cookie-defense/index.html
+          grep -q 'Cookie Defense' _site/index.html
+          grep -q 'href="flor/"' _site/index.html
+          grep -q 'href="mascota/"' _site/index.html
+          grep -q 'href="cookie-defense/"' _site/index.html
+          grep -q '/nerium-games-public/cookie-defense/' _site/cookie-defense/index.html
+          test -n "$(find _site/cookie-defense/assets -maxdepth 1 -type f -name '*.js' -print -quit)"
+          grep -q 'Comprobando tu cuenta' cookie-defense_-holiday-siege/src/App.tsx
+          grep -q 'Academia de Defensas' cookie-defense_-holiday-siege/src/components/PlayHubView.tsx
+          grep -q 'Salón de Guardianes' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q 'una sola vez' cookie-defense_-holiday-siege/src/components/AuthScreen.tsx
+          grep -q 'Tutorial de Defensas' cookie-defense_-holiday-siege/src/components/BattleArena.tsx
+          grep -q 'Toca para hacer su tutorial y desbloquear' cookie-defense_-holiday-siege/src/components/BattleArena.tsx
+          grep -q 'Historial' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q 'Partidas Jugadas' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q 'Mejor Marca' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -qi 'código de un solo uso' cookie-defense_-holiday-siege/src/components/AuthScreen.tsx
+          grep -q 'Logros' cookie-defense_-holiday-siege/src/components/RewardsRankingProfileViews.tsx
+          grep -q '/api/matches' cookie-defense_-holiday-siege/src/services/api.ts
+          grep -q 'cookie-defense-api.canaltelegram666.workers.dev' cookie-defense_-holiday-siege/src/services/api.ts
+          grep -R -q 'Crear cuenta' _site/mascota/assets
+          grep -R -q 'Iniciar sesión' _site/mascota/assets
+          grep -R -q 'Código personal de recuperación' _site/mascota/assets
+          grep -R -q 'nerium-dragon.canaltelegram666.workers.dev' _site/mascota/assets
+          grep -R -q 'Podio · Oro' _site/mascota/assets
+          grep -R -q 'spin_slots' _site/mascota/assets
+          grep -R -q 'Tragamonedas' _site/mascota/assets
+          grep -R -F -q 'nerium.trivia.2.' _site/mascota/assets
+          for stage in 1 2 3 4 5 sello guarida; do test -s "_site/mascota/iconos/dragon/$stage.webp"; done
+          for asset in stage-01-huevo.png stage-02-huevo-fisurado.png stage-03-huevo-agrietado.png stage-04-eclosion.png stage-05-nacimiento.png stage-06-cria.png stage-07-bebe.png stage-08-bebe-alado.png stage-09-pequeno.png stage-10-joven.png stage-11-adulto.png stage-12-legendario.png; do test -s "_site/mascota/iconos/dragon/stages/$asset"; done
+          for asset in logo-nacimiento.png favicon.ico favicon-16.png favicon-32.png favicon-48.png apple-touch-icon.png icon-192.png icon-512.png; do test -s "_site/mascota/$asset"; done
+          grep -q "favicon-32.png" _site/mascota/index.html
+          grep -R -F -q "stage-12-legendario.png" _site/mascota/assets
+          test -s _site/mascota/iconos/runas/11.svg
+          test -s _site/mascota/iconos/1f977.svg
+          test -s _site/mascota/iconos/1fab4.svg
+          test -s _site/mascota/iconos/cocina.svg
+          grep -R -F -q 'nerium.kitchen.' _site/mascota/assets
+          grep -R -F -q 'set_duels_paused' _site/mascota/assets
+          test -s _site/mascota/avisos.js
+          grep -R -F -q 'Tiempo de respuesta' _site/mascota/assets
+          grep -R -F -q 'Duelos a tu ritmo' _site/mascota/assets
+          grep -R -F -q 'Pausar duelo' _site/mascota/assets
+          test -s _site/mascota/manifest.webmanifest
+          grep -R -F -q 'Activar notificaciones' _site/mascota/assets
+          grep -R -F -q 'Racha en peligro' _site/mascota/assets
+          grep -R -F -q 'Recompensa diaria' _site/mascota/assets
+          grep -R -F -q 'previousEndpoint' _site/mascota/assets
+          for icon in cocina/39 cocina/40 23f3 cocina/44; do test -s "_site/mascota/iconos/$icon.svg"; done
+          grep -R -F -q 'dragon-orbit' _site/mascota/assets
+          grep -R -F -q 'obsidian-shade' _site/mascota/assets
+          grep -R -F -q '¡Nueva actualización del Dragón!' _site/mascota/assets
+          grep -R -F -q 'Ver actualización' _site/mascota/assets
+          grep -R -F -q 'tres rondas extra de desempate' _site/mascota/assets
+          ! grep -R -F -q 'gana quien sume menos tiempo activo' _site/mascota/assets
+          ! grep -R -q 'telegram-web-app.js' _site/mascota
+          ! grep -R -q 'window.Telegram' _site/mascota
+          ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/cookie-defense/index.html
+          ! grep -R -q 'nerium-juegos-dbed3.web.app' _site/mascota
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/_site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify published Cookie Defense and API
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error "${PAGE_URL}cookie-defense/" -o /tmp/cookie-defense.html; then
+              break
+            fi
+            sleep 5
+          done
+          grep -q '<title>Guardianes del Polo' /tmp/cookie-defense.html
+          grep -q '/nerium-games-public/cookie-defense/assets/' /tmp/cookie-defense.html
+          curl --fail --silent --show-error https://cookie-defense-api.canaltelegram666.workers.dev/health | grep -q '"service":"cookie-defense-api"'
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error "${PAGE_URL}mascota/" -o /tmp/dragon.html; then
+              break
+            fi
+            sleep 5
+          done
+          grep -q '<title>Dragón del Grupo' /tmp/dragon.html
+          grep -q '/nerium-games-public/mascota/assets/' /tmp/dragon.html
+          grep -Eq 'src="[^"]+\.js\?v=[0-9]+"' /tmp/dragon.html
+          DRAGON_JS=$(grep -oE 'src="[^"]+\.js\?v=[^"]+"' /tmp/dragon.html | head -n 1 | cut -d '"' -f 2)
+          PAGE_ORIGIN=$(printf '%s\n' "$PAGE_URL" | sed -E 's#(https?://[^/]+).*#\1#')
+          case "$DRAGON_JS" in
+            http*) DRAGON_JS_URL="$DRAGON_JS" ;;
+            /*) DRAGON_JS_URL="$PAGE_ORIGIN$DRAGON_JS" ;;
+            *) DRAGON_JS_URL="${PAGE_URL%/}/$DRAGON_JS" ;;
+          esac
+          curl --fail --silent --show-error "$DRAGON_JS_URL" -o /tmp/dragon.js
+          node --input-type=module --check < /tmp/dragon.js
+          curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"arenaReady":true.*"duelHistory":true'
+
+  cleanup:
+    name: Prune old Pages artifacts
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep only the latest Pages artifact
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                per_page: 100,
+              },
+            );
+            const pages = artifacts
+              .filter((artifact) => artifact.name === 'github-pages')
+              .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+            for (const artifact of pages.slice(1)) {
+              await github.rest.actions.deleteArtifact({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                artifact_id: artifact.id,
+              });
+            }
+
+          echo "===== BACKGROUND AND SCENE REFERENCES ====="
+          grep -RniE 'background|radial-gradient|linear-gradient|dragon-orbit|dragon-ground|dragon-body|scene|arena' src --include='*.css' --include='*.tsx' --include='*.ts' | head -n 260
       - name: Inspect private duel UI source
         working-directory: source
         run: |
