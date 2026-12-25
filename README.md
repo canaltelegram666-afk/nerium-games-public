@@ -98,3 +98,7 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - Los zorros ocultos ya pueden ser detectados por las defensas normales cuando se acercan; LED y Ghost Piercing mantienen su ventaja de detección a distancia.
 
 <!-- deployment refresh: official Dragon seal favicon and clean HTML 2026-12-24 -->
+
+## Duelos Dragon
+
+Los duelos se deciden por respuestas correctas, no por rapidez. Cada partida tiene cinco rondas iniciales y, si hay empate, tres rondas extra de desempate. Entre rondas se sincronizan ambos jugadores durante cinco segundos. Si se detecta un fallo de red, la ronda afectada se anula para ambos y se repite con una pregunta nueva. En Memoria, los cristales no quedan marcados; en Runas, las runas elegidas desaparecen de las opciones.
