@@ -113,21 +113,21 @@ jobs:
           let source = await readFile(path, "utf8");
 
           const closeFunction = [
-            "  function close(){",
-            "   if(panel==='tour')save(prefix+'tour',tourVersion)",
+            " function close(){",
+            "  if(panel==='tour')save(prefix+'tour',tourVersion)",
             "",
-            "   if(panel==='round')void refresh()",
-            "   show('');clear();play(null);fail('')",
-            "  }",
+            "  if(panel==='round')void refresh()",
+            "  show('');clear();play(null);fail('')",
+            " }",
           ].join("\n");
           const exitFunction = [
-            "  function exitAnsweredRound(){",
-            "   if(panel==='round')void refresh()",
-            "   show('duels');clear();play(null);fail('')",
-            "  }",
+            " function exitAnsweredRound(){",
+            "  if(panel==='round')void refresh()",
+            "  show('duels');clear();play(null);fail('')",
+            " }",
           ].join("\n");
-          const beforeButton = "  <button disabled={busy} aria-label={panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={close}>{panel==='round'?'Pausar':<X size={20}/>}</button></header>";
-          const afterButton = "  <button disabled={busy} aria-label={panel==='round'&&(round?.wait||!round?.task)?'Salir del duelo':panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={panel==='round'&&(round?.wait||!round?.task)?exitAnsweredRound:close}>{panel==='round'&&!(round?.wait||!round?.task)?'Pausar':<X size={20}/>}</button></header>";
+          const beforeButton = " <button disabled={busy} aria-label={panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={close}>{panel==='round'?'Pausar':<X size={20}/>}</button></header>";
+          const afterButton = " <button disabled={busy} aria-label={panel==='round'&&(round?.wait||!round?.task)?'Salir del duelo':panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={panel==='round'&&(round?.wait||!round?.task)?exitAnsweredRound:close}>{panel==='round'&&!(round?.wait||!round?.task)?'Pausar':<X size={20}/>}</button></header>";
 
           const hasExitFunction = source.includes(exitFunction);
           const hasExitButton = source.includes(afterButton);
