@@ -178,10 +178,6 @@ jobs:
               "\u0060Tiempo de respuesta · Tú \u0060"
             ],
             [
-              '"aria-pressed":y.includes(i)',
-              '"aria-pressed":!t&&y.includes(i)'
-            ],
-            [
               "o&&!a&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:",
               "o&&!a&&!t&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:"
             ]
