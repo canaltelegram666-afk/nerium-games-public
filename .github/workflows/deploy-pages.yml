@@ -88,6 +88,16 @@ jobs:
           }
           console.log("\\n===== SOURCE SUMMARY =====", {length: source.length, roundOccurrences: (source.match(/Ronda/g)||[]).length, fiveOccurrences: source.split("/5").length - 1, fetchOccurrences: source.split("fetch(").length - 1});
 
+          for (const term of ["Continuar el duelo", "Continuar", "continuar", "matches.map", "matches.filter", "m.step", "m.finished", "myStep", "opponent", "currentTurn", "waiting", "turn"]) {
+            let from = 0;
+            let occurrence = 0;
+            while ((from = source.toLowerCase().indexOf(term.toLowerCase(), from)) >= 0) {
+              console.log("\n===== MATCH LIST CONTEXT " + term + " #" + (++occurrence) + " @ " + from + " =====\n" + source.slice(Math.max(0, from - 1200), Math.min(source.length, from + 2100)));
+              from += term.length;
+              if (occurrence >= 8) break;
+            }
+          }
+
           const roundAt = source.indexOf("function Round(");
           const nextFunctionAt = source.indexOf("\nfunction ", roundAt + 1);
           const roundEnd = nextFunctionAt > roundAt ? nextFunctionAt : source.length;
