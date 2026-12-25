@@ -44,6 +44,33 @@ jobs:
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
 
+      - name: Keep rune and crystal positions fixed during duels
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+          const before = `{q.options.map((v:any,i:number)=><button key={i} aria-pressed={memory||run?false:picks.includes(i)} hidden={run&&picks.includes(i)||memory&&flash===i} disabled={busy||!!prep||watch} style={lit===i?{background:MEMORY_CRYSTALS[i].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[i].hex,opacity:1}:undefined} onClick={()=>choose(i)}>`;
+          const after = `{q.options.map((v:any,i:number)=><button key={i} aria-pressed={memory||run?false:picks.includes(i)} disabled={busy||!!prep||watch} style={{visibility:run&&picks.includes(i)||memory&&flash===i?'hidden':'visible',...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})}} onClick={()=>choose(i)}>`;
+
+          if (source.includes(after)) {
+            console.log("Rune and crystal grid positions are already fixed.");
+          } else {
+            const count = source.split(before).length - 1;
+            if (count !== 1) {
+              throw new Error(`Expected exactly one rune/crystal tile renderer; found ${count}. Refusing to publish an unverified patch.`);
+            }
+            source = source.replace(before, after);
+            if (!source.includes(after) || source.includes(before)) {
+              throw new Error("Rune/crystal grid stability verification failed.");
+            }
+            await writeFile(path, source);
+            console.log("Selected tiles now preserve their grid slots; crystal highlights follow the crystal ID.");
+          }
+          NODE
+
       - name: Integrate new Dragon growth stages and branding
         working-directory: source
         run: node scripts/integrate-dragon-nerium-assets.mjs
