@@ -80,8 +80,8 @@ jobs:
 
           const assetsDir = "source/dragon-gameboost/dist/assets";
           const count = (value, needle) => value.split(needle).length - 1;
-          const handler = "onClick:()=>function(u){if(o&&(h(u),window.setTimeout(()=>h(e=>e===u?-1:e),220)),w===1){let r=[u];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(u))return C(x.filter(e=>e!==u));x.length<w&&C([...x,u])}}(u)";
-          const replacementHandler = "onClick:()=>function(u){if(o&&(h(u),window.setTimeout(()=>h(e=>e===u?-1:e),220)),w===1){let r=[u];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(u))return C(x.filter(e=>e!==u));if(x.length>=w)return;let r=[...x,u];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}(u)";
+          const handler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
+          const replacementHandler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}(u)";
           const confirmButton = "w>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||x.length!==w,onClick:()=>{let t=x.map(e=>i.options[e]);n(c?t.sort((e,t)=>e-t):t,b(),e.roundId)},children:[t?`Guardando…`:r<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,x.length,`/`,w]})";
           const progressText = "w>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+x.length+`/`+w+` · envío automático al completar`})";
 
