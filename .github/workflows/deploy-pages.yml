@@ -76,68 +76,43 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from "node:fs/promises";
-
           const path = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(path, "utf8");
           const nl = String.fromCharCode(10);
 
-          const patches = [
-            [
-              "  if(memory){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),220)}",
-              "  if(memory||run){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)}",
-              "selection flash timer",
-            ],
-            [
-              [
-                "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
-                "  if(picks.length<need)set([...picks,i])",
-              ].join(nl),
-              [
-                "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
-                "  if(picks.length<need){",
-                "   const selected=[...picks,i]",
-                "   set(selected)",
-                "   if(selected.length===need){",
-                "    const answers=selected.map(x=>q.options[x])",
-                "    submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
-                "   }",
-                "  }",
-              ].join(nl),
-              "automatic answer submission",
-            ],
-            [
-              "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px',filter:'brightness(1.25) drop-shadow(0 0 8px #E62E3D)'}:{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})",
-              "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px'}:{}),...(flash===i?(memory?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:run?{background:'#E62E3D',boxShadow:'0 0 18px #E62E3D',filter:'brightness(1.6) drop-shadow(0 0 10px #E62E3D)',opacity:1}:{}):{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})",
-              "selection flash appearance",
-            ],
-            [
-              "{memory&&!prep&&<p>",
-              "{memory&&!prep&&!busy&&<p>",
-              "memory prompt while saving",
-            ],
-            [
-              "Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.",
-              "Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos.",
-              "duel rules text",
-            ],
-            [
-              "Mismos aciertos y tiempo · 0 XP para ambos.",
-              "Empate por aciertos · 0 XP para ambos.",
-              "draw reward text",
-            ],
-            [
-              "m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'",
-              "m.score===m.against?'Empate':m.xp>0?'Victoria':'Derrota'",
-              "duel result label",
-            ],
-            [
-              "Tiempo activo · Tú",
-              "Tiempo de respuesta · Tú",
-              "duel time label",
-            ],
-          ];
+          const oldFlashTimer = "  if(memory){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),220)}";
+          const newFlashTimer = [
+            "  if(memory||run){",
+            "   flashAt(i)",
+            "   window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)",
+            "   if(memory&&MEMORY_CRYSTALS[q.options[i]])soundEngine.playTone(MEMORY_CRYSTALS[q.options[i]].noteHz,.25)",
+            "  }",
+          ].join(nl);
 
-          for (const [before, after, label] of patches) {
+          const oldSelection = [
+            "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
+            "  if(picks.length<need)set([...picks,i])",
+          ].join(nl);
+          const newSelection = [
+            "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
+            "  if(picks.length<need){",
+            "   const selected=[...picks,i]",
+            "   set(selected)",
+            "   if(selected.length===need){",
+            "    const answers=selected.map(x=>q.options[x])",
+            "    submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
+            "   }",
+            "  }",
+          ].join(nl);
+
+          const oldStyle = "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px',filter:'brightness(1.25) drop-shadow(0 0 8px #E62E3D)'}:{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})";
+          const newStyle = "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px'}:{}),...(flash===i?(memory?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:run?{background:'#E62E3D',boxShadow:'0 0 18px #E62E3D',filter:'brightness(1.6) drop-shadow(0 0 10px #E62E3D)',opacity:1}:{}):{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})";
+
+          for (const [before, after, label] of [
+            [oldFlashTimer, newFlashTimer, "preview-matching flash timer"],
+            [oldSelection, newSelection, "automatic multi-selection submission"],
+            [oldStyle, newStyle, "flash appearance"],
+          ]) {
             const count = source.split(before).length - 1;
             if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count + ". Refusing to publish.");
             source = source.replace(before, after);
@@ -145,27 +120,22 @@ jobs:
 
           const footStart = source.indexOf('{need>1&&(<button className="hot"');
           const footEnd = source.indexOf("</button>)}", footStart);
-          if (footStart < 0 || footEnd < 0) throw new Error("Could not uniquely locate the multi-selection confirmation footer.");
+          if (footStart < 0 || footEnd < 0) throw new Error("Could not locate the multi-selection confirmation footer.");
           const footEndExclusive = footEnd + "</button>)}".length;
-          const oldFooter = source.slice(footStart, footEndExclusive);
-          if (source.indexOf(oldFooter, footStart + oldFooter.length) >= 0) throw new Error("Found multiple multi-selection footers.");
           const newFooter = "{need>1&&(<p className=\"mt-3 text-center text-xs text-[#C8B7BA]\" role=\"status\">{busy?'Guardando respuesta…':'Seleccionadas · '+picks.length+'/'+need+' · envío automático al completar'}</p>)}";
           source = source.slice(0, footStart) + newFooter + source.slice(footEndExclusive);
 
-          const required = [
-            "if(memory||run){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)}",
+          for (const required of [
+            "if(memory||run){",
+            "window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)",
+            "MEMORY_CRYSTALS[q.options[i]].noteHz",
             "if(selected.length===need)",
             "flash===i?",
-            "memory&&!prep&&!busy&&<p>",
-            "tres rondas extra de desempate",
-            "Empate por aciertos · 0 XP para ambos.",
-            "m.score===m.against?'Empate'",
-            "Tiempo de respuesta · Tú",
             "envío automático al completar",
-          ];
-          for (const term of required) if (!source.includes(term)) throw new Error("Missing required source behavior: " + term);
+          ]) if (!source.includes(required)) throw new Error("Flash/auto-submit verification failed: " + required);
+
           await writeFile(path, source);
-          console.log("Runes and memory now flash for 600 ms on selection; crystals use their preview color, runes use red glow. Multi-pick choices still show an outline and submit automatically when complete. Duel copy and precision results are applied at source level.");
+          console.log("Memory selections replay the same crystal color, tone and 600 ms flash as the preview. Runes use a 600 ms red flash. Multi-picks keep a persistent outline and submit automatically when complete; all tiles remain visible.");
           NODE
 
       - name: Integrate new Dragon growth stages and branding
@@ -503,61 +473,74 @@ jobs:
 
           const cssPath = "src/index.css";
           let css = await readFile(cssPath, "utf8");
-          const cssMarker =       - name: Verify automatic duel answer submission
+          const cssMarker = "/* NERIUM ROUNDED DRAGON CREST */";
+          if (!css.includes(cssMarker)) {
+            css +=
+              "\n" + cssMarker + "\n" +
+              'img[src*="dragon-crest.svg"] { border-radius: 18% !important; object-fit: cover; aspect-ratio: 1 / 1; }\n';
+            await writeFile(cssPath, css);
+          }
+
+          const htmlPath = "index.html";
+          let html = await readFile(htmlPath, "utf8");
+          html = html.replace(/dragon-crest\.svg(?:\?v=\d+)?/g, "dragon-crest.svg?v=2");
+          for (const name of ["favicon-16.png", "favicon-32.png", "favicon-48.png", "apple-touch-icon.png", "logo-nacimiento.png"]) {
+            const escaped = name.replaceAll(".", "\\.");
+            html = html.replace(new RegExp(escaped + "(?:\\?v=\\d+)?", "g"), name + "?v=7");
+          }
+          if (!html.includes("dragon-crest.svg?v=2") || !html.includes("favicon-32.png?v=7")) {
+            throw new Error("Dragon browser icon references were not updated in index.html.");
+          }
+          await writeFile(htmlPath, html);
+
+          const manifestPath = path.join(publicRoot, "manifest.webmanifest");
+          const webManifest = await readJson(manifestPath);
+          webManifest.icons = [
+            { src: "icon-192.png?v=7", sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: "icon-512.png?v=7", sizes: "512x512", type: "image/png", purpose: "any" },
+            { src: "dragon-crest.svg?v=2", sizes: "any", type: "image/svg+xml", purpose: "any" },
+          ];
+          await writeFile(manifestPath, JSON.stringify(webManifest, null, 2) + "\n");
+
+          for (const [file, dimension] of [
+            ["favicon-16.png", 16], ["favicon-32.png", 32], ["favicon-48.png", 48],
+            ["apple-touch-icon.png", 180], ["icon-192.png", 192], ["icon-512.png", 512],
+            ["logo-nacimiento.png", 1024],
+          ]) {
+            const metadata = await sharp(path.join(publicRoot, file)).metadata();
+            if (metadata.width !== dimension || metadata.height !== dimension) {
+              throw new Error("Rounded Dragon icon dimension check failed for " + file);
+            }
+          }
+          const ico = await readFile(path.join(publicRoot, "favicon.ico"));
+          if (ico.readUInt16LE(2) !== 1 || ico.readUInt16LE(4) !== 3) {
+            throw new Error("Multi-size Dragon favicon.ico verification failed.");
+          }
+          console.log("Published branding source: final-stage Dragon + volcanic background, rounded corners; favicon, menu crest, PWA and social logo refreshed.");
+          NODE
+
+      - name: Check GameBoost Dragon
+        working-directory: source/dragon-gameboost
+        run: npm run lint
+
+      - name: Build GameBoost Dragon
+        working-directory: source/dragon-gameboost
+        env:
+          VITE_API_BASE_URL: https://nerium-dragon.canaltelegram666.workers.dev
+        run: npm run build
+
+      - name: Verify automatic duel answer submission
         working-directory: source
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const source = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
-          if (!source.includes("if(selected.length===need)") ||
-              !source.includes("envío automático al completar") ||
-              !source.includes("submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)")) {
-            throw new Error("Automatic duel answer submission is not fully integrated in the Dragon source.");
-          }
-          console.log("Dragon answers submit automatically once the required memory, rune or kitchen selections are complete.");
-          NODE
-
-),600)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
-          const replacementHandler = "onClick:()=>function(t){if((o||r)&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),600)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}}(u)";
-          const handlerCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: `const __dragonHandler = ({${replacementHandler}, children: null});`, encoding: "utf8" });
-          if (handlerCheck.status !== 0) {
-            throw new Error(`Dragon auto-submit handler syntax check failed: ${handlerCheck.stderr}`);
-          }
-          const confirmButton = "w>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||x.length!==w,onClick:()=>{let t=x.map(e=>i.options[e]);n(c?t.sort((e,t)=>e-t):t,b(),e.roundId)},children:[t?`Guardando…`:r<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,x.length,`/`,w]})";
-          const progressText = "w>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+x.length+`/`+w+` · envío automático al completar`})";
-
-          let patchedAssets = 0;
-          for (const file of await readdir(assetsDir)) {
-            if (!file.endsWith(".js")) continue;
-            const path = `${assetsDir}/${file}`;
-            let code = await readFile(path, "utf8");
-            if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
-
-          if (count(code, handler) !== 1 || count(code, confirmButton) !== 1) {
-              throw new Error(`Unexpected Dragon duel bundle structure in ${file}; refusing to publish an unpatched build.`);
-            }
-
-            code = code.replace(handler, replacementHandler);
-            code = code.replace(confirmButton, progressText);
-
-            if (code.includes("Confirmar respuesta") || !code.includes("envío automático al completar")) {
-              throw new Error(`Dragon duel auto-submit verification failed in ${file}.`);
-            }
-
-            const syntax = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: code, encoding: "utf8" });
-            if (syntax.status !== 0) {
-              throw new Error(`Dragon bundle syntax check failed in ${file}: ${syntax.stderr}`);
-            }
-
-            await writeFile(path, code);
-            patchedAssets += 1;
-          }
-
-          if (patchedAssets !== 1) {
-            throw new Error(`Expected to patch exactly one Dragon duel asset; patched ${patchedAssets}.`);
-          }
-
-          console.log("Dragon duel answers now submit automatically once all required selections are made.");
+          for (const required of [
+            "if(selected.length===need)",
+            "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
+            "envío automático al completar",
+          ]) if (!source.includes(required)) throw new Error("Automatic duel answer submission is missing: " + required);
+          console.log("Multi-selection duel answers submit automatically when all required items are selected.");
           NODE
 
       - name: Show the player's own duel status icon
@@ -585,23 +568,72 @@ jobs:
               throw new Error(`Own-player duel status icon verification failed in ${file}.`);
             }
 
-            await writeFile(path,       - name: Verify precision-only duel results and selection cleanup
-        working-directory: source
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          const source = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
-          if (source.includes("gana quien sume menos tiempo activo") ||
-              source.includes("Mismos aciertos y tiempo · 0 XP para ambos.") ||
-              source.includes("memory&&!prep&&<p>") ||
-              !source.includes("Empate por aciertos · 0 XP para ambos.") ||
-              !source.includes("memory&&!prep&&!busy&&<p>")) {
-            throw new Error("Precision-only duel result or selection cleanup verification failed.");
+            await writeFile(path, code);
+            patched += 1;
           }
-          console.log("Duel results use accuracy only; memory instructions are hidden while a response is saving.");
+
+          if (patched !== 1) {
+            throw new Error(`Expected to patch exactly one Dragon asset; patched ${patched}.`);
+          }
+
+          console.log("The current player now sees a red active or grey blocked duel-status icon.");
           NODE
 
-     if (patchedAssets !== 1) {
+      - name: Apply precision-only Dragon duels and clear rune/memory selections
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, readFile, writeFile } from "node:fs/promises";
+
+          const assetsDir = "source/dragon-gameboost/dist/assets";
+          const replacements = [
+            [
+              "Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.",
+              "Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos."
+            ],
+            [
+              "Mismos aciertos y tiempo · 0 XP para ambos.",
+              "Empate por aciertos · 0 XP para ambos."
+            ],
+            [
+              "e.xp>0?\u0060Victoria\u0060:e.score===e.against&&e.ms===e.rival_ms?\u0060Empate\u0060:\u0060Derrota\u0060",
+              "e.score===e.against?\u0060Empate\u0060:e.xp>0?\u0060Victoria\u0060:\u0060Derrota\u0060"
+            ],
+            [
+              "\u0060Tiempo activo · Tú \u0060",
+              "\u0060Tiempo de respuesta · Tú \u0060"
+            ],
+            [
+              "o&&!a&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:",
+              "o&&!a&&!t&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:"
+            ]
+          ];
+
+          let patchedAssets = 0;
+          for (const file of await readdir(assetsDir)) {
+            if (!file.endsWith(".js")) continue;
+            const path = `${assetsDir}/${file}`;
+            let code = await readFile(path, "utf8");
+            if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
+
+            for (const [before, after] of replacements) {
+              const count = code.split(before).length - 1;
+              if (count !== 1) {
+                throw new Error(`Expected exactly one occurrence of duel UI patch text in ${file}; found ${count}: ${before.slice(0, 80)}`);
+              }
+              code = code.replace(before, after);
+            }
+
+            if (code.includes("gana quien sume menos tiempo activo") ||
+                code.includes("e.score===e.against&&e.ms===e.rival_ms") ||
+                code.includes('"aria-pressed":y.includes(i)')) {
+              throw new Error(`Dragon duel balance verification failed in ${file}.`);
+            }
+
+            await writeFile(path, code);
+            patchedAssets += 1;
+          }
+
+          if (patchedAssets !== 1) {
             throw new Error(`Expected to patch exactly one Dragon asset; patched ${patchedAssets}.`);
           }
 
