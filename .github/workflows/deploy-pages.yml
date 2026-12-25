@@ -44,7 +44,7 @@ jobs:
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
 
-      - name: Keep rune and crystal positions fixed during duels
+      - name: Keep all runes and crystals visible; glow on selection
         working-directory: source
         run: |
           node --input-type=module <<'NODE'
@@ -53,10 +53,10 @@ jobs:
           const path = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(path, "utf8");
           const before = `{q.options.map((v:any,i:number)=><button key={i} aria-pressed={memory||run?false:picks.includes(i)} hidden={run&&picks.includes(i)||memory&&flash===i} disabled={busy||!!prep||watch} style={lit===i?{background:MEMORY_CRYSTALS[i].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[i].hex,opacity:1}:undefined} onClick={()=>choose(i)}>`;
-          const after = `{q.options.map((v:any,i:number)=><button key={i} aria-pressed={memory||run?false:picks.includes(i)} disabled={busy||!!prep||watch} style={{visibility:run&&picks.includes(i)||memory&&flash===i?'hidden':'visible',...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})}} onClick={()=>choose(i)}>`;
+          const after = `{q.options.map((v:any,i:number)=><button key={i} aria-pressed={memory||run?false:picks.includes(i)} disabled={busy||!!prep||watch} style={{...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px',filter:'brightness(1.25) drop-shadow(0 0 8px #E62E3D)'}:{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})}} onClick={()=>choose(i)}>`;
 
           if (source.includes(after)) {
-            console.log("Rune and crystal grid positions are already fixed.");
+            console.log("All rune and crystal tiles remain visible; selected tiles glow.");
           } else {
             const count = source.split(before).length - 1;
             if (count !== 1) {
@@ -67,7 +67,7 @@ jobs:
               throw new Error("Rune/crystal grid stability verification failed.");
             }
             await writeFile(path, source);
-            console.log("Selected tiles now preserve their grid slots; crystal highlights follow the crystal ID.");
+            console.log("All runes and crystals stay visible; a selected tile gets a brief red glow, and crystal highlights follow the crystal ID.");
           }
           NODE
 
