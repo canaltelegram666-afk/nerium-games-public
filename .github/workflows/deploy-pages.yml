@@ -44,6 +44,21 @@ jobs:
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
 
+      - name: Inspect private duel UI source
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          const source = await readFile(path, "utf8");
+          for (const term of ["function Round(", "function choose(", "function Duel(", "async function submit", "playRequest('arena'", "playRequest('duel'"]) {
+            const index = source.indexOf(term);
+            console.log("\\n===== SOURCE MARKER: " + term + " @ " + index + " =====");
+            if (index >= 0) console.log(source.slice(Math.max(0, index - 900), Math.min(source.length, index + 3200)));
+          }
+          console.log("\\n===== SOURCE SUMMARY =====", {length: source.length, roundOccurrences: (source.match(/Ronda/g)||[]).length, fiveOccurrences: (source.match(/\\/5/g)||[]).length, fetchOccurrences: (source.match(/fetch\\(/g)||[]).length});
+          NODE
+
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
