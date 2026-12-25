@@ -1,4 +1,4 @@
-name: Publish NERIUM Games
+name: Publish NERIUM Games # Dragon scene visual refresh
 
 on:
   push:
