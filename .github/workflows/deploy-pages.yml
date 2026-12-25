@@ -81,7 +81,7 @@ jobs:
           const assetsDir = "source/dragon-gameboost/dist/assets";
           const count = (value, needle) => value.split(needle).length - 1;
           const handler = "onClick:()=>function(e){if(S===1){let t=[e];x(t),n(t,v())}else{if(!o&&y.includes(e))return x(y.filter(t=>t!==e));y.length<S&&x([...y,e])}}(i)";
-          const replacementHandler = "onClick:()=>function(e){if(S===1){let t=[e];x(t),n(t,v())}else{if(!o&&y.includes(e))return x(y.filter(t=>t!==e));if(y.length>=S)return;let t=[...y,e];x(t);if(t.length===S){let answers=t.map(e=>r.options[e]);n(c?answers.sort((e,t)=>e-t):answers,v())}}}(i)";
+          const replacementHandler = "onClick:()=>function(e){if(S===1){let t=[e];x(t),n(t,v(),r.roundId)}else{if(!o&&y.includes(e))return x(y.filter(t=>t!==e));if(y.length>=S)return;let t=[...y,e];x(t);if(t.length===S){let answers=t.map(e=>r.options[e]);n(c?answers.sort((e,t)=>e-t):answers,v(),r.roundId)}}(i)";
           const confirmButton = "S>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||y.length!==S,onClick:()=>{let e=y.map(e=>r.options[e]);n(c?e.sort((e,t)=>e-t):e,v())},children:[t?`Guardando…`:i<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,y.length,`/`,S]})";
           const progressText = "S>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+y.length+`/`+S+` · envío automático al completar`})";
 
