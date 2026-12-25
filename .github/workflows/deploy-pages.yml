@@ -249,7 +249,7 @@ jobs:
           cp -R dragon-gameboost/dist/. _site/mascota/
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from "node:fs/promises";
-          const htmlPath = "source/_site/mascota/index.html";
+          const htmlPath = "_site/mascota/index.html";
           let html = await readFile(htmlPath, "utf8");
           const version = process.env.GITHUB_RUN_ID;
           if (!version) throw new Error("GITHUB_RUN_ID is required to version Dragon assets.");
