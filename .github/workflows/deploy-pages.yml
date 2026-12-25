@@ -172,50 +172,49 @@ jobs:
           const path = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(path, "utf8");
 
-          const before = [
-            "  {matches.map(m=>{",
-            "  const done=!!m.finished,ready=!done&&m.step<5&&Date.parse(m.expires)>Date.now()",
-            "  return <article key={m.mid}><small>{m.mine?m.sent?'Enviado':'En preparación':'Recibido'} · {expiry(m.updated)}</small>",
-            "  <h2>{m.name||m.username}</h2>",
-            "  {done?<><p>{m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'} · {m.score} – {m.against} · {m.xp>0?'+':''}{m.xp} XP</p><p>Tiempo activo · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p><button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button></>",
-            "  :<><p>{Date.parse(m.expires)<=Date.now()?'Plazo cerrado · calculando resultado':m.step===5?'Esperando al rival':m.step+' de 5 rondas'} · Hasta el {expiry(m.expires)}</p>",
-            "  {ready&&<button className=\"hot\" disabled={busy} onClick={()=>request('resume',{mid:m.mid})}>{m.step?'Continuar duelo':m.mine?'Jugar mis rondas':'Responder desafío'}</button>}</>}",
-            "  </article>})}</>}",
-          ].join("\n");
+          const patches = [
+            [
+              "const done=!!m.finished,ready=!done&&m.step<5&&Date.parse(m.expires)>Date.now()",
+              [
+                "const done=!!m.finished",
+                "const total=Number(m.total_steps)||5",
+                "const mineStep=Number(m.step)||0",
+                "const rivalStep=Number(m.rival_step??m.step)||0",
+                "const expired=Date.parse(m.expires)<=Date.now()",
+                "const paused=!!m.round_pause_until&&Date.now()<Date.parse(m.round_pause_until)",
+                "const waiting=!done&&(mineStep>rivalStep||paused)",
+                "const ready=!done&&!waiting&&mineStep<total&&!expired",
+                "const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?'ESPERANDO AL RIVAL':ready?'TU TURNO':'ESPERANDO RESULTADO'",
+              ].join("\n"),
+            ],
+            [
+              "{Date.parse(m.expires)<=Date.now()?'Plazo cerrado · calculando resultado':m.step===5?'Esperando al rival':m.step+' de 5 rondas'} · Hasta el {expiry(m.expires)}",
+              "<strong>{status}</strong> · {mineStep} de {total} rondas · Hasta el {expiry(m.expires)}",
+            ],
+            [
+              "{m.step?'Continuar duelo':m.mine?'Jugar mis rondas':'Responder desafío'}",
+              "{mineStep?'Abrir mi turno':m.mine?'Jugar mis rondas':'Responder desafío'}",
+            ],
+          ];
 
-          const after = [
-            "  {matches.map(m=>{",
-            "  const done=!!m.finished",
-            "  const total=Number(m.total_steps)||5",
-            "  const mineStep=Number(m.step)||0",
-            "  const rivalStep=Number(m.rival_step??m.step)||0",
-            "  const expired=Date.parse(m.expires)<=Date.now()",
-            "  const paused=!!m.round_pause_until&&Date.now()<Date.parse(m.round_pause_until)",
-            "  const waiting=!done&&(mineStep>rivalStep||paused)",
-            "  const ready=!done&&!waiting&&mineStep<total&&!expired",
-            "  const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?'ESPERANDO AL RIVAL':ready?'TU TURNO':'ESPERANDO RESULTADO'",
-            "  return <article key={m.mid}><small>{m.mine?m.sent?'Enviado':'En preparación':'Recibido'} · {expiry(m.updated)}</small>",
-            "  <h2>{m.name||m.username}</h2>",
-            "  {done?<><p>{m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'} · {m.score} – {m.against} · {m.xp>0?'+':''}{m.xp} XP</p><p>Tiempo activo · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p><button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button></>",
-            "  :<><p><strong>{status}</strong> · {mineStep} de {total} rondas · Hasta el {expiry(m.expires)}</p>",
-            "  {ready&&<button className=\"hot\" disabled={busy} onClick={()=>request('resume',{mid:m.mid})}>{mineStep?'Abrir mi turno':m.mine?'Jugar mis rondas':'Responder desafío'}</button>}</>}",
-            "  </article>})}</>}",
-          ].join("\n");
-
-          if (source.includes(after)) {
-            console.log("Duel list already displays TU TURNO / ESPERANDO AL RIVAL from both players' progress.");
-          } else {
+          for (const [before, after] of patches) {
             const count = source.split(before).length - 1;
             if (count !== 1) {
-              throw new Error("Expected exactly one duel list renderer; found " + count + ". Refusing an unverified status change.");
+              throw new Error("Expected one occurrence of duel status anchor; found " + count + ": " + before.slice(0, 100));
             }
             source = source.replace(before, after);
-            if (!source.includes(after) || source.includes(before)) {
-              throw new Error("Duel turn status renderer verification failed.");
-            }
-            await writeFile(path, source);
-            console.log("Duel list status now uses own progress, rival progress and server pause deadline; active rounds say TU TURNO and answered rounds say ESPERANDO AL RIVAL.");
           }
+
+          if (
+            !source.includes("const rivalStep=Number(m.rival_step??m.step)||0") ||
+            !source.includes("<strong>{status}</strong>") ||
+            !source.includes("ESPERANDO AL RIVAL") ||
+            source.includes("Continuar duelo")
+          ) {
+            throw new Error("Duel turn status patch verification failed.");
+          }
+          await writeFile(path, source);
+          console.log("Duel list now displays TU TURNO or ESPERANDO AL RIVAL using both progress counters and the server pause deadline.");
           NODE
 
       - name: Install GameBoost Dragon dependencies
