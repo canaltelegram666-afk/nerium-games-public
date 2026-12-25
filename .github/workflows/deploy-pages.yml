@@ -80,10 +80,10 @@ jobs:
 
           const assetsDir = "source/dragon-gameboost/dist/assets";
           const count = (value, needle) => value.split(needle).length - 1;
-          const handler = "onClick:()=>function(e){if(S===1){let t=[e];x(t),n(t,v())}else{if(!o&&y.includes(e))return x(y.filter(t=>t!==e));y.length<S&&x([...y,e])}}(i)";
-          const replacementHandler = "onClick:()=>function(e){if(S===1){let t=[e];x(t),n(t,v(),e.roundId)}else{if(!o&&y.includes(e))return x(y.filter(t=>t!==e));if(y.length>=S)return;let t=[...y,e];x(t);if(t.length===S){let answers=t.map(e=>r.options[e]);n(c?answers.sort((e,t)=>e-t):answers,v(),e.roundId)}}(i)";
-          const confirmButton = "S>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||y.length!==S,onClick:()=>{let e=y.map(e=>r.options[e]);n(c?e.sort((e,t)=>e-t):e,v())},children:[t?`Guardando…`:i<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,y.length,`/`,S]})";
-          const progressText = "S>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+y.length+`/`+S+` · envío automático al completar`})";
+          const handler = "onClick:()=>function(u){if(o&&(h(u),window.setTimeout(()=>h(e=>e===u?-1:e),220)),w===1){let r=[u];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(u))return C(x.filter(e=>e!==u));x.length<w&&C([...x,u])}}(u)";
+          const replacementHandler = "onClick:()=>function(u){if(o&&(h(u),window.setTimeout(()=>h(e=>e===u?-1:e),220)),w===1){let r=[u];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(u))return C(x.filter(e=>e!==u));if(x.length>=w)return;let r=[...x,u];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}(u)";
+          const confirmButton = "w>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||x.length!==w,onClick:()=>{let t=x.map(e=>i.options[e]);n(c?t.sort((e,t)=>e-t):t,b(),e.roundId)},children:[t?`Guardando…`:r<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,x.length,`/`,w]})";
+          const progressText = "w>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+x.length+`/`+w+` · envío automático al completar`})";
 
           let patchedAssets = 0;
           for (const file of await readdir(assetsDir)) {
@@ -92,9 +92,6 @@ jobs:
             let code = await readFile(path, "utf8");
             if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
 
-            console.log("DRAGON_HANDLER_COUNTS", {handler: count(code, handler), confirmButton: count(code, confirmButton)});
-          const componentStart = code.indexOf("function ar({round:e,busy:t,submit:n})");
-          console.log("DRAGON_COMPONENT_SNIPPET", code.slice(componentStart, componentStart + 6500));
           if (count(code, handler) !== 1 || count(code, confirmButton) !== 1) {
               throw new Error(`Unexpected Dragon duel bundle structure in ${file}; refusing to publish an unpatched build.`);
             }
