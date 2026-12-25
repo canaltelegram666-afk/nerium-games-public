@@ -43,6 +43,10 @@ jobs:
       - name: Restore GameBoost Dragon source
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
+
+      - name: Integrate new Dragon growth stages and branding
+        working-directory: source
+        run: node scripts/integrate-dragon-nerium-assets.mjs
       - name: Inspect private duel UI source
         working-directory: source
         run: |
