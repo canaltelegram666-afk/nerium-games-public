@@ -56,7 +56,7 @@ jobs:
             console.log("\\n===== SOURCE MARKER: " + term + " @ " + index + " =====");
             if (index >= 0) console.log(source.slice(Math.max(0, index - 900), Math.min(source.length, index + 3200)));
           }
-          console.log("\\n===== SOURCE SUMMARY =====", {length: source.length, roundOccurrences: (source.match(/Ronda/g)||[]).length, fiveOccurrences: (source.match(/\\/5/g)||[]).length, fetchOccurrences: (source.match(/fetch\\(/g)||[]).length});
+          console.log("\\n===== SOURCE SUMMARY =====", {length: source.length, roundOccurrences: (source.match(/Ronda/g)||[]).length, fiveOccurrences: source.split("/5").length - 1, fetchOccurrences: source.split("fetch(").length - 1});
           NODE
 
       - name: Install GameBoost Dragon dependencies
