@@ -77,11 +77,12 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { readdir, readFile, writeFile } from "node:fs/promises";
+          import { spawnSync } from "node:child_process";
 
           const assetsDir = "source/dragon-gameboost/dist/assets";
           const count = (value, needle) => value.split(needle).length - 1;
           const handler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
-          const replacementHandler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}(u)";
+          const replacementHandler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}}(u)";
           const confirmButton = "w>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||x.length!==w,onClick:()=>{let t=x.map(e=>i.options[e]);n(c?t.sort((e,t)=>e-t):t,b(),e.roundId)},children:[t?`Guardando…`:r<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,x.length,`/`,w]})";
           const progressText = "w>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+x.length+`/`+w+` · envío automático al completar`})";
 
@@ -101,6 +102,11 @@ jobs:
 
             if (code.includes("Confirmar respuesta") || !code.includes("envío automático al completar")) {
               throw new Error(`Dragon duel auto-submit verification failed in ${file}.`);
+            }
+
+            const syntax = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: code, encoding: "utf8" });
+            if (syntax.status !== 0) {
+              throw new Error(`Dragon bundle syntax check failed in ${file}: ${syntax.stderr}`);
             }
 
             await writeFile(path, code);
