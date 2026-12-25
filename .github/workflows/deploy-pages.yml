@@ -71,6 +71,49 @@ jobs:
           }
           NODE
 
+      - name: Flash runes and crystals when selected
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+
+          const oldFlashState = "const [lit,light]=useState(-1),[watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)";
+          const newFlashState = "const [lit,light]=useState(-1),[watch,setWatch]=useState(memory)";
+          const oldChoose = "  if(memory){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),220)}";
+          const newChoose = [
+            "  if(memory||run){",
+            "   const value=q.options[i]",
+            "   light(value)",
+            "   if(memory&&MEMORY_CRYSTALS[value])soundEngine.playTone(MEMORY_CRYSTALS[value].noteHz,.25)",
+            "   window.setTimeout(()=>light(v=>v===value?-1:v),600)",
+            "  }",
+          ].join("\n");
+          const oldStyle = "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px',filter:'brightness(1.25) drop-shadow(0 0 8px #E62E3D)'}:{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})";
+          const newStyle = "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px'}:{}),...(lit===v?(memory?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:run?{background:'#E62E3D',boxShadow:'0 0 18px #E62E3D',filter:'brightness(1.6) drop-shadow(0 0 10px #E62E3D)',opacity:1}:{}):{})";
+
+          const already = source.includes(newFlashState) && source.includes(newChoose) && source.includes(newStyle);
+          if (!already) {
+            for (const [before, after, label] of [
+              [oldFlashState, newFlashState, "flash state"],
+              [oldChoose, newChoose, "selection handler"],
+              [oldStyle, newStyle, "selection glow style"],
+            ]) {
+              const count = source.split(before).length - 1;
+              if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count + ". Refusing to publish.");
+              source = source.replace(before, after);
+            }
+          }
+          if (!source.includes(newFlashState) || !source.includes(newChoose) || !source.includes(newStyle) ||
+              source.includes(oldChoose) || source.includes(oldFlashState) || source.includes(oldStyle)) {
+            throw new Error("Rune and memory flash verification failed.");
+          }
+          await writeFile(path, source);
+          console.log("Memory crystals replay the exact 600 ms preview flash and tone when selected; runes use the same timed flash with a red glow. Picked items remain marked and no tiles are hidden.");
+          NODE
+
       - name: Integrate new Dragon growth stages and branding
         working-directory: source
         run: node scripts/integrate-dragon-nerium-assets.mjs
