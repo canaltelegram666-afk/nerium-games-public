@@ -169,7 +169,7 @@ jobs:
           const replacements = [
             [
               "Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.",
-              "Si igualáis en aciertos, el duelo termina en empate. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos; la partida se decide por los aciertos acumulados."
+              "Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos."
             ],
             [
               "Mismos aciertos y tiempo · 0 XP para ambos.",
