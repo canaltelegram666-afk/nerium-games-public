@@ -103,6 +103,52 @@ jobs:
           }
           NODE
 
+      - name: Add an exit button after a duel response is saved
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+
+          const closeFunction = \`  function close(){
+           if(panel==='tour')save(prefix+'tour',tourVersion)
+
+           if(panel==='round')void refresh()
+           show('');clear();play(null);fail('')
+          }\`;
+          const exitFunction = \`  function exitAnsweredRound(){
+           if(panel==='round')void refresh()
+           show('duels');clear();play(null);fail('')
+          }\`;
+          const beforeButton = \`  <button disabled={busy} aria-label={panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={close}>{panel==='round'?'Pausar':<X size={20}/>}</button></header>\`;
+          const afterButton = \`  <button disabled={busy} aria-label={panel==='round'&&(round?.wait||!round?.task)?'Salir del duelo':panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={panel==='round'&&(round?.wait||!round?.task)?exitAnsweredRound:close}>{panel==='round'&&!(round?.wait||!round?.task)?'Pausar':<X size={20}/>}</button></header>\`;
+
+          const hasExitFunction = source.includes(exitFunction);
+          const hasExitButton = source.includes(afterButton);
+          if (hasExitFunction && hasExitButton) {
+            console.log("The saved-response X button is already installed.");
+          } else {
+            if (hasExitFunction !== hasExitButton) {
+              throw new Error("Partial duel exit patch detected; refusing to publish an inconsistent UI.");
+            }
+            if (source.split(closeFunction).length - 1 !== 1) {
+              throw new Error("Expected exactly one duel close handler before adding the saved-response exit action.");
+            }
+            if (source.split(beforeButton).length - 1 !== 1) {
+              throw new Error("Expected exactly one duel header button before replacing Pause with the saved-response X.");
+            }
+            source = source.replace(closeFunction, closeFunction + "\\n" + exitFunction);
+            source = source.replace(beforeButton, afterButton);
+            if (!source.includes(exitFunction) || !source.includes(afterButton) || source.includes(beforeButton)) {
+              throw new Error("Duel saved-response exit button verification failed.");
+            }
+            await writeFile(path, source);
+            console.log("After a response is saved and the duel is waiting for the rival, the header shows X and returns to the duels list. Active questions still show Pause.");
+          }
+          NODE
+
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
