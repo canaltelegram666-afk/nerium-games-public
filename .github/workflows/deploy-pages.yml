@@ -43,6 +43,18 @@ jobs:
       - name: Restore GameBoost Dragon source
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
+      - name: Inspect Dragon artwork implementation
+        run: |
+          echo "=== Dragon-related source files ==="
+          find source/dragon-gameboost/src -type f | grep -Ei 'dragon|artwork|stage|evolution' | sort || true
+          echo "=== Public asset files ==="
+          find source/dragon-gameboost/public -maxdepth 4 -type f 2>/dev/null | sort | head -n 100 || true
+          echo "=== DragonArtwork.tsx ==="
+          if [ -f source/dragon-gameboost/src/components/DragonArtwork.tsx ]; then sed -n '1,260p' source/dragon-gameboost/src/components/DragonArtwork.tsx; fi
+          echo "=== HTML entry ==="
+          if [ -f source/dragon-gameboost/index.html ]; then sed -n '1,180p' source/dragon-gameboost/index.html; fi
+          echo "=== package scripts ==="
+          node -e "const p=require('./source/dragon-gameboost/package.json'); console.log(JSON.stringify(p.scripts,null,2))"
 
       - name: Inspect private duel UI source
         working-directory: source
