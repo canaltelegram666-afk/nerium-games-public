@@ -184,7 +184,9 @@ jobs:
                 "const paused=!!m.round_pause_until&&Date.now()<Date.parse(m.round_pause_until)",
                 "const waiting=!done&&(mineStep>rivalStep||paused)",
                 "const ready=!done&&!waiting&&mineStep<total&&!expired",
-                "const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?'ESPERANDO AL RIVAL · RONDA '+(rivalStep+1)+'/'+total:ready?'TU TURNO · RONDA '+(mineStep+1)+'/'+total:'ESPERANDO RESULTADO'",
+                "const tiebreak=!!m.tiebreaker_started",
+      "const tieStep=Math.max(1,Math.min(3,(waiting?rivalStep:mineStep)-4))",
+      "const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?(tiebreak?'DESEMPATE · ESPERANDO AL RIVAL · RONDA '+tieStep+'/3':'ESPERANDO AL RIVAL · RONDA '+(rivalStep+1)+'/5'):ready?(tiebreak?'DESEMPATE · TU TURNO · RONDA '+tieStep+'/3':'TU TURNO · RONDA '+(mineStep+1)+'/5'):'ESPERANDO RESULTADO'",
               ].join("\n"),
             ],
             [
@@ -193,7 +195,7 @@ jobs:
             ],
             [
               "{m.step?'Continuar duelo':m.mine?'Jugar mis rondas':'Responder desafío'}",
-              "{mineStep?'Abrir mi turno':m.mine?'Jugar mis rondas':'Responder desafío'}",
+              "{tiebreak?'Jugar desempate '+tieStep+'/3':mineStep?'Jugar ronda '+(mineStep+1)+'/5':m.mine?'Jugar ronda 1/5':'Responder desafío · RONDA 1/5'}",
             ],
           ];
 
