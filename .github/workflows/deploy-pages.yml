@@ -503,7 +503,7 @@ jobs:
           const assetsDir = "source/dragon-gameboost/dist/assets";
           const count = (value, needle) => value.split(needle).length - 1;
           const handler = "onClick:()=>function(t){if((o||r)&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),600)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
-          const replacementHandler = "onClick:()=>function(t){if((o||r)&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),600)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}(u)";
+          const replacementHandler = "onClick:()=>function(t){if((o||r)&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),600)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}}(u)";
           const handlerCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: `const __dragonHandler = ({${replacementHandler}, children: null});`, encoding: "utf8" });
           if (handlerCheck.status !== 0) {
             throw new Error(`Dragon auto-submit handler syntax check failed: ${handlerCheck.stderr}`);
