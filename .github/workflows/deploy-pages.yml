@@ -92,7 +92,10 @@ jobs:
             let code = await readFile(path, "utf8");
             if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
 
-            if (count(code, handler) !== 1 || count(code, confirmButton) !== 1) {
+            console.log("DRAGON_HANDLER_COUNTS", {handler: count(code, handler), confirmButton: count(code, confirmButton)});
+  const componentStart = code.indexOf("function ar({round:e,busy:t,submit:n})");
+  console.log("DRAGON_COMPONENT_SNIPPET", code.slice(componentStart, componentStart + 6500));
+  if (count(code, handler) !== 1 || count(code, confirmButton) !== 1) {
               throw new Error(`Unexpected Dragon duel bundle structure in ${file}; refusing to publish an unpatched build.`);
             }
 
