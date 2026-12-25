@@ -1,4 +1,4 @@
-name: Publish NERIUM Games # Dragon scene visual refresh v2
+name: Publish NERIUM Games # Dragon illustrated lair background v3
 
 on:
   push:
@@ -292,7 +292,7 @@ jobs:
           grep -R -q 'spin_slots' _site/mascota/assets
           grep -R -q 'Tragamonedas' _site/mascota/assets
           grep -R -F -q 'nerium.trivia.2.' _site/mascota/assets
-          for stage in 1 2 3 4 5 sello guarida; do test -s "_site/mascota/iconos/dragon/$stage.webp"; done
+          for stage in 1 2 3 4 5 sello guarida dragon-lair-volcanic; do test -s "_site/mascota/iconos/dragon/$stage.webp"; done
           for asset in stage-01-huevo.png stage-02-huevo-fisurado.png stage-03-huevo-agrietado.png stage-04-eclosion.png stage-05-nacimiento.png stage-06-cria.png stage-07-bebe.png stage-08-bebe-alado.png stage-09-pequeno.png stage-10-joven.png stage-11-adulto.png stage-12-legendario.png; do test -s "_site/mascota/iconos/dragon/stages/$asset"; done
           for asset in logo-nacimiento.png favicon.ico favicon-16.png favicon-32.png favicon-48.png apple-touch-icon.png icon-192.png icon-512.png; do test -s "_site/mascota/$asset"; done
           grep -q "favicon-32.png" _site/mascota/index.html
