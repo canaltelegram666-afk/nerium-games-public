@@ -135,6 +135,75 @@ jobs:
           console.log("The current player now sees a red active or grey blocked duel-status icon.");
           NODE
 
+      - name: Apply precision-only Dragon duels and clear rune/memory selections
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, readFile, writeFile } from "node:fs/promises";
+
+          const assetsDir = "source/dragon-gameboost/dist/assets";
+          const replacements = [
+            [
+              "Gana quien consiga más aciertos. Si igualáis, gana quien sume menos tiempo activo. Los 3 segundos de preparación y las pausas quedan fuera del cálculo. Si también empatáis en tiempo, ambos recibís 0 XP.",
+              "Gana quien consiga más aciertos. Si igualáis, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye en el resultado."
+            ],
+            [
+              "Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.",
+              "Si igualáis en aciertos, el duelo termina en empate. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos; la partida se decide por los aciertos acumulados."
+            ],
+            [
+              "Mismos aciertos y tiempo · 0 XP para ambos.",
+              "Empate por aciertos · 0 XP para ambos."
+            ],
+            [
+              "e.xp>0?\u0060Victoria\u0060:e.score===e.against&&e.ms===e.rival_ms?\u0060Empate\u0060:\u0060Derrota\u0060",
+              "e.score===e.against?\u0060Empate\u0060:e.xp>0?\u0060Victoria\u0060:\u0060Derrota\u0060"
+            ],
+            [
+              "\u0060Tiempo activo · Tú \u0060",
+              "\u0060Tiempo de respuesta · Tú \u0060"
+            ],
+            [
+              '"aria-pressed":y.includes(i)',
+              '"aria-pressed":!t&&y.includes(i)'
+            ],
+            [
+              "o&&!a&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:",
+              "o&&!a&&!t&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:"
+            ]
+          ];
+
+          let patchedAssets = 0;
+          for (const file of await readdir(assetsDir)) {
+            if (!file.endsWith(".js")) continue;
+            const path = `${assetsDir}/${file}`;
+            let code = await readFile(path, "utf8");
+            if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
+
+            for (const [before, after] of replacements) {
+              const count = code.split(before).length - 1;
+              if (count !== 1) {
+                throw new Error(`Expected exactly one occurrence of duel UI patch text in ${file}; found ${count}: ${before.slice(0, 80)}`);
+              }
+              code = code.replace(before, after);
+            }
+
+            if (code.includes("gana quien sume menos tiempo activo") ||
+                code.includes("e.score===e.against&&e.ms===e.rival_ms") ||
+                code.includes('"aria-pressed":y.includes(i)')) {
+              throw new Error(`Dragon duel balance verification failed in ${file}.`);
+            }
+
+            await writeFile(path, code);
+            patchedAssets += 1;
+          }
+
+          if (patchedAssets !== 1) {
+            throw new Error(`Expected to patch exactly one Dragon asset; patched ${patchedAssets}.`);
+          }
+
+          console.log("Dragon duels now use accuracy-only results; rune and memory selections clear visually while a response is saving.");
+          NODE
+
       - name: Install Cookie Defense dependencies
         working-directory: source/cookie-defense_-holiday-siege
         run: npm install --no-audit --no-fund
