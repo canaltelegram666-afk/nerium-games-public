@@ -139,7 +139,7 @@ jobs:
             if (source.split(beforeButton).length - 1 !== 1) {
               throw new Error("Expected exactly one duel header button before replacing Pause with the saved-response X.");
             }
-            source = source.replace(closeFunction, closeFunction + "\\n" + exitFunction);
+            source = source.replace(closeFunction, closeFunction + "\n" + exitFunction);
             source = source.replace(beforeButton, afterButton);
             if (!source.includes(exitFunction) || !source.includes(afterButton) || source.includes(beforeButton)) {
               throw new Error("Duel saved-response exit button verification failed.");
