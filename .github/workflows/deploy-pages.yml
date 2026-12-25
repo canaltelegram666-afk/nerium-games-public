@@ -185,8 +185,8 @@ jobs:
                 "const waiting=!done&&(mineStep>rivalStep||paused)",
                 "const ready=!done&&!waiting&&mineStep<total&&!expired",
                 "const tiebreak=!!m.tiebreaker_started",
-      "const tieStep=Math.max(1,Math.min(3,(waiting?rivalStep:mineStep)-4))",
-      "const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?(tiebreak?'DESEMPATE · ESPERANDO AL RIVAL · RONDA '+tieStep+'/3':'ESPERANDO AL RIVAL · RONDA '+(rivalStep+1)+'/5'):ready?(tiebreak?'DESEMPATE · TU TURNO · RONDA '+tieStep+'/3':'TU TURNO · RONDA '+(mineStep+1)+'/5'):'ESPERANDO RESULTADO'",
+                "const tieStep=Math.max(1,Math.min(3,(waiting?rivalStep:mineStep)-4))",
+                "const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?(tiebreak?'DESEMPATE · ESPERANDO AL RIVAL · RONDA '+tieStep+'/3':'ESPERANDO AL RIVAL · RONDA '+(rivalStep+1)+'/5'):ready?(tiebreak?'DESEMPATE · TU TURNO · RONDA '+tieStep+'/3':'TU TURNO · RONDA '+(mineStep+1)+'/5'):'ESPERANDO RESULTADO'",
               ].join("\n"),
             ],
             [
