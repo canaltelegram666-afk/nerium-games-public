@@ -83,6 +83,10 @@ jobs:
           const count = (value, needle) => value.split(needle).length - 1;
           const handler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
           const replacementHandler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}}(u)";
+          const handlerCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: `const __dragonHandler = ({${replacementHandler}, children: null});`, encoding: "utf8" });
+          if (handlerCheck.status !== 0) {
+            throw new Error(`Dragon auto-submit handler syntax check failed: ${handlerCheck.stderr}`);
+          }
           const confirmButton = "w>1&&z.jsxs(`button`,{className:`hot`,disabled:!!a||t||d||x.length!==w,onClick:()=>{let t=x.map(e=>i.options[e]);n(c?t.sort((e,t)=>e-t):t,b(),e.roundId)},children:[t?`Guardando…`:r<4?`Confirmar respuesta`:`Terminar mis rondas`,` · `,x.length,`/`,w]})";
           const progressText = "w>1&&z.jsx(`p`,{className:`mt-3 text-center text-xs text-[#C8B7BA]`,role:`status`,children:t?`Guardando respuesta…`:`Seleccionadas · `+x.length+`/`+w+` · envío automático al completar`})";
 
@@ -243,6 +247,19 @@ jobs:
           cp index.html _site/index.html
           cp -R flor/. _site/flor/
           cp -R dragon-gameboost/dist/. _site/mascota/
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const htmlPath = "source/_site/mascota/index.html";
+          let html = await readFile(htmlPath, "utf8");
+          const version = process.env.GITHUB_RUN_ID;
+          if (!version) throw new Error("GITHUB_RUN_ID is required to version Dragon assets.");
+          const updated = html.replace(/((?:src|href)=["'][^"']*\/assets\/[^"']+\.(?:js|css))(["'])/g, `$1?v=${version}$2`);
+          if (updated === html || !updated.includes(`?v=${version}`)) {
+            throw new Error("Could not add a cache-busting version to Dragon JS/CSS assets.");
+          }
+          await writeFile(htmlPath, updated);
+          console.log(`Dragon assets versioned with Pages run ${version} to prevent stale browser cache.`);
+          NODE
           cp -R cookie-defense_-holiday-siege/dist/. _site/cookie-defense/
           touch _site/.nojekyll
           test -f _site/index.html
@@ -337,6 +354,16 @@ jobs:
           done
           grep -q '<title>Dragón del Grupo' /tmp/dragon.html
           grep -q '/nerium-games-public/mascota/assets/' /tmp/dragon.html
+          grep -Eq 'src="[^"]+\.js\?v=[0-9]+"' /tmp/dragon.html
+          DRAGON_JS=$(grep -oE 'src="[^"]+\.js\?v=[^"]+"' /tmp/dragon.html | head -n 1 | cut -d '"' -f 2)
+          PAGE_ORIGIN=$(printf '%s\n' "$PAGE_URL" | sed -E 's#(https?://[^/]+).*#\1#')
+          case "$DRAGON_JS" in
+            http*) DRAGON_JS_URL="$DRAGON_JS" ;;
+            /*) DRAGON_JS_URL="$PAGE_ORIGIN$DRAGON_JS" ;;
+            *) DRAGON_JS_URL="${PAGE_URL%/}/$DRAGON_JS" ;;
+          esac
+          curl --fail --silent --show-error "$DRAGON_JS_URL" -o /tmp/dragon.js
+          node --input-type=module --check < /tmp/dragon.js
           curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"arenaReady":true.*"duelHistory":true'
 
   cleanup:
