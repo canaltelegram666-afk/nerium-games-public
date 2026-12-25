@@ -168,10 +168,6 @@ jobs:
           const assetsDir = "source/dragon-gameboost/dist/assets";
           const replacements = [
             [
-              "Gana quien consiga más aciertos. Si igualáis, gana quien sume menos tiempo activo. Los 3 segundos de preparación y las pausas quedan fuera del cálculo. Si también empatáis en tiempo, ambos recibís 0 XP.",
-              "Gana quien consiga más aciertos. Si igualáis, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye en el resultado."
-            ],
-            [
               "Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.",
               "Si igualáis en aciertos, el duelo termina en empate. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos; la partida se decide por los aciertos acumulados."
             ],
@@ -312,6 +308,10 @@ jobs:
           for icon in cocina/39 cocina/40 23f3 cocina/44; do test -s "_site/mascota/iconos/$icon.svg"; done
           grep -R -F -q 'dragon-orbit' _site/mascota/assets
           grep -R -F -q 'obsidian-shade' _site/mascota/assets
+          grep -R -F -q '¡Nueva actualización del Dragón!' _site/mascota/assets
+          grep -R -F -q 'Ver actualización' _site/mascota/assets
+          grep -R -F -q 'tres rondas extra de desempate' _site/mascota/assets
+          ! grep -R -F -q 'gana quien sume menos tiempo activo' _site/mascota/assets
           ! grep -R -q 'telegram-web-app.js' _site/mascota
           ! grep -R -q 'window.Telegram' _site/mascota
           ! grep -q 'nerium-juegos-dbed3.web.app' _site/index.html _site/flor/index.html _site/cookie-defense/index.html
