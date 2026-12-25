@@ -55,6 +55,7 @@ jobs:
           find src -type f | sort
           echo "===== BACKGROUND AND SCENE REFERENCES ====="
           grep -RniE 'background|radial-gradient|linear-gradient|dragon-orbit|dragon-ground|dragon-body|scene|arena' src --include='*.css' --include='*.tsx' --include='*.ts' | head -n 260
+
       - name: Inspect private duel UI source
         working-directory: source
         run: |
