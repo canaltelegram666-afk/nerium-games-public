@@ -184,12 +184,12 @@ jobs:
                 "const paused=!!m.round_pause_until&&Date.now()<Date.parse(m.round_pause_until)",
                 "const waiting=!done&&(mineStep>rivalStep||paused)",
                 "const ready=!done&&!waiting&&mineStep<total&&!expired",
-                "const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?'ESPERANDO AL RIVAL':ready?'TU TURNO':'ESPERANDO RESULTADO'",
+                "const status=expired?'PLAZO CERRADO · CALCULANDO RESULTADO':waiting?'ESPERANDO AL RIVAL · RONDA '+(rivalStep+1)+'/'+total:ready?'TU TURNO · RONDA '+(mineStep+1)+'/'+total:'ESPERANDO RESULTADO'",
               ].join("\n"),
             ],
             [
               "{Date.parse(m.expires)<=Date.now()?'Plazo cerrado · calculando resultado':m.step===5?'Esperando al rival':m.step+' de 5 rondas'} · Hasta el {expiry(m.expires)}",
-              "<strong>{status}</strong> · {mineStep} de {total} rondas · Hasta el {expiry(m.expires)}",
+              "<strong>{status}</strong> · Hasta el {expiry(m.expires)}",
             ],
             [
               "{m.step?'Continuar duelo':m.mine?'Jugar mis rondas':'Responder desafío'}",
@@ -215,6 +215,65 @@ jobs:
           }
           await writeFile(path, source);
           console.log("Duel list now displays TU TURNO or ESPERANDO AL RIVAL using both progress counters and the server pause deadline.");
+          NODE
+
+      - name: Add trash buttons to finished duels
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+
+          if (!source.includes("Trash2")) {
+            const iconImport = "Bell,X,Settings,RefreshCw";
+            if (source.split(iconImport).length - 1 !== 1) {
+              throw new Error("Could not uniquely locate Lucide icon imports for the finished-duel trash button.");
+            }
+            source = source.replace(iconImport, "Bell,X,Settings,RefreshCw,Trash2");
+          }
+
+          const helper = [
+            "async function hideFinishedDuel(mid:string){",
+            " if(busy)return",
+            " if(!window.confirm('¿Quitar este duelo finalizado de tu lista? El resultado del rival no se borrará.'))return",
+            " wait(true);fail('')",
+            " try{",
+            "  const result=await playRequest('dismiss',{mid})",
+            "  if(result.error)throw new Error(result.error==='not_finished'?'Solo puedes quitar duelos finalizados.':'No se pudo quitar el duelo.')",
+            "  await refresh()",
+            " }catch(e){fail(e instanceof Error?e.message:'No se pudo quitar el duelo.')}",
+            " finally{wait(false)}",
+            "}",
+          ].join("\n");
+          if (!source.includes(helper)) {
+            const requestAnchor = "async function request(action:string,payload:any){";
+            if (source.split(requestAnchor).length - 1 !== 1) {
+              throw new Error("Could not uniquely locate the duel request handler to add manual cleanup.");
+            }
+            source = source.replace(requestAnchor, helper + "\n " + requestAnchor);
+          }
+
+          const trashButton = '<button type="button" className="ml-2 inline-flex items-center justify-center rounded-full border border-red-500/40 p-2 text-red-300 hover:bg-red-950/50" aria-label="Quitar duelo finalizado de mi lista" title="Quitar de mi lista" disabled={busy} onClick={()=>hideFinishedDuel(m.mid)}><Trash2 size={17}/></button>';
+          const revenge = ">Revancha</button>";
+          if (!source.includes(trashButton)) {
+            if (source.split(revenge).length - 1 !== 1) {
+              throw new Error("Expected exactly one Revancha button in the finished-duel card; refusing to place trash on active duels.");
+            }
+            source = source.replace(revenge, revenge + trashButton);
+          }
+
+          if (
+            !source.includes("async function hideFinishedDuel(mid:string)") ||
+            !source.includes("playRequest('dismiss',{mid})") ||
+            !source.includes(trashButton) ||
+            !source.includes("Trash2")
+          ) {
+            throw new Error("Finished-duel manual cleanup patch verification failed.");
+          }
+          await writeFile(path, source);
+          console.log("Finished duels now have a trash button that hides the match only from this player's list; active duels do not show it.");
           NODE
 
       - name: Install GameBoost Dragon dependencies
