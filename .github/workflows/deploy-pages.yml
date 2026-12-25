@@ -48,14 +48,6 @@ jobs:
         working-directory: source
         run: node scripts/integrate-dragon-nerium-assets.mjs
 
-      - name: Inspect Dragon scene background styles
-        working-directory: source/dragon-gameboost
-        run: |
-          echo "===== SOURCE STYLE FILES ====="
-          find src -type f | sort
-          echo "===== BACKGROUND AND SCENE REFERENCES ====="
-          grep -RniE 'background|radial-gradient|linear-gradient|dragon-orbit|dragon-ground|dragon-body|scene|arena' src --include='*.css' --include='*.tsx' --include='*.ts' | head -n 260
-
       - name: Inspect private duel UI source
         working-directory: source
         run: |
