@@ -79,6 +79,7 @@ jobs:
 
           const path = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(path, "utf8");
+          const nl = String.fromCharCode(10);
 
           const patches = [
             [
@@ -87,7 +88,10 @@ jobs:
               "selection flash timer",
             ],
             [
-              "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))\\n  if(picks.length<need)set([...picks,i])",
+              [
+                "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
+                "  if(picks.length<need)set([...picks,i])",
+              ].join(nl),
               [
                 "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
                 "  if(picks.length<need){",
@@ -98,7 +102,7 @@ jobs:
                 "    submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
                 "   }",
                 "  }",
-              ].join("\\n"),
+              ].join(nl),
               "automatic answer submission",
             ],
             [
@@ -139,11 +143,14 @@ jobs:
             source = source.replace(before, after);
           }
 
-          const oldFooter = /\\{need>1&&\\(<button className="hot"[\\s\\S]*?<\\/button>\\)\\}/g;
-          const footerMatches = [...source.matchAll(oldFooter)];
+          const footStart = source.indexOf('{need>1&&(<button className="hot"');
+          const footEnd = source.indexOf("</button>)}", footStart);
+          if (footStart < 0 || footEnd < 0) throw new Error("Could not uniquely locate the multi-selection confirmation footer.");
+          const footEndExclusive = footEnd + "</button>)}".length;
+          const oldFooter = source.slice(footStart, footEndExclusive);
+          if (source.indexOf(oldFooter, footStart + oldFooter.length) >= 0) throw new Error("Found multiple multi-selection footers.");
           const newFooter = "{need>1&&(<p className=\"mt-3 text-center text-xs text-[#C8B7BA]\" role=\"status\">{busy?'Guardando respuesta…':'Seleccionadas · '+picks.length+'/'+need+' · envío automático al completar'}</p>)}";
-          if (footerMatches.length !== 1) throw new Error("Expected one multi-selection confirmation footer; found " + footerMatches.length + ".");
-          source = source.replace(oldFooter, newFooter);
+          source = source.slice(0, footStart) + newFooter + source.slice(footEndExclusive);
 
           const required = [
             "if(memory||run){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)}",
