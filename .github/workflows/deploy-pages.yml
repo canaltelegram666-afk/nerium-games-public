@@ -87,6 +87,20 @@ jobs:
             if (index >= 0) console.log(source.slice(Math.max(0, index - 650), Math.min(source.length, index + 1900)));
           }
           console.log("\\n===== SOURCE SUMMARY =====", {length: source.length, roundOccurrences: (source.match(/Ronda/g)||[]).length, fiveOccurrences: source.split("/5").length - 1, fetchOccurrences: source.split("fetch(").length - 1});
+
+          const roundAt = source.indexOf("function Round(");
+          const nextFunctionAt = source.indexOf("\nfunction ", roundAt + 1);
+          const roundEnd = nextFunctionAt > roundAt ? nextFunctionAt : source.length;
+          console.log("\n===== COMPLETE ROUND COMPONENT =====\n" + source.slice(roundAt, roundEnd));
+          for (const term of ["Pausar duelo", "Pausar", "pause", "onClose", "close()", "setPanel", "show('duels')"]) {
+            let from = 0;
+            let occurrence = 0;
+            while ((from = source.indexOf(term, from)) >= 0) {
+              console.log("\n===== DUEL CONTROL " + term + " #" + (++occurrence) + " @ " + from + " =====\n" + source.slice(Math.max(0, from - 750), Math.min(source.length, from + 1250)));
+              from += term.length;
+              if (occurrence >= 4) break;
+            }
+          }
           NODE
 
       - name: Install GameBoost Dragon dependencies
