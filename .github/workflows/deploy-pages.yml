@@ -80,27 +80,27 @@ jobs:
           const path = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(path, "utf8");
 
-          const oldMap = "disabled={busy||!!prep||watch} style={{";
-          const newMap = "disabled={busy||!!prep||watch} onPointerDown={()=>{if(memory||run){const value=q.options[i];light(value);if(memory&&MEMORY_CRYSTALS[value])soundEngine.playTone(MEMORY_CRYSTALS[value].noteHz,.25);window.setTimeout(()=>light(v=>v===value?-1:v),600)}}} style={{";
+          const oldChoose = "  if(memory){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),220)}";
+          const newChoose = "  if(memory||run){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)}";
           const oldStyle = "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px',filter:'brightness(1.25) drop-shadow(0 0 8px #E62E3D)'}:{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})";
-          const newStyle = "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px'}:{}),...(lit===v?(memory?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:run?{background:'#E62E3D',boxShadow:'0 0 18px #E62E3D',filter:'brightness(1.6) drop-shadow(0 0 10px #E62E3D)',opacity:1}:{}):{})";
+          const newStyle = "...(picks.includes(i)?{outline:'2px solid #E62E3D',outlineOffset:'2px'}:{}),...(flash===i?(memory?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:run?{background:'#E62E3D',boxShadow:'0 0 18px #E62E3D',filter:'brightness(1.6) drop-shadow(0 0 10px #E62E3D)',opacity:1}:{}):{}),...(lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:{})";
 
-          if (!source.includes(newMap) || !source.includes(newStyle)) {
+          if (!source.includes(newChoose) || !source.includes(newStyle)) {
             for (const [before, after, label] of [
-              [oldMap, newMap, "tile pointer handler"],
-              [oldStyle, newStyle, "flash appearance"],
+              [oldChoose, newChoose, "selection flash timer"],
+              [oldStyle, newStyle, "selection flash style"],
             ]) {
               const count = source.split(before).length - 1;
               if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count + ". Refusing to publish.");
               source = source.replace(before, after);
             }
           }
-          if (!source.includes(newMap) || !source.includes(newStyle) ||
-              source.includes(oldMap) || source.includes(oldStyle)) {
+          if (!source.includes(newChoose) || !source.includes(newStyle) ||
+              source.includes(oldChoose) || source.includes(oldStyle)) {
             throw new Error("Rune and memory selection flash verification failed.");
           }
           await writeFile(path, source);
-          console.log("Memory selection repeats the preview's exact crystal color, tone and 600 ms flash. Rune selection uses the same timed flash with a red glow. Original answer submission logic remains untouched; picked tiles stay marked and visible.");
+          console.log("Memory and rune picks now flash for the same 600 ms interval as the memory demonstration. Crystals use their own color; runes use the matching red light. Selection outlines remain for multi-pick feedback and no tiles are hidden.");
           NODE
 
       - name: Integrate new Dragon growth stages and branding
@@ -502,8 +502,8 @@ jobs:
 
           const assetsDir = "source/dragon-gameboost/dist/assets";
           const count = (value, needle) => value.split(needle).length - 1;
-          const handler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
-          const replacementHandler = "onClick:()=>function(t){if(o&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),220)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}}(u)";
+          const handler = "onClick:()=>function(t){if((o||r)&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),600)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));x.length<w&&C([...x,t])}}(u)";
+          const replacementHandler = "onClick:()=>function(t){if((o||r)&&(h(t),window.setTimeout(()=>h(e=>e===t?-1:e),600)),w===1){let r=[t];C(r),n(r,b(),e.roundId)}else{if(!o&&x.includes(t))return C(x.filter(e=>e!==t));if(x.length>=w)return;let r=[...x,t];C(r);if(r.length===w){let answers=r.map(e=>i.options[e]);n(c?answers.sort((e,t)=>e-t):answers,b(),e.roundId)}}(u)";
           const handlerCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: `const __dragonHandler = ({${replacementHandler}, children: null});`, encoding: "utf8" });
           if (handlerCheck.status !== 0) {
             throw new Error(`Dragon auto-submit handler syntax check failed: ${handlerCheck.stderr}`);
