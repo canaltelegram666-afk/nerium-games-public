@@ -55,6 +55,14 @@ jobs:
           if [ -f source/dragon-gameboost/index.html ]; then sed -n '1,180p' source/dragon-gameboost/index.html; fi
           echo "=== package scripts ==="
           node -e "const p=require('./source/dragon-gameboost/package.json'); console.log(JSON.stringify(p.scripts,null,2))"
+      - name: Inspect Dragon evolution model and layout
+        run: |
+          for file in source/dragon-gameboost/src/components/DragonStage.tsx source/dragon-gameboost/src/data/gameData.ts source/dragon-gameboost/src/types/game.ts source/dragon-gameboost/src/App.tsx source/dragon-gameboost/src/index.css; do
+            echo "=== $file ==="
+            if [ -f "$file" ]; then sed -n '1,260p' "$file"; fi
+          done
+          echo "=== Current Dragon image dimensions ==="
+          file source/dragon-gameboost/public/iconos/dragon/* 2>/dev/null || true
 
       - name: Inspect private duel UI source
         working-directory: source
