@@ -44,6 +44,22 @@ jobs:
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
 
+      - name: Trace Dragon app startup and gift request wiring
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, readFile } from "node:fs/promises";
+          import path from "node:path";
+          const root="dragon-gameboost/src";
+          async function walk(dir){const out=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())out.push(...await walk(p));else if(/\.(tsx?|jsx?)$/.test(e.name))out.push(p)}return out}
+          const files=await walk(root);
+          console.log("===== DRAGON SOURCE FILES =====\n"+files.join("\n"));
+          const pattern=/createRoot|ReactDOM\.render|<App\b|<Inbox\b|from ['"][^'"]*Inbox|function playRequest|const playRequest|async function playRequest|playRequest\s*=|session|player|setPlayer|onAuthStateChanged/;
+          for(const file of files){const s=await readFile(file,"utf8");const lines=s.split("\n");const hits=[];for(let i=0;i<lines.length;i++)if(pattern.test(lines[i]))hits.push((i+1)+": "+lines[i].slice(0,240));if(hits.length)console.log("\n===== "+file+" =====\n"+hits.slice(0,45).join("\n"))}
+          for(const file of files){const s=await readFile(file,"utf8");for(const term of ["function playRequest","const playRequest","async function playRequest","playRequest=","<Inbox"]){const at=s.indexOf(term);if(at>=0)console.log("\n===== CONTEXT "+file+" :: "+term+" =====\n"+s.slice(Math.max(0,at-900),Math.min(s.length,at+2200)))}}
+          const pkg=JSON.parse(await readFile("dragon-gameboost/package.json","utf8"));console.log("\n===== PACKAGE SCRIPTS =====\n"+JSON.stringify(pkg.scripts));
+          NODE
+
       - name: Remove persistent marks and flash every selected option briefly
         working-directory: source
         run: |
