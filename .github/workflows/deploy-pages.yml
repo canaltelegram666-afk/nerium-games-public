@@ -850,7 +850,7 @@ jobs:
           source=source.replace(/const timeLabel=\(ms:number\)=>[^\n]*\n/,"");
           if(source.includes("timeLabel("))throw new Error("Response-time display remains in the duel UI.");
 
-          const startStart=source.indexOf("  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>");
+          const startStart=source.indexOf("{panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>");
           const buttonEnd=source.indexOf("</button></>}",startStart);
           if(startStart<0||buttonEnd<0)throw new Error("Cannot locate the complete challenge modal.");
           const newStart=[
