@@ -1151,7 +1151,7 @@ jobs:
           const rules=[marker,
             'main[data-nerium-tab="arena"] > :not(#arena):not(:has(#arena)){display:none!important}',
             'main[data-nerium-tab="misiones"] > :not(#misiones):not(:has(#misiones)){display:none!important}',
-            'main[data-nerium-tab="duelos"] > :not(#retos):not(:has(#duelos)){display:none!important}',
+            'main[data-nerium-tab="duelos"] > :not(#duelos):not(:has(#duelos)){display:none!important}',
             'main[data-nerium-tab="duelos"] > :has(#duelos) > section:not(:has(#duelos)){display:none!important}',
             'main[data-nerium-tab="clasificacion"] > :not(#clasificacion):not(:has(#clasificacion)){display:none!important}',
             'main[data-nerium-tab="clasificacion"] #arena > #dragon-display{display:none!important}',
@@ -1697,6 +1697,8 @@ jobs:
           assert_contains /tmp/dragon.js 'Buzón'
           assert_contains /tmp/dragon.js 'Notificaciones'
           assert_contains /tmp/dragon.js 'Secciones del juego'
+          assert_contains /tmp/dragon.js 'Duelos'
+          assert_contains /tmp/dragon.js 'nerium-duel-center'
           assert_contains /tmp/dragon.js 'claimInboxReward'
 
           check_health https://nerium-dragon.canaltelegram666.workers.dev/health /tmp/dragon-health.json arenaReady,duelHistory true
