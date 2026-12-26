@@ -135,7 +135,7 @@ jobs:
           let source = await readFile(path, "utf8");
           const nl = String.fromCharCode(10);
 
-          const oldFlashTimer = "  if(memory||run||food){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),220)}";
+          const oldFlashTimer = "  if(memory){flashAt(i);window.setTimeout(()=>flashAt(v=>v===i?-1:v),220)}";
           const newFlashTimer = [
             "  flashAt(i)",
             "  window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
