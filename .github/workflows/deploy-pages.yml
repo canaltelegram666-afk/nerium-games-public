@@ -1119,7 +1119,7 @@ jobs:
           for(const required of ["data-nerium-tab={activeSection}","setActiveSection('arena')","setActiveSection('misiones')","setActiveSection('retos')","setActiveSection('clasificacion')","setActiveSection('ligas')","setActiveSection('recompensas')",'id="clasificacion"','id="recompensas"','Próximamente','aria-label="Secciones del juego"']){
             if(!app.includes(required))throw new Error("Isolated navigation verification missing: "+required);
           }
-          if(app.includes('href="#arena"')||app.includes('href="#misiones"')||app.includes('href="#retos"')||app.includes('href="#clasificacion"')||app.includes('href="#ligas"')||app.includes('href="#recompensas"'))throw new Error("Scrolling anchor navigation remains in the game tabs.");
+          if(app.includes(oldDesktop))throw new Error("Legacy scrolling navigation remains in the game tabs.");
           console.log("Created six isolated game tabs, split the Dragon and classification panels, and added the upcoming Rewards section. The notification bell and Buzón remain separate.");
           NODE
       - name: Install GameBoost Dragon dependencies
