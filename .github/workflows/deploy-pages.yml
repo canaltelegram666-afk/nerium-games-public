@@ -1425,9 +1425,10 @@ jobs:
           if(end<0)throw new Error("Could not safely isolate the music card.");
           const audio=app.slice(cardStart,end).replace('<div className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">','<div id="dragon-audio" className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">');
           app=app.slice(0,cardStart)+app.slice(end);
-          const dragonClose="            </DragonStage>";
-          if(app.split(dragonClose).length!==2)throw new Error("Expected one DragonStage closing point.");
-          app=app.replace(dragonClose,dragonClose+"\n"+audio);
+          const dragonClose='              onSelectAura={(aura: DragonAuraId) => {';
+          const dragonEnd='              }}\n            />\n          </div>\n\n          <div id="clasificacion"';
+          if(!app.includes(dragonEnd))throw new Error("Could not locate Dragon panel insertion point.");
+          app=app.replace(dragonEnd,'              }}\n            />\n            '+audio+'\n          </div>\n\n          <div id="clasificacion"');
           if(!app.includes('id="dragon-audio"'))throw new Error("Audio relocation verification failed.");
           await writeFile(path,app);
 
