@@ -1080,44 +1080,48 @@ jobs:
             "sticky header");
 
           const oldDesktop='<nav className="hidden items-center gap-6 text-sm font-medium text-[#C8B7BA] md:flex">\n            <a href="#arena" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Arena\n            </a>\n            <a href="#misiones" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Misiones\n            </a>\n            <a href="#retos" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Retos\n            </a>\n            <a href="#clasificacion" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Clasificación\n            </a>\n            <a href="#ligas" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Ligas\n            </a>\n          </nav>';
-          const buttonClass="shrink-0 whitespace-nowrap rounded-lg px-2 py-2 transition-colors hover:text-white";
-          const desktop='<nav aria-label="Secciones del juego" className="hidden items-center gap-2 text-sm font-medium text-[#C8B7BA] md:flex">'+
-            ['arena|Dragón','misiones|Misiones','retos|Retos','clasificacion|Clasificación','ligas|Ligas','recompensas|Recompensas'].map(x=>{const [id,label]=x.split('|');return `<button type="button" aria-pressed={activeSection==='${id}'} onClick={()=>setActiveSection('${id}')} className="${buttonClass}">{activeSection==='${id}'?<span className="border-b-2 border-[#E62E3D] pb-1 text-white">${label}</span>:"${label}"}</button>`}).join('')+
-            '</nav>';
-          app=once(app,oldDesktop,desktop,"desktop tab navigation");
+          const tabs=[['arena','Dragón'],['misiones','Misiones'],['retos','Retos'],['clasificacion','Clasificación'],['ligas','Ligas'],['recompensas','Recompensas']];
+          const makeNav=(mobile)=>'<nav aria-label="Secciones del juego" className="'+(mobile?'mx-auto flex max-w-[1380px] gap-2 overflow-x-auto px-4 pb-3 sm:px-6 md:hidden':'hidden items-center gap-2 text-sm font-medium text-[#C8B7BA] md:flex')+'">'+tabs.map(([id,label])=>'<button type="button" aria-pressed={activeSection===\''+id+'\'} onClick={()=>setActiveSection(\''+id+'\')} className={activeSection===\''+id+'\'?\'shrink-0 rounded-lg border-b-2 border-[#E62E3D] px-2 py-2 text-white\':\'shrink-0 whitespace-nowrap rounded-lg px-2 py-2 text-[#C8B7BA] hover:text-white\'}>'+label+'</button>').join('')+'</nav>';
+          app=once(app,oldDesktop,makeNav(false),"desktop tab navigation");
 
           const headerAnchor='        </div>\n      </header>\n\n      <main className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">';
-          const mobile='<nav aria-label="Secciones del juego" className="mx-auto flex max-w-[1380px] gap-2 overflow-x-auto px-4 pb-3 sm:px-6 md:hidden">'+
-            ['arena|Dragón','misiones|Misiones','retos|Retos','clasificacion|Clasificación','ligas|Ligas','recompensas|Recompensas'].map(x=>{const [id,label]=x.split('|');return `<button type="button" aria-pressed={activeSection==='${id}'} onClick={()=>setActiveSection('${id}')} className="shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition-colors \${activeSection==='${id}'?'border-[#8A3944] bg-[#32151B] text-white':'border-[#472028] text-[#D8C8CB]'}">${label}</button>`}).join('')+
-            '</nav>';
-          const headerReplacement='        </div>\n        '+mobile+'\n      </header>\n\n      <main data-nerium-tab={activeSection} className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">';
+          const headerReplacement='        </div>\n        '+makeNav(true)+'\n      </header>\n\n      <main data-nerium-tab={activeSection} className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">';
           app=once(app,headerAnchor,headerReplacement,"mobile isolated tab bar");
+
+          app=once(app,'<div className="lg:col-span-7">','<div id="dragon-display" className="lg:col-span-7">',"Dragon display panel");
+          app=once(app,'<div className="lg:col-span-5">','<div id="clasificacion" className="lg:col-span-5">',"classification panel");
+
+          const rewardsAnchor='        </section>\n      </main>\n\n      {/* Account Creation + Onboarding Tutorial */}';
+          const rewardsSection='        </section>\n\n        <section id="recompensas" className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-6 sm:p-8">\n          <div className="mx-auto max-w-xl py-8 text-center">\n            <h2 className="font-display text-2xl font-bold text-white">Recompensas</h2>\n            <p className="mt-3 text-sm text-[#C8B7BA]">Estamos preparando las recompensas de clasificación y los hitos semanales.</p>\n            <span className="mt-5 inline-flex rounded-full border border-[#6E491B] bg-[#1E140B] px-4 py-2 text-sm font-semibold text-[#FDE68A]">Próximamente</span>\n          </div>\n        </section>\n      </main>\n\n      {/* Account Creation + Onboarding Tutorial */}';
+          app=once(app,rewardsAnchor,rewardsSection,"upcoming rewards section");
 
           const cssPath="dragon-gameboost/src/index.css";
           let css=await readFile(cssPath,"utf8");
-          const legacy="html{scroll-behavior:smooth;scroll-padding-top:132px}";
-          css=css.replace(legacy,"");
+          css=css.replace("html{scroll-behavior:smooth;scroll-padding-top:132px}","");
           const marker="/* NERIUM ISOLATED GAME TABS */";
           const rules=[marker,
-            "main[data-nerium-tab=\"arena\"] > :not(:has(#arena)){display:none!important}",
-            "main[data-nerium-tab=\"misiones\"] > :not(:has(#misiones)){display:none!important}",
-            "main[data-nerium-tab=\"retos\"] > :not(:has(#retos)){display:none!important}",
-            "main[data-nerium-tab=\"clasificacion\"] > :not(:has(#clasificacion)){display:none!important}",
-            "main[data-nerium-tab=\"ligas\"] > :not(:has(#ligas)){display:none!important}",
-            "main[data-nerium-tab=\"recompensas\"] > :not(:has(#recompensas)){display:none!important}",
-            "main[data-nerium-tab=\"arena\"] > :not(:has(#arena)){display:none!important}",
+            'main[data-nerium-tab="arena"] > :not(:has(#arena)){display:none!important}',
+            'main[data-nerium-tab="misiones"] > :not(:has(#misiones)){display:none!important}',
+            'main[data-nerium-tab="retos"] > :not(:has(#retos)){display:none!important}',
+            'main[data-nerium-tab="retos"] > :has(#retos) > section:not(:has(#retos)){display:none!important}',
+            'main[data-nerium-tab="clasificacion"] > :not(:has(#clasificacion)){display:none!important}',
+            'main[data-nerium-tab="clasificacion"] #arena > #dragon-display{display:none!important}',
+            'main[data-nerium-tab="arena"] #arena > #clasificacion{display:none!important}',
+            'main[data-nerium-tab="ligas"] > :not(:has(#ligas)){display:none!important}',
+            'main[data-nerium-tab="recompensas"] > :not(:has(#recompensas)){display:none!important}',
           ].join("\n");
-          if(!css.includes(marker))css=css.trimEnd()+"\n\n"+rules+"\n";
+          const oldMarker=css.indexOf(marker);
+          if(oldMarker>=0)css=css.slice(0,oldMarker).trimEnd()+"\n";
+          css=css.trimEnd()+"\n\n"+rules+"\n";
           await writeFile(appPath,app);
           await writeFile(cssPath,css);
 
-          for(const required of ["data-nerium-tab={activeSection}","setActiveSection('arena')","setActiveSection('misiones')","setActiveSection('retos')","setActiveSection('clasificacion')","setActiveSection('ligas')","setActiveSection('recompensas')","aria-label=\"Secciones del juego\"","id=\"recompensas\""]){
+          for(const required of ["data-nerium-tab={activeSection}","setActiveSection('arena')","setActiveSection('misiones')","setActiveSection('retos')","setActiveSection('clasificacion')","setActiveSection('ligas')","setActiveSection('recompensas')",'id="clasificacion"','id="recompensas"','Próximamente','aria-label="Secciones del juego"']){
             if(!app.includes(required))throw new Error("Isolated navigation verification missing: "+required);
           }
           if(app.includes('href="#arena"')||app.includes('href="#misiones"')||app.includes('href="#retos"')||app.includes('href="#clasificacion"')||app.includes('href="#ligas"')||app.includes('href="#recompensas"'))throw new Error("Scrolling anchor navigation remains in the game tabs.");
-          console.log("Game navigation now switches isolated React tab views instead of scrolling. The active tab is highlighted on desktop and mobile; the notification bell and Buzón remain separate.");
+          console.log("Created six isolated game tabs, split the Dragon and classification panels, and added the upcoming Rewards section. The notification bell and Buzón remain separate.");
           NODE
-
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
