@@ -910,11 +910,9 @@ jobs:
             "mark only rewards as read"
           );
 
-          replaceOnce(
-            "const newNav = \"<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button><button aria-pressed={panel==='rewards'} onClick={openRewards}><Gift size={15}/> Mensajes / recompensas{unreadRewards>0&&<b className='ml-1 rounded-full bg-red-700 px-1.5 text-[10px] text-white'>{unreadRewards}</b>}</button><button aria-label=\\\"Configurar avisos\\\"",
-            "const newNav = \"<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button><button aria-pressed={panel==='rewards'} onClick={openRewards}><Gift size={15}/> Recompensas{unreadRewards>0&&<b className='ml-1 rounded-full bg-red-700 px-1.5 text-[10px] text-white'>{unreadRewards}</b>}</button><button aria-label=\\\"Configurar avisos\\\"",
-            "rewards-only navigation label"
-          );
+          const navBefore = "Mensajes / recompensas";
+          if (source.includes(navBefore)) source = source.replace(navBefore, "Recompensas");
+          else if (!source.includes("Recompensas{unreadRewards")) throw new Error("Could not locate rewards tab label.");
 
           const oldEmpty = "{panel==='duels'&&<>{!matches.length&&<p>Aquí verás tus retos enviados, recibidos y terminados. Desafía a alguien desde la clasificación.</p>}";
           const newEmpty = "{panel==='duels'&&<><nav aria-label='Pestañas de duelos' className='mb-3 grid grid-cols-2 gap-2'><button type='button' aria-pressed={duelTab==='active'} onClick={()=>setDuelTab('active')}>En curso · {activeMatches.length}</button><button type='button' aria-pressed={duelTab==='finished'} onClick={()=>setDuelTab('finished')}>Finalizados · {finishedMatches.length}</button></nav>{!(duelTab==='finished'?finishedMatches:activeMatches).length&&<p>{duelTab==='finished'?'Todavía no tienes duelos finalizados.':'No tienes duelos activos. Desafía a alguien desde la clasificación.'}</p>}";
@@ -926,8 +924,12 @@ jobs:
             "filter duels by selected tab"
           );
 
-          const oldRewards = "{panel==='rewards'&&<>{!rewards.length&&<p>Aquí recibirás mensajes especiales, regalos festivos y recompensas por tus logros. Cuando tengas algo nuevo, aparecerá en este buzón.</p>}{rewards.map((item:any)=><article key={item.item_key}><small>{item.kind==='reward'?'RECOMPENSA':'MENSAJE'} · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{item.kind==='reward'&&Number(item.reward_xp)>0?(item.claimed_at?<p className=\\"text-emerald-300\\">Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className=\\"hot\\" disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>{item.read_at?'Leído':'Mensaje nuevo'}</small>}</article>)}</>}";
-          const newRewards = "{panel==='rewards'&&<>{!rewards.some((item:any)=>item.kind==='reward')&&<p>Aquí aparecerán tus recompensas semanales y los premios por hitos. Podrás reclamarlos desde este apartado.</p>}{rewards.filter((item:any)=>item.kind==='reward').map((item:any)=><article key={item.item_key}><small>RECOMPENSA · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{Number(item.reward_xp)>0?(item.claimed_at?<p className=\\"text-emerald-300\\">Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className=\\"hot\\" disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>Recompensa informativa</small>}</article>)}</>}";
+          const rewardStart = source.indexOf("{panel==='rewards'&&<>");
+          const rewardEndMarker = "</article>)}</>}";
+          const rewardEnd = source.indexOf(rewardEndMarker, rewardStart);
+          if (rewardStart < 0 || rewardEnd < 0) throw new Error("Could not locate the complete rewards panel.");
+          const newRewards = "{panel==='rewards'&&<>{!rewards.some((item:any)=>item.kind==='reward')&&<p>Aquí aparecerán tus recompensas semanales y los premios por hitos. Podrás reclamarlos desde este apartado.</p>}{rewards.filter((item:any)=>item.kind==='reward').map((item:any)=><article key={item.item_key}><small>RECOMPENSA · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{Number(item.reward_xp)>0?(item.claimed_at?<p className='text-emerald-300'>Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className='hot' disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>Recompensa informativa</small>}</article>)}</>}";
+          source = source.slice(0, rewardStart) + newRewards + source.slice(rewardEnd + rewardEndMarker.length);
           replaceOnce(oldRewards, newRewards, "rewards-only content panel");
 
           for (const required of [
