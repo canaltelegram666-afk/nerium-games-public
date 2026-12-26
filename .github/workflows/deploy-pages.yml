@@ -1088,7 +1088,7 @@ jobs:
 
           const headerAnchor='        </div>\n      </header>\n\n      <main className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">';
           const mobile='<nav aria-label="Secciones del juego" className="mx-auto flex max-w-[1380px] gap-2 overflow-x-auto px-4 pb-3 sm:px-6 md:hidden">'+
-            ['arena|Dragón','misiones|Misiones','retos|Retos','clasificacion|Clasificación','ligas|Ligas','recompensas|Recompensas'].map(x=>{const [id,label]=x.split('|');return `<button type="button" aria-pressed={activeSection==='${id}'} onClick={()=>setActiveSection('${id}')} className="shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${activeSection==='${id}'?'border-[#8A3944] bg-[#32151B] text-white':'border-[#472028] text-[#D8C8CB]'}">${label}</button>`}).join('')+
+            ['arena|Dragón','misiones|Misiones','retos|Retos','clasificacion|Clasificación','ligas|Ligas','recompensas|Recompensas'].map(x=>{const [id,label]=x.split('|');return `<button type="button" aria-pressed={activeSection==='${id}'} onClick={()=>setActiveSection('${id}')} className="shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition-colors \${activeSection==='${id}'?'border-[#8A3944] bg-[#32151B] text-white':'border-[#472028] text-[#D8C8CB]'}">${label}</button>`}).join('')+
             '</nav>';
           const headerReplacement='        </div>\n        '+mobile+'\n      </header>\n\n      <main data-nerium-tab={activeSection} className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">';
           app=once(app,headerAnchor,headerReplacement,"mobile isolated tab bar");
