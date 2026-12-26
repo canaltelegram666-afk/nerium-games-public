@@ -973,7 +973,7 @@ jobs:
           if (!source.includes("nerium-holiday-backdrop")) {
             const giftInsertionAnchor = " <button aria-label={'Notificaciones · '+count}";
             if (source.split(giftInsertionAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate the root-level notification button for Christmas gift insertion.");
-            source = source.replace(giftInsertionAnchor, overlay + "\\n" + giftInsertionAnchor);
+            source = source.replace(giftInsertionAnchor, overlay + giftInsertionAnchor);
             const giftRenderAt = source.indexOf("{holidayGift&&!holidayGiftDismissed");
             const panelRenderAt = source.indexOf("{panel&&!tutorial&&");
             if (giftRenderAt < 0 || panelRenderAt < 0 || giftRenderAt > panelRenderAt) {
