@@ -1430,6 +1430,9 @@ jobs:
           if(!app.includes(dragonEnd))throw new Error("Could not locate Dragon panel insertion point.");
           app=app.replace(dragonEnd,'              }}\n            />\n            '+audio+'\n          </div>\n\n          <div id="clasificacion"');
           if(!app.includes('id="dragon-audio"'))throw new Error("Audio relocation verification failed.");
+          const actionsAt=app.indexOf('id="acciones"');
+          const slotsAt=app.indexOf('<div className="truncate text-sm font-semibold">Tragamonedas</div>');
+          if(actionsAt<0||slotsAt<actionsAt||slotsAt>app.indexOf('</section>',actionsAt))throw new Error("Tragamonedas must remain inside Acciones del día.");
           await writeFile(path,app);
 
           const cssPath="dragon-gameboost/src/index.css";
