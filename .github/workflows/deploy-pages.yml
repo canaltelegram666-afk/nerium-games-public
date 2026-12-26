@@ -53,7 +53,7 @@ jobs:
           const path = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(path, "utf8");
           const before = `{q.options.map((v:any,i:number)=><button key={i} aria-pressed={memory||run?false:picks.includes(i)} hidden={run&&picks.includes(i)||memory&&flash===i} disabled={busy||!!prep||watch} style={lit===i?{background:MEMORY_CRYSTALS[i].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[i].hex,opacity:1}:undefined} onClick={()=>choose(i)}>`;
-          const after = `{q.options.map((v:any,i:number)=><button key={i} className={flash===i?'nerium-option-flash':undefined} aria-pressed={false} disabled={busy||!!prep||watch} style={lit===v?{background:MEMORY_CRYSTALS[v].hex,boxShadow:'0 0 18px '+MEMORY_CRYSTALS[v].hex,opacity:1}:undefined} onClick={()=>choose(i)}>`;
+          const after = `{q.options.map((v:any,i:number)=><button key={i} className={flash===i?'nerium-option-flash':undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>`;
 
           if (source.includes(after)) {
             console.log("All rune and crystal tiles remain visible; selected tiles glow.");
@@ -103,6 +103,8 @@ jobs:
           css += [
             "",
             cssMarker,
+            ".tiles button:not(.nerium-option-flash){background-color:#1B1015!important;border-color:#4A242D!important;box-shadow:none!important;filter:none!important;}",
+            ".tiles button:not(.nerium-option-flash):focus,.tiles button:not(.nerium-option-flash):focus-visible,.tiles button:not(.nerium-option-flash):active,.tiles button:not(.nerium-option-flash):hover{background-color:#1B1015!important;border-color:#4A242D!important;outline:none!important;box-shadow:none!important;filter:none!important;}",
             ".tiles button{-webkit-tap-highlight-color:transparent!important;}",
             '.tiles button:focus:not(.nerium-option-flash),.tiles button:focus-visible:not(.nerium-option-flash),.tiles button:active:not(.nerium-option-flash),.tiles button:hover:not(.nerium-option-flash),.tiles button[aria-pressed="true"]:not(.nerium-option-flash),.tiles button:checked:not(.nerium-option-flash){outline:none!important;border-color:#4A242D!important;background:#1B1015!important;box-shadow:none!important;filter:none!important;}',
             ".tiles button.nerium-option-flash{position:relative!important;overflow:hidden!important;isolation:isolate!important;outline:0!important;border-color:#FDA4AF!important;background:radial-gradient(circle at 50% 45%,#FFF7F8 0%,#FDA4AF 17%,#F43F5E 42%,#9F1239 68%,#2A0D14 100%)!important;box-shadow:0 0 0 2px rgba(253,164,175,.75),0 0 24px 9px rgba(230,46,61,.9),inset 0 0 28px rgba(255,255,255,.55)!important;color:transparent!important;font-size:0!important;}",
@@ -175,6 +177,7 @@ jobs:
             "if(selected.length===need)",
             "envío automático al completar",
             "className={flash===i?'nerium-option-flash':undefined}",
+            "onClick={()=>choose(i)}",
           ]) if (!source.includes(required)) throw new Error("Temporary flash/auto-submit verification failed: " + required);
           if(source.includes("picks.includes(i)?{outline") || source.includes("52,211,153") || source.includes("rune-selected-glow")) throw new Error("Persistent green/red selection styling remains.");
 
@@ -852,6 +855,7 @@ jobs:
           const inboxCss = await readFile("dragon-gameboost/src/components/inbox.css", "utf8");
           for (const term of [
             "NERIUM CLEAN OPTION FEEDBACK: TEMPORARY FLASH ONLY",
+            ".tiles button:not(.nerium-option-flash){background-color:#1B1015!important",
             ".tiles button:focus:not(.nerium-option-flash)",
             `.tiles button[aria-pressed="true"]:not(.nerium-option-flash)`,
             ".tiles button.nerium-option-flash>*{visibility:hidden!important;opacity:0!important;}",
@@ -875,6 +879,7 @@ jobs:
           for (const term of required) if (!source.includes(term)) throw new Error("Missing duel feature in source: "+term);
           for(const legacy of ["if(memory||run){","picks.includes(i)?{outline","52,211,153","rune-selected-glow","rune-flash","aria-pressed={memory||run?false:picks.includes(i)}"]) if(source.includes(legacy)) throw new Error("Legacy persistent option highlight remains in source: "+legacy);
           if(!source.includes("aria-pressed={false}")) throw new Error("Option buttons must not retain an accessible pressed/selected state.");
+          if(source.includes("style={lit===v?{background:MEMORY_CRYSTALS[v].hex")) throw new Error("Persistent inline crystal lighting remains on option tiles.");
           if(source.includes("gana quien sume menos tiempo activo")) throw new Error("Obsolete response-time tiebreak text remains.");
           const assets="dragon-gameboost/dist/assets";
           const cssFiles=[];
