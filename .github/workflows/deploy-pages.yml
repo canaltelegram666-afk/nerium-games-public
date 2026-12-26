@@ -223,34 +223,20 @@ jobs:
             return text.replace(before, after);
           };
 
-          const oldState = "const [lit,light]=useState(-1),[watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)";
-          const newState = "const [watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)";
-          source = replaceOne(source, oldState, newState, "memory visual state");
+          const oldPlayback = "ids.push(window.setTimeout(()=>{light(v);soundEngine.playTone(MEMORY_CRYSTALS[v].noteHz,.25)},i*850))";
+          const newPlayback = "ids.push(window.setTimeout(()=>{const optionIndex=q.options.indexOf(v);if(optionIndex>=0)flashAt(optionIndex);light(v);soundEngine.playTone(MEMORY_CRYSTALS[v].noteHz,.25)},i*850))";
+          source = replaceOne(source, oldPlayback, newPlayback, "memory playback tone");
 
-          const oldSequence = [
-            "   q.sequence.forEach((v:number,i:number)=>{",
-            "    ids.push(window.setTimeout(()=>{light(v);soundEngine.playTone(MEMORY_CRYSTALS[v].noteHz,.25)},i*850))",
-            "    ids.push(window.setTimeout(()=>light(-1),i*850+600))",
-            "   })",
-          ].join("\n");
-          const newSequence = [
-            "   q.sequence.forEach((v:number,i:number)=>{",
-            "    const optionIndex=q.options.indexOf(v)",
-            "    ids.push(window.setTimeout(()=>{",
-            "     if(optionIndex>=0)flashAt(optionIndex)",
-            "     soundEngine.playTone(MEMORY_CRYSTALS[v].noteHz,.25)",
-            "    },i*850))",
-            "    ids.push(window.setTimeout(()=>flashAt(-1),i*850+600))",
-            "   })",
-          ].join("\n");
-          source = replaceOne(source, oldSequence, newSequence, "memory playback sequence");
+          const oldClear = "ids.push(window.setTimeout(()=>light(-1),i*850+600))";
+          const newClear = "ids.push(window.setTimeout(()=>{light(-1);flashAt(-1)},i*850+600))";
+          source = replaceOne(source, oldClear, newClear, "memory playback clear");
 
           const oldTile = "{q.options.map((v:any,i:number)=><button key={i} className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>";
           const newTile = "{q.options.map((v:any,i:number)=><button key={i} className={flash===i?(memory?'nerium-option-flash nerium-memory-crystal-flash':'nerium-option-flash'):need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} style={memory&&flash===i?({'--memory-crystal-color':MEMORY_CRYSTALS[v].hex} as any):undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>";
           source = replaceOne(source, oldTile, newTile, "crystal tile renderer");
 
           for (const required of [
-            "const [watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)",
+            "const [lit,light]=useState(-1),[watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)",
             "const optionIndex=q.options.indexOf(v)",
             "if(optionIndex>=0)flashAt(optionIndex)",
             "nerium-memory-crystal-flash",
