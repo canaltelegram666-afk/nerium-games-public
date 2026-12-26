@@ -1123,7 +1123,7 @@ jobs:
           const headerReplacement='        </div>\n        <nav aria-label="Secciones del juego" className="mx-auto flex max-w-[1380px] gap-2 overflow-x-auto px-4 pb-3 sm:px-6 md:hidden">\n          <a href="#arena" className="shrink-0 rounded-full border border-[#653239] bg-[#1C1013] px-3 py-2 text-xs font-semibold text-white">Dragón</a>\n          <a href="#misiones" className="shrink-0 rounded-full border border-[#472028] px-3 py-2 text-xs text-[#D8C8CB]">Misiones</a>\n          <a href="#retos" className="shrink-0 rounded-full border border-[#472028] px-3 py-2 text-xs text-[#D8C8CB]">Retos</a>\n          <a href="#clasificacion" className="shrink-0 rounded-full border border-[#472028] px-3 py-2 text-xs text-[#D8C8CB]">Clasificación</a>\n          <a href="#ligas" className="shrink-0 rounded-full border border-[#472028] px-3 py-2 text-xs text-[#D8C8CB]">Ligas</a>\n          <a href="#recompensas" className="shrink-0 rounded-full border border-[#8A5425] bg-[#24170E] px-3 py-2 text-xs font-semibold text-amber-200">Recompensas</a>\n        </nav>\n      </header>\n\n      <main className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">';
           app=replaceOnce(app,headerAnchor,headerReplacement,"mobile horizontal section tabs");
 
-          const rewardsComponent='''function WeeklyRewardsSection(){
+          const rewardsComponent=`function WeeklyRewardsSection(){
             const unlockAt=Date.UTC(2026,11,28,0,0,0);
             const [unlocked,setUnlocked]=useState(()=>Date.now()>=unlockAt);
             useEffect(()=>{
@@ -1139,6 +1139,7 @@ jobs:
               </div>}
             </section>;
           }
+          `;
 
           if(!app.includes("function WeeklyRewardsSection()")){
             const appAnchor=/export default function App\s*\(/;
@@ -1153,6 +1154,11 @@ jobs:
             if(!app.includes(required))throw new Error("Game section navigation verification missing: "+required);
           }
           await writeFile(appPath,app);
+
+          const cssPath="dragon-gameboost/src/index.css";
+          let css=await readFile(cssPath,"utf8");
+          const scrollRule="html{scroll-behavior:smooth;scroll-padding-top:132px}";
+          if(!css.includes(scrollRule)){css+="\n\n/* Sticky section tabs: keep anchor targets below the header. */\n"+scrollRule+"\n";await writeFile(cssPath,css);}
 
           const inboxPath="dragon-gameboost/src/components/Inbox.tsx";
           let inbox=await readFile(inboxPath,"utf8");
