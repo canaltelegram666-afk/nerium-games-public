@@ -1024,6 +1024,7 @@ jobs:
           import { readFile, writeFile } from "node:fs/promises";
           const path = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(path, "utf8");
+          const nl = String.fromCharCode(10);
           const replaceOnce = (before, after, label) => {
             const count = source.split(before).length - 1;
             if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count);
@@ -1038,14 +1039,14 @@ jobs:
             "  const timer=window.setTimeout(()=>setRewardsReady(true),Math.max(0,rewardsUnlockAt-Date.now()))",
             "  return ()=>window.clearTimeout(timer)",
             " },[rewardsReady])",
-          ].join("\\n");
+          ].join(nl);
           if (!source.includes("const rewardsUnlockAt=Date.UTC(2026,11,28,0,0,0)")) {
             const stateAnchor = " const [duelTab,setDuelTab]=useState<'active'|'finished'>('active')";
-            replaceOnce(stateAnchor, stateAnchor + "\\n" + unlockState, "Monday rewards unlock state");
+            replaceOnce(stateAnchor, stateAnchor + nl + unlockState, "Monday rewards unlock state");
           }
 
-          const oldOpen = " function openRewards(){\\n  show('rewards')";
-          const newOpen = " function openRewards(){\\n  if(!rewardsReady)return\\n  show('rewards')";
+          const oldOpen = " function openRewards(){" + nl + "  show('rewards')";
+          const newOpen = " function openRewards(){" + nl + "  if(!rewardsReady)return" + nl + "  show('rewards')";
           if (source.includes(oldOpen)) replaceOnce(oldOpen, newOpen, "rewards open guard");
           else if (!source.includes("if(!rewardsReady)return")) throw new Error("Could not guard the rewards panel before Monday.");
 
