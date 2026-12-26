@@ -1511,7 +1511,8 @@ jobs:
           esac
           curl --fail --silent --show-error "$DRAGON_JS_URL" -o /tmp/dragon.js
           node --input-type=module --check < /tmp/dragon.js
-          grep -F -q 'Próximamente' /tmp/dragon.js\n          grep -F -q 'Recompensas' /tmp/dragon.js
+          grep -F -q 'Próximamente' /tmp/dragon.js
+          grep -F -q 'Recompensas' /tmp/dragon.js
           grep -F -q 'claimInboxReward' /tmp/dragon.js
           curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"arenaReady":true.*"duelHistory":true'
 
