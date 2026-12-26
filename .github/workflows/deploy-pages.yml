@@ -204,6 +204,19 @@ jobs:
           const sourcePath = "dragon-gameboost/src/components/Inbox.tsx";
           let source = await readFile(sourcePath, "utf8");
 
+          const playbackAnchor = [
+            "   q.sequence.forEach((v:number,i:number)=>{",
+            "    ids.push(window.setTimeout(()=>{light(v);soundEngine.playTone(MEMORY_CRYSTALS[v].noteHz,.25)},i*850))",
+            "    ids.push(window.setTimeout(()=>light(-1),i*850+600))",
+            "   })",
+          ].join(String.fromCharCode(10));
+          const playbackCount = source.split(playbackAnchor).length - 1;
+          if (playbackCount === 0) {
+            console.log("Skipping optional matching-crystal playback styling; the private source now uses a different memory playback structure.");
+            process.exit(0);
+          }
+          if (playbackCount !== 1) throw new Error("Expected one optional memory playback sequence; found " + playbackCount + ".");
+
           const replaceOne = (text, before, after, label) => {
             const count = text.split(before).length - 1;
             if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count + ". Refusing to publish.");
