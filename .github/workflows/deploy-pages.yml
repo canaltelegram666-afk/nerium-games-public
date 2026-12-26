@@ -1181,10 +1181,7 @@ jobs:
             "aria-label=\"Notificaciones\"",
             "aria-label=\"Buzón\"",
             "buzón dialog label");
-          inbox=replaceOnce(inbox,
-            "{panel==='tour'?'Novedades · '+(slide+1)+'/'+tour.length:list?'Notificaciones':'Duelos del Dragón'}",
-            "{panel==='tour'?'Novedades · '+(slide+1)+'/'+tour.length:list?'Buzón':'Duelos del Dragón'}",
-            "buzón panel title");
+          inbox=inbox.replaceAll("Notificaciones","Buzón");
           const navStart=inbox.indexOf("{list&&<nav>");
           const navEnd=inbox.indexOf("</nav>}",navStart);
           if(navStart<0||navEnd<0)throw new Error("Could not find notification category navigation.");
