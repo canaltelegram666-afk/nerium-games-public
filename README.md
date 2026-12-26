@@ -71,7 +71,7 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 ## Ajustes de competición del Dragón
 
 - Logros de XP actualizados a la nueva escala: 600 XP para Primera Chispa, 5.000 XP para Plata y 13.000 XP para Oro Solar.
-- Límite de cinco duelos completados por jugador y día, con contador diario reiniciado en UTC.
+- Límite de cinco duelos iniciados como retador por jugador y día, con contador diario reiniciado en UTC.
 - El contador de duelos diarios se conserva en el perfil y vuelve a cero con el cambio de día UTC.
 - El botón «Compartir mis logros» publica en el tema Dinámicas el XP total acumulado, el título equipado y la liga vigente, con acceso al menú oficial de juegos. El envío del Dragón se conecta con COMUNITY mediante un enlace interno entre Workers y muestra un error legible si Telegram no acepta la publicación.
 
@@ -87,7 +87,7 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 - La pestaña **Duelos** de la clasificación muestra hasta 100 enfrentamientos recientes de la semana actual y se renueva cada lunes (UTC), junto con la clasificación semanal.
 - El botón de compartir muestra el estado de publicación, evita envíos duplicados y comunica los errores.
 - Cada fila indica la hora, el ganador, el perdedor y los XP realmente aplicados.
-- Se mantiene el límite de cinco duelos completados por jugador y día.
+- Se mantiene el límite de cinco duelos iniciados como retador por jugador y día.
 
 ## Ajustes de Cookie Defense
 
@@ -101,4 +101,4 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 
 ## Duelos Dragon
 
-Los duelos se deciden por respuestas correctas, no por rapidez. Cada partida tiene cinco rondas iniciales y, si hay empate, tres rondas extra de desempate. Los turnos son alternos: el retador responde primero y consume su oportunidad; después responde el retado y, a partir de ahí, se alternan las respuestas. No hay pausas artificiales entre rondas. Si se detecta un fallo de red, la ronda afectada se anula para ambos y se repite con una pregunta nueva. El rival dispone de una hora para responder al desafío; se envía un recordatorio cuando quedan 15 minutos. Cada nuevo desafío genera una notificación push al dispositivo registrado, aunque esté en horario de silencio. En Memoria, los cristales no quedan marcados; en Runas, las runas elegidas desaparecen de las opciones.
+Los duelos se deciden por respuestas correctas, no por rapidez. Cada partida tiene cinco rondas iniciales y, si hay empate, tres rondas extra de desempate. Los turnos son alternos: el retador responde primero y consume su oportunidad; después responde el retado y, a partir de ahí, se alternan las respuestas. No hay pausas artificiales entre rondas. Si se detecta un fallo de red, la ronda afectada se anula para ambos y se repite con una pregunta nueva. Cada jugador dispone de una hora desde que recibe el turno; se envía un recordatorio cuando quedan 15 minutos. Cada nuevo desafío genera una notificación push al dispositivo registrado, aunque esté en horario de silencio. En Memoria, los cristales no quedan marcados; en Runas, las runas elegidas desaparecen de las opciones.
