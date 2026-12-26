@@ -219,7 +219,7 @@ jobs:
             "const selected=[...picks,i]",
             "if(selected.length===need)",
             "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
-            "const answer=memory?[q.options[i]]:[i]",
+            "const answer=[q.options[i]]",
             "picks.length===need&&!busy",
             "Reintentar envío",
             "envío automático al completar",
