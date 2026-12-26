@@ -196,6 +196,74 @@ jobs:
           console.log("Memory selections replay the same crystal color, tone and 400 ms flash as the preview. In Rune Hunt, each selected tile becomes a full glowing light instead of showing the rune. Multi-picks submit automatically when complete; the grid geometry stays fixed.");
           NODE
 
+      - name: Show the matching crystal during duel memory playback
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const sourcePath = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(sourcePath, "utf8");
+
+          const replaceOne = (text, before, after, label) => {
+            const count = text.split(before).length - 1;
+            if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count + ". Refusing to publish.");
+            return text.replace(before, after);
+          };
+
+          const oldState = "const [lit,light]=useState(-1),[watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)";
+          const newState = "const [watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)";
+          source = replaceOne(source, oldState, newState, "memory visual state");
+
+          const oldSequence = [
+            "   q.sequence.forEach((v:number,i:number)=>{",
+            "    ids.push(window.setTimeout(()=>{light(v);soundEngine.playTone(MEMORY_CRYSTALS[v].noteHz,.25)},i*850))",
+            "    ids.push(window.setTimeout(()=>light(-1),i*850+600))",
+            "   })",
+          ].join("\n");
+          const newSequence = [
+            "   q.sequence.forEach((v:number,i:number)=>{",
+            "    const optionIndex=q.options.indexOf(v)",
+            "    ids.push(window.setTimeout(()=>{",
+            "     if(optionIndex>=0)flashAt(optionIndex)",
+            "     soundEngine.playTone(MEMORY_CRYSTALS[v].noteHz,.25)",
+            "    },i*850))",
+            "    ids.push(window.setTimeout(()=>flashAt(-1),i*850+600))",
+            "   })",
+          ].join("\n");
+          source = replaceOne(source, oldSequence, newSequence, "memory playback sequence");
+
+          const oldTile = "{q.options.map((v:any,i:number)=><button key={i} className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>";
+          const newTile = "{q.options.map((v:any,i:number)=><button key={i} className={flash===i?(memory?'nerium-option-flash nerium-memory-crystal-flash':'nerium-option-flash'):need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} style={memory&&flash===i?({'--memory-crystal-color':MEMORY_CRYSTALS[v].hex} as any):undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>";
+          source = replaceOne(source, oldTile, newTile, "crystal tile renderer");
+
+          for (const required of [
+            "const [watch,setWatch]=useState(memory),[flash,flashAt]=useState(-1)",
+            "const optionIndex=q.options.indexOf(v)",
+            "if(optionIndex>=0)flashAt(optionIndex)",
+            "nerium-memory-crystal-flash",
+            "MEMORY_CRYSTALS[v].noteHz",
+          ]) if (!source.includes(required)) throw new Error("Memory playback verification failed: " + required);
+
+          const cssPath = "dragon-gameboost/src/components/inbox.css";
+          let css = await readFile(cssPath, "utf8");
+          const cssMarker = "/* NERIUM CLEAN OPTION FEEDBACK: TEMPORARY FLASH ONLY */";
+          if (!css.includes(cssMarker)) throw new Error("Could not find the temporary option feedback CSS anchor.");
+          const crystalCss = [
+            "/* NERIUM DUEL MEMORY: SHOW THE MATCHING CRYSTAL */",
+            ".tiles button.nerium-memory-crystal-flash{background:var(--memory-crystal-color)!important;border-color:var(--memory-crystal-color)!important;box-shadow:0 0 0 2px var(--memory-crystal-color),0 0 24px 8px var(--memory-crystal-color),inset 0 0 18px rgba(255,255,255,.55)!important;color:#fff!important;font-size:inherit!important;animation:nerium-option-flash-once 600ms ease-out both!important;}",
+            ".tiles button.nerium-memory-crystal-flash>*{visibility:visible!important;opacity:1!important;}",
+          ].join("\n");
+          if (!css.includes(crystalCss)) css = css.trimEnd() + "\n\n" + crystalCss + "\n";
+          for (const required of [
+            ".tiles button.nerium-memory-crystal-flash{background:var(--memory-crystal-color)!important",
+            ".tiles button.nerium-memory-crystal-flash>*{visibility:visible!important;opacity:1!important;}",
+          ]) if (!css.includes(required)) throw new Error("Crystal highlight CSS verification failed: " + required);
+
+          await writeFile(sourcePath, source);
+          await writeFile(cssPath, css);
+          console.log("Duel Memory now flashes the exact crystal matching each played tone for 600 ms, using its own crystal color and keeping its icon visible.");
+          NODE
+
       - name: Integrate new Dragon growth stages and branding
         working-directory: source
         run: node scripts/integrate-dragon-nerium-assets.mjs
@@ -1206,13 +1274,17 @@ jobs:
             ".tiles button:focus:not(.nerium-option-flash)",
             `.tiles button[aria-pressed="true"]:not(.nerium-option-flash)`,
             ".tiles button.nerium-option-flash>*{visibility:hidden!important;opacity:0!important;}",
-            ".tiles button.nerium-option-flash{animation:nerium-option-flash-once 400ms ease-out both!important;}",
+            ".tiles button.nerium-option-flash{animation:nerium-option-flash-once 400ms ease-out both!important;",
+            ".tiles button.nerium-memory-crystal-flash{background:var(--memory-crystal-color)!important",
           ]) if (!inboxCss.includes(term)) throw new Error("Missing clean temporary-only option CSS: " + term);
           if(inboxCss.includes(".rune-selected-glow") || inboxCss.includes(".rune-flash")) throw new Error("Legacy persistent rune glow CSS remains.");
           const required = [
             "flashAt(i)",
             "window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
-            "className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined}",
+            "const optionIndex=q.options.indexOf(v)",
+            "if(optionIndex>=0)flashAt(optionIndex)",
+            "nerium-memory-crystal-flash",
+            "className={flash===i?(memory?'nerium-option-flash nerium-memory-crystal-flash':'nerium-option-flash'):need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} style={memory&&flash===i?({'--memory-crystal-color':MEMORY_CRYSTALS[v].hex} as any):undefined}",
             "if(picks.includes(i))return",
             "function DiceRollDisplay(",
             "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
