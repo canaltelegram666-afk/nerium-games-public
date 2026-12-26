@@ -924,11 +924,12 @@ jobs:
             if (app.split(importAnchor).length - 1 !== 1) throw new Error("Could not add playRequest to the main app imports.");
             app = app.replace(importAnchor, "import { playSlots, playRequest } from './utils/neriumSync';");
           }
-          const stateAnchor = "  const today = utcDateKey();";
+          const statePattern = /const today\s*=\s*utcDateKey\(\);/;
           const giftState = "  const [holidayGift,setHolidayGift]=useState<any>(null),[holidayGiftDismissed,setHolidayGiftDismissed]=useState(false),[holidayGiftOpening,setHolidayGiftOpening]=useState(false),[holidayGiftError,setHolidayGiftError]=useState('');";
           if (!app.includes(giftState)) {
-            if (app.split(stateAnchor).length - 1 !== 1) throw new Error("Could not locate main app state insertion point.");
-            app = app.replace(stateAnchor, stateAnchor + String.fromCharCode(10) + giftState);
+            const stateMatch = app.match(statePattern);
+            if (!stateMatch) throw new Error("Could not locate main app state insertion point.");
+            app = app.replace(stateMatch[0], stateMatch[0] + String.fromCharCode(10) + giftState);
           }
           const effectAnchor = "  const todayEvent = useMemo(() => getTodayEvent(), []);";
           const giftEffect = `  useEffect(() => {
@@ -1059,7 +1060,7 @@ jobs:
             await writeFile(cssPath, css);
           }
 
-          if (!source.includes("playRequest('claimChristmasGift')") || !css.includes(cssMarker) || !css.includes("@keyframes nerium-holiday-lid")) {
+          if (!app.includes("playRequest('claimChristmasGift')") || !css.includes(cssMarker) || !css.includes("@keyframes nerium-holiday-lid")) {
             throw new Error("Christmas gift animation or claim handler was not installed.");
           }
           console.log("Installed a one-time 1000 XP Christmas gift dialog with a shaking animated gift box, flying lid, confetti burst and XP reveal.");
