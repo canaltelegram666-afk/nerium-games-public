@@ -882,8 +882,10 @@ jobs:
           const cssBundle=cssFiles.join("\\n");
           for(const term of [".tiles button:focus", ".tiles button.nerium-option-flash", "nerium-option-flash-once", "-webkit-tap-highlight-color:transparent"]) if(!cssBundle.includes(term)) throw new Error("Compiled Dragon CSS is missing the clean temporary-only option feedback: "+term);
           if(cssBundle.includes(".rune-selected-glow") || cssBundle.includes("rune-flash")) throw new Error("Compiled Dragon CSS still contains legacy selection glow.");
-          const oldGreenStates=cssBundle.match(/[^{}]*\\.tiles[^{}]*\\{[^{}]*(?:#(?:00c853|22c55e|16a34a|10b981|34d399|059669|065f46|064e3b|047857)|rgba?\\(\\s*(?:16|34)\\s*,\\s*(?:163|185|197)\\s*,|emerald)[^{}]*\\}/gi)||[];
-          if(oldGreenStates.some(rule=>/:focus|:active|:hover|aria-pressed|:checked/i.test(rule))) throw new Error("A tile focus/selection state still has a green visual rule: "+oldGreenStates.join(" | "));
+          const tileRules=cssBundle.split("}").filter(rule=>rule.includes(".tiles")&&rule.includes("{"));
+          const greenColor=/green|emerald|#00c853|#22c55e|#16a34a|#10b981|#34d399|#059669|#065f46|#064e3b|#047857/i;
+          const oldGreenStates=tileRules.filter(rule=>/:focus|:active|:hover|aria-pressed|:checked/i.test(rule.split("{")[0])&&greenColor.test(rule.split("{")[1]||""));
+          if(oldGreenStates.length) throw new Error("A tile focus/selection state still has a green visual rule: "+oldGreenStates.join(" | "));
           const js=[];
           for(const file of await readdir(assets)) if(file.endsWith(".js")) js.push(await readFile(assets+"/"+file,"utf8"));
           const bundle=js.join("\\n");
