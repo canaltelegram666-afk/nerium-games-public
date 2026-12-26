@@ -801,7 +801,7 @@ jobs:
 
           replaceOnce(
             "const [panel,show]=useState(read(prefix+'tour')===tourVersion?'':'tour'),[slide,next]=useState(0)",
-            "const [panel,show]=useState('')",
+            "const [panel,show]=useState(''),[slide,next]=useState(0)",
             "legacy tour state removal"
           );
           replaceOnce(
