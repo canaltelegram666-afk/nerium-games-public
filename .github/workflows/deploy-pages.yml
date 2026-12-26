@@ -849,16 +849,9 @@ jobs:
           );
           replaceOnce("const timeLabel=(ms:number)=>ms?(ms/1000).toFixed(3).replace('.',',')+' s':'Sin respuestas'\n","", "remove unused response-time formatter");
 
-          const oldStart=[
-            "  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>",
-            "  <small>Si empiezas ahora, el plazo termina el {expiry(new Date(Math.min(Date.now()+43200000,(Math.floor(Date.now()/86400000)+1)*86400000)).toISOString())} (hora local).</small>",
-            "  <p>Al empezar, ambos recibís las mismas cinco rondas al azar. Cada ronda tiene un 25 % de probabilidad de ser preguntas, memoria, runas o cocina. Cualquier modalidad puede repetirse las cinco veces.</p>",
-            "  <p>Compartís 12 horas desde el inicio, con el reinicio diario como límite. Gana quien más aciertos tenga cuando ambos terminéis o se agote el plazo.</p>",
-            "  <p>Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.</p>",
-            "  <article>Victoria · +85 XP y el 2 % de los puntos del rival al finalizar.<br/>Derrota · Hasta −15 XP.<br/>Mismos aciertos y tiempo · 0 XP para ambos.</article>",
-            "  <p>Empezar consume un desafío. Puedes cerrar y reanudarlo desde la campana. Responder a uno recibido es gratis.</p>",
-            "  <button className=\"hot\" disabled={busy} onClick={()=>request('start',{rival:target.username,mid:target.mid})}>Empezar duelo</button></>}"
-          ].join("\n");
+          const startStart=source.indexOf("  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>");
+          const buttonEnd=source.indexOf("</button></>}",startStart);
+          if(startStart<0||buttonEnd<0)throw new Error("Cannot locate the complete challenge modal.");
           const newStart=[
             "  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>",
             "  <p>Al enviar el reto, tú empiezas y respondes la primera ronda. Después los turnos se alternan: solo puede responder quien tenga el turno activo.</p>",
@@ -868,7 +861,8 @@ jobs:
             "  <p>Retar consume una de tus cinco oportunidades diarias (reinicio a las 00:00 UTC; puede haber bonificaciones). Responder a un reto recibido es gratis. Si el rival ha pausado los retos, no podrás desafiarlo.</p>",
             "  <button className=\"hot\" disabled={busy} onClick={()=>request('start',{rival:target.username,mid:target.mid})}>Empezar duelo</button></>}"
           ].join("\n");
-          replaceOnce(oldStart,newStart,"current turn-based duel challenge information");
+          source=source.slice(0,startStart)+newStart+source.slice(buttonEnd+"</button></>}".length);
+          if(!source.includes("Cada turno dispone de 1 hora")||!source.includes("El tiempo de respuesta no influye"))throw new Error("Current challenge modal text was not installed.");
 
           for(const stale of ["Compartís 12 horas desde el inicio","gana quien sume menos tiempo activo","tourVersion","Duelos más justos · 25 de diciembre","Los nuevos duelos comienzan el 24 de diciembre"]){
             if(source.includes(stale))throw new Error("Obsolete Dragon notification copy remains: "+stale);
