@@ -362,6 +362,58 @@ jobs:
           console.log("The next app entry now announces the December 26 update and the Updates panel lists today's duel, tiebreak, visual and rune/memory changes.");
           NODE
 
+      - name: Add the installable-game notice and mobile installation guide
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+
+          const stateAnchor = " const [panel,show]=useState(read(prefix+'tour')===tourVersion?'':'tour'),[slide,next]=useState(0)";
+          const stateAdded = stateAnchor + "\n const [installNotice,setInstallNotice]=useState(false),[installGuide,setInstallGuide]=useState(false)";
+          if (!source.includes("const [installNotice,setInstallNotice]")) {
+            if (source.split(stateAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate Inbox state for install notice.");
+            source = source.replace(stateAnchor, stateAdded);
+          }
+
+          const effectAnchor = " useEffect(()=>{\n  if(panel==='news'||panel==='duels'){";
+          const effectAdded = " useEffect(()=>{\n  if(panel||read(prefix+'installPromptSeen')==='1'||window.matchMedia('(display-mode: standalone)').matches)return\n  const timer=window.setTimeout(()=>setInstallNotice(true),1400)\n  return ()=>window.clearTimeout(timer)\n },[panel])\n" + effectAnchor;
+          if (!source.includes("installPromptSeen")) {
+            if (source.split(effectAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate Inbox effects for install notice.");
+            source = source.replace(effectAnchor, effectAdded);
+          }
+
+          const endAnchor = " </div></div>}</>\n}";
+          const overlays = ` </div></div>}
+          {installNotice&&<div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4" role="presentation"><section role="dialog" aria-modal="true" aria-labelledby="install-title" className="w-full max-w-md rounded-2xl border border-[#8B343D] bg-[#190F13] p-5 text-white shadow-2xl">
+           <button type="button" aria-label="Cerrar" className="float-right rounded-lg px-3 py-1 text-2xl text-[#E8C7CB]" onClick={()=>{setInstallNotice(false);save(prefix+'installPromptSeen','1')}}>×</button>
+           <h2 id="install-title" className="mb-2 pr-8 text-xl font-extrabold text-[#F2C17A]">¡El juego ya puede instalarse!</h2>
+           <p className="mb-4 text-sm text-[#E7DADD]">Añade NERIUM a la pantalla de inicio de tu móvil y ábrelo como una aplicación, sin tener que buscar la página cada vez.</p>
+           <div className="flex justify-end gap-2"><button type="button" className="rounded-xl border border-[#69434A] px-4 py-2" onClick={()=>{setInstallNotice(false);save(prefix+'installPromptSeen','1')}}>Cerrar</button><button type="button" className="hot rounded-xl px-5 py-2 font-bold" onClick={()=>{setInstallNotice(false);setInstallGuide(true);save(prefix+'installPromptSeen','1')}}>Ver</button></div>
+          </section></div>}
+          {installGuide&&<div className="fixed inset-0 z-[121] flex items-center justify-center overflow-y-auto bg-black/85 p-4"><section role="dialog" aria-modal="true" aria-labelledby="install-guide-title" className="my-auto w-full max-w-lg rounded-2xl border border-[#8B343D] bg-[#190F13] p-5 text-white shadow-2xl">
+           <button type="button" aria-label="Cerrar tutorial" className="float-right rounded-lg px-3 py-1 text-2xl text-[#E8C7CB]" onClick={()=>setInstallGuide(false)}>×</button>
+           <h2 id="install-guide-title" className="mb-2 pr-8 text-xl font-extrabold text-[#F2C17A]">Instala NERIUM en tu móvil</h2>
+           <p className="mb-4 text-sm text-[#E7DADD]">No se descarga desde una tienda: el navegador crea un acceso directo que abre el juego como una app.</p>
+           {/iPhone|iPad|iPod/i.test(navigator.userAgent)?<article className="mb-3 rounded-xl border border-[#69434A] bg-[#24161B] p-3"><h3 className="font-bold text-[#F2C17A]">iPhone o iPad · Safari</h3><ol className="ml-5 list-decimal space-y-1 text-sm"><li>Abre NERIUM directamente en Safari.</li><li>Pulsa el botón Compartir (el cuadrado con la flecha hacia arriba).</li><li>Desplázate y elige «Añadir a pantalla de inicio».</li><li>Pulsa «Añadir». El icono de NERIUM aparecerá junto a tus apps.</li></ol></article>:<article className="mb-3 rounded-xl border border-[#69434A] bg-[#24161B] p-3"><h3 className="font-bold text-[#F2C17A]">Android · Chrome</h3><ol className="ml-5 list-decimal space-y-1 text-sm"><li>Abre NERIUM directamente en Chrome.</li><li>Pulsa los tres puntos ⋮ de la esquina superior.</li><li>Elige «Instalar aplicación» o «Añadir a pantalla principal».</li><li>Confirma con «Instalar» o «Añadir».</li></ol></article>}
+           <article className="mb-4 rounded-xl border border-[#69434A] bg-[#24161B] p-3"><h3 className="font-bold text-[#F2C17A]">Samsung Internet</h3><p className="text-sm">Abre el menú ☰, pulsa «Añadir página a» y selecciona «Pantalla de inicio».</p></article>
+           <p className="mb-4 text-xs text-[#C8B7BA]">Si no aparece la opción, abre la página en Safari o Chrome en lugar del navegador integrado de otra aplicación y vuelve a intentarlo.</p>
+           <div className="flex justify-end"><button type="button" className="hot rounded-xl px-5 py-2 font-bold" onClick={()=>setInstallGuide(false)}>Entendido</button></div>
+          </section></div>}
+          </>\n}`;
+          if (!source.includes("installGuide&&")) {
+            if (source.split(endAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate Inbox JSX end for install guide.");
+            source = source.replace(endAnchor, overlays);
+          }
+
+          for (const required of ["¡El juego ya puede instalarse!", "Instalar aplicación", "Añadir a pantalla de inicio", "installPromptSeen"]) {
+            if (!source.includes(required)) throw new Error("Install guide verification failed: " + required);
+          }
+          await writeFile(path, source);
+          console.log("The game now shows a one-time install notice with Close and View, plus Android/iPhone/Samsung browser installation steps.");
+          NODE
+
       - name: Add trash buttons to finished duels
         working-directory: source
         run: |
