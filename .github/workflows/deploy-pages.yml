@@ -1078,7 +1078,6 @@ jobs:
           inbox=once(inbox,"{list&&<nav>","{list&&mode!=='duels'&&<nav>","hide duel navigation in bell");
           inbox=once(inbox,"<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button>","","remove Duelos tab from bell");
           inbox=once(inbox,"{panel==='duels'&&<>","{panel==='duels'&&mode==='duels'&&<>","Duelos only in game section");
-          inbox=once(inbox,"<button disabled={busy} aria-label={panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={close}>{panel==='round'?'Pausar':<X size={20}/>}</button>","{mode!=='duels'&&<button disabled={busy} aria-label={panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={close}>{panel==='round'?'Pausar':<X size={20}/>}</button>}","hide close control in Duelos section");
           await writeFile(inboxPath,inbox);
           const cssPath="dragon-gameboost/src/components/inbox.css";
           let css=await readFile(cssPath,"utf8");
