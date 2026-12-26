@@ -293,6 +293,59 @@ jobs:
           console.log("Duel cards now show a vivid ruby-gradient TU TURNO / ESPERANDO AL RIVAL strip in the former Continue duel action position.");
           NODE
 
+      - name: Announce the December 26 update and publish the full changelog
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+
+          const patches = [
+            [
+              "const tourVersion='2026-12-25'",
+              "const tourVersion='2026-12-26'",
+              "new-entry announcement version",
+            ],
+            [
+              "['¡Nueva actualización del Dragón!','Hemos mejorado los duelos y las pruebas de Memoria y Runas. Pulsa «Ver actualización» para consultar todos los cambios.'],",
+              "['¡NERIUM se ha actualizado!','Hemos renovado los duelos, el desempate y varias funciones visuales. Pulsa «Ver actualización» para descubrir todas las novedades de hoy.'],",
+              "entry announcement text",
+            ],
+            [
+              "<article><h2>Duelos más justos · 25 de diciembre</h2><p>Gana quien consiga más aciertos, sin importar el tiempo de respuesta. Si hay empate, se juegan tres rondas extra. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP.</p></article>",
+              "<article><h2>Actualización general · 26 de diciembre</h2><p><strong>Duelos por turnos, al estilo Preguntados:</strong> empieza el jugador retado y después vais alternando una respuesta cada uno. Cada turno dispone de una hora completa desde que se habilita; al responder, el reloj pasa al rival y se reinicia. Solo puede contestar quien tiene el turno activo. Hay aviso al recibir el turno y recordatorio cuando quedan 15 minutos.</p><p><strong>Desempate por aciertos:</strong> gana quien consiga más respuestas correctas, sin que el tiempo influya. Si hay empate tras las cinco rondas, se juegan tres rondas extra. Si continúa el empate, cada jugador tira un dado de seis caras; el número mayor gana y, si coinciden, se repite la tirada. El resultado se decide y guarda en el servidor, y se muestra con una animación de rodillos numéricos.</p><p><strong>Tarjetas de duelo más claras:</strong> una franja rojiza muestra «TU TURNO» o «ESPERANDO AL RIVAL», con el número de ronda y el plazo. Después de guardar una respuesta puedes salir con la X. Los duelos terminados se pueden quitar de tu lista con la papelera, sin borrar el historial ni la vista del rival.</p><p><strong>Memoria de Cristales y Caza de Runas:</strong> los destellos de selección duran 400 ms, las opciones permanecen siempre en su sitio y las selecciones múltiples se envían automáticamente al completar la respuesta.</p><p><strong>Mejoras visuales:</strong> icono y logotipo del Dragón con esquinas redondeadas, favicons renovados e indicador del estado de tus duelos en rojo cuando están activos y en gris cuando están bloqueados.</p></article><article><h2>Cómo se juega el desempate</h2><p>Primero se comparan los aciertos de las tres rondas extra. Si seguís igualados, aparece la tirada final animada: un dado para ti y otro para tu rival. El número más alto decide la victoria; si sale el mismo número, se vuelve a tirar. El tiempo de respuesta nunca desempata.</p></article>",
+              "complete December 26 updates section",
+            ],
+          ];
+
+          for (const [before, after, label] of patches) {
+            if (source.includes(after)) continue;
+            const count = source.split(before).length - 1;
+            if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count);
+            source = source.replace(before, after);
+          }
+
+          for (const required of [
+            "const tourVersion='2026-12-26'",
+            "¡NERIUM se ha actualizado!",
+            "Actualización general · 26 de diciembre",
+            "Duelos por turnos, al estilo Preguntados",
+            "Cada turno dispone de una hora completa",
+            "recordatorio cuando quedan 15 minutos",
+            "Desempate por aciertos",
+            "tres rondas extra",
+            "dado de seis caras",
+            "franja rojiza",
+            "destellos de selección duran 400 ms",
+            "icono y logotipo del Dragón",
+          ]) if (!source.includes(required)) throw new Error("December 26 update announcement missing: " + required);
+
+          await writeFile(path, source);
+          console.log("The next app entry now announces the December 26 update and the Updates panel lists today's duel, tiebreak, visual and rune/memory changes.");
+          NODE
+
       - name: Add trash buttons to finished duels
         working-directory: source
         run: |
