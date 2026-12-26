@@ -183,6 +183,7 @@ jobs:
             "if(selected.length===need)",
             "envío automático al completar",
             "className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined}",
+            "const prep=false",
             "onClick={()=>choose(i)}",
           ]) if (!source.includes(required)) throw new Error("Temporary flash/auto-submit verification failed: " + required);
           if(source.includes("picks.includes(i)?{outline") || source.includes("52,211,153") || source.includes("rune-selected-glow")) throw new Error("Persistent green/red selection styling remains.");
@@ -885,13 +886,14 @@ jobs:
           for (const term of required) if (!source.includes(term)) throw new Error("Missing duel feature in source: "+term);
           for(const legacy of ["if(memory||run){","picks.includes(i)?{outline","52,211,153","rune-selected-glow","rune-flash","aria-pressed={memory||run?false:picks.includes(i)}"]) if(source.includes(legacy)) throw new Error("Legacy persistent option highlight remains in source: "+legacy);
           if(!source.includes("aria-pressed={false}")) throw new Error("Option buttons must not retain an accessible pressed/selected state.");
+          if(source.includes("useReady(round.mid+(round.roundId||idx))") || source.includes("sessionStorage.setItem(draft,JSON.stringify(a))")) throw new Error("Prep countdown or persisted round picks remain.");
           if(source.includes("style={lit===v?{background:MEMORY_CRYSTALS[v].hex")) throw new Error("Persistent inline crystal lighting remains on option tiles.");
           if(source.includes("gana quien sume menos tiempo activo")) throw new Error("Obsolete response-time tiebreak text remains.");
           const assets="dragon-gameboost/dist/assets";
           const cssFiles=[];
           for(const file of await readdir(assets)) if(file.endsWith(".css")) cssFiles.push(await readFile(assets+"/"+file,"utf8"));
           const cssBundle=cssFiles.join("\\n");
-          for(const term of [".tiles button:focus", ".tiles button.nerium-option-flash", "nerium-option-flash-once", "-webkit-tap-highlight-color:transparent"]) if(!cssBundle.includes(term)) throw new Error("Compiled Dragon CSS is missing the clean temporary-only option feedback: "+term);
+          for(const term of [".tiles button:focus", ".tiles button.nerium-option-flash", ".tiles button.nerium-option-selected-muted", "nerium-option-flash-once", "-webkit-tap-highlight-color:transparent"]) if(!cssBundle.includes(term)) throw new Error("Compiled Dragon CSS is missing the clean temporary-only option feedback: "+term);
           if(cssBundle.includes(".rune-selected-glow") || cssBundle.includes("rune-flash")) throw new Error("Compiled Dragon CSS still contains legacy selection glow.");
           const tileRules=cssBundle.split("}").filter(rule=>rule.includes(".tiles")&&rule.includes("{"));
           const greenColor=/green|emerald|#00c853|#22c55e|#16a34a|#10b981|#34d399|#059669|#065f46|#064e3b|#047857/i;
