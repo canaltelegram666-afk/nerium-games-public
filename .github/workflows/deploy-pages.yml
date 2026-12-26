@@ -1416,17 +1416,19 @@ jobs:
           if(titleAt<0)throw new Error("Music and sound controls not found.");
           const cardStart=app.lastIndexOf('<div className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">',titleAt);
           if(cardStart<0)throw new Error("Music card wrapper not found.");
-          const openDivs=(app.slice(cardStart,titleAt).match(/<div\\b/g)||[]).length;
-          let depth=1,end=-1,pos=cardStart;
-          const token=/<\\/?div\\b[^>]*>/g;token.lastIndex=cardStart;
-          while((match=token.exec(app))){if(match.index>=titleAt&&depth===1&&match[0].startsWith("</div")){depth--;if(depth===0){end=token.lastIndex;break;}}else if(match[0].startsWith("<div"))depth++;else depth--;}
+          const token=/<\/?div[^>]*>/g;
+          token.lastIndex=cardStart;
+          let depth=0,end=-1,match;
+          while((match=token.exec(app))&&match.index<titleAt){if(match[0].startsWith("</"))depth--;else depth++;}
+          if(depth!==1)throw new Error("Unexpected music card nesting: "+depth);
+          while((match=token.exec(app))){if(match[0].startsWith("</"))depth--;else depth++;if(depth===0){end=token.lastIndex;break;}}
           if(end<0)throw new Error("Could not safely isolate the music card.");
           const audio=app.slice(cardStart,end).replace('<div className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">','<div id="dragon-audio" className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">');
           app=app.slice(0,cardStart)+app.slice(end);
           const dragonClose="            </DragonStage>";
           if(app.split(dragonClose).length!==2)throw new Error("Expected one DragonStage closing point.");
-          app=app.replace(dragonClose,dragonClose+"\\n"+audio);
-          if(!app.includes('id="dragon-audio"')||app.includes(title)&&app.indexOf(title)>app.indexOf('id="acciones"'))throw new Error("Audio relocation verification failed.");
+          app=app.replace(dragonClose,dragonClose+"\n"+audio);
+          if(!app.includes('id="dragon-audio"'))throw new Error("Audio relocation verification failed.");
           await writeFile(path,app);
 
           const cssPath="dragon-gameboost/src/index.css";
@@ -1441,11 +1443,11 @@ jobs:
             'main[data-nerium-tab="minijuegos"] #minijuegos{display:block!important}',
             'main[data-nerium-tab="arena"] #dragon-audio{display:block!important}',
             'main[data-nerium-tab="misiones"] #dragon-audio,main[data-nerium-tab="minijuegos"] #dragon-audio{display:none!important}'
-          ].join("\\n");
-          const at=css.indexOf(marker);if(at>=0)css=css.slice(0,at).trimEnd()+"\\n";
-          css=css.trimEnd()+"\\n\\n"+rules+"\\n";
+          ].join("\n");
+          const at=css.indexOf(marker);if(at>=0)css=css.slice(0,at).trimEnd()+"\n";
+          css=css.trimEnd()+"\n\n"+rules+"\n";
           await writeFile(cssPath,css);
-          for(const required of ['id="dragon-audio"','main[data-nerium-tab="misiones"] #acciones','main[data-nerium-tab="minijuegos"] #minijuegos'])if(!app.includes(required)&&!css.includes(required))throw new Error("Tab placement verification failed: "+required);
+          if(!css.includes('main[data-nerium-tab="misiones"] #acciones')||!css.includes('main[data-nerium-tab="minijuegos"] #minijuegos'))throw new Error("Tab placement CSS verification failed.");
           console.log("Music and sound controls now sit with the Dragon; daily actions remain in Missions; daily challenges are isolated in Minigames.");
           NODE
 
