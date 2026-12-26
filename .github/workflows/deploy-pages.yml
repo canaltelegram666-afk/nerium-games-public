@@ -1183,12 +1183,7 @@ jobs:
           if (source.includes(close)) source = source.replace(close, closeWithoutX);
           const trash = '<button type="button" className="ml-2 inline-flex items-center justify-center rounded-full border border-red-500/40 p-2 text-red-300 hover:bg-red-950/50" aria-label="Quitar duelo finalizado de mi lista" title="Quitar de mi lista" disabled={busy} onClick={()=>hideFinishedDuel(m.mid)}><Trash2 size={17}/></button>';
           if (source.includes(trash)) source = source.replace(trash, "");
-          const helperStart = source.indexOf("async function hideFinishedDuel(mid:string){");
-          if (helperStart >= 0) {
-            const helperEnd = source.indexOf("async function request(action:string,payload:any){", helperStart);
-            if (helperEnd < 0) throw new Error("Could not safely remove the unused finished-duel cleanup handler.");
-            source = source.slice(0, helperStart) + source.slice(helperEnd);
-          }
+          source = source.replace(/async function hideFinishedDuel\(mid:string\)\{[\s\S]*?\n\}/, "");
           source = source.replace(/,Trash2(?=[,}])/g, "");
           // Later workflow patches can reintroduce these controls; final cleanup and verification run immediately before build.
           await writeFile(path, source);
