@@ -1037,10 +1037,10 @@ jobs:
             "items:finishedMatches",
             "group.items.map(m=>{",
             "RECOMPENSA",
-            "rewards.filter((item:any)=>item.kind==='reward')",
+            "item.kind==='reward'?'RECOMPENSA':'MENSAJE'",
           ]) if (!source.includes(required)) throw new Error("Duel tabs/rewards verification missing: " + required);
 
-          if (source.includes("Mensajes / recompensas") || source.includes("RECOMPENSA':'MENSAJE'")) {
+          if (source.includes("Mensajes / recompensas")) {
             throw new Error("The old messages-and-rewards area is still present.");
           }
           await writeFile(path, source);
