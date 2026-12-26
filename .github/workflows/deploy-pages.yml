@@ -644,8 +644,8 @@ jobs:
               "dice result card",
             ],
             [
-              "<p>El retador gasta una de sus cinco oportunidades diarias y responde primero. Después responde el retado y los turnos se alternan, una respuesta por jugador. Solo puede contestar quien tiene el turno activo. Cada turno dura una hora desde que se habilita; al responder, la hora se reinicia para el rival. Si sales, puedes reanudar desde la campana, pero el plazo de tu turno sigue corriendo. El tiempo de respuesta no influye en el ganador.</p>",
-              "<p>Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, cada jugador tira un dado de seis caras: el número más alto gana. Si ambos sacan el mismo número, repetimos la tirada hasta que haya ganador. El tiempo de respuesta no decide el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos.</p>",
+              "<p>Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.</p>",
+              "<p>El retador gasta una de sus cinco oportunidades diarias y responde primero. Después responde el retado y los turnos se alternan, una respuesta por jugador. Solo puede contestar quien tiene el turno activo. Cada turno dura una hora desde que se habilita; al responder, la hora se reinicia para el rival. Si sales, puedes reanudar desde la campana, pero el plazo de tu turno sigue corriendo. Tras las cinco rondas, si hay empate, se juegan tres rondas extra. Si seguís igualados, cada jugador tira un dado de seis caras; el número más alto gana y, si coinciden, se repite la tirada hasta decidir. El tiempo de respuesta no influye en el resultado. Las rondas no contestadas no suman aciertos.</p>",
               "start rules",
             ],
             [
