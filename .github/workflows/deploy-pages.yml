@@ -1166,10 +1166,9 @@ jobs:
             "const count=items.duels.filter(t=>t>seen.duels).length+items.news.filter(t=>t>seen.news).length",
             "const count=rewards.filter((item:any)=>item.kind==='reward'&&!item.read_at).length",
             "rewards-only buzón counter");
-          inbox=replaceOnce(inbox,
-            "const list=panel==='duels'||panel==='news'||panel==='prefs'",
-            "const list=panel==='rewards'||panel==='prefs'",
-            "buzón-only panel state");
+          const listMatch=inbox.match(/const list=[^\\n]+/);
+          if(!listMatch)throw new Error("Could not locate notification panel visibility state.");
+          inbox=inbox.replace(listMatch[0],"const list=panel==='rewards'||panel==='prefs'");
           inbox=replaceOnce(inbox,
             "onClick={()=>{show('duels');fail('');void refresh()}}",
             "onClick={()=>{show('rewards');fail('');void refresh()}}",
