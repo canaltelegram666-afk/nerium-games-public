@@ -1507,28 +1507,67 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Verify published Cookie Defense and API
+      - name: Verify published game sections, Buzón and APIs
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for attempt in 1 2 3 4 5; do
-            if curl --fail --silent --show-error "${PAGE_URL}cookie-defense/" -o /tmp/cookie-defense.html; then
-              break
+          set -euo pipefail
+
+          fetch_page() {
+            local url="$1"
+            local output="$2"
+            for attempt in 1 2 3 4 5; do
+              if curl --fail --silent --show-error "$url" -o "$output"; then
+                return 0
+              fi
+              sleep 5
+            done
+            echo "Could not fetch published page: $url"
+            return 1
+          }
+
+          assert_contains() {
+            local file="$1"
+            local text="$2"
+            if ! grep -F -q "$text" "$file"; then
+              echo "Published content is missing expected text: $text"
+              return 1
             fi
-            sleep 5
-          done
-          grep -q '<title>Guardianes del Polo' /tmp/cookie-defense.html
-          grep -q '/nerium-games-public/cookie-defense/assets/' /tmp/cookie-defense.html
-          curl --fail --silent --show-error https://cookie-defense-api.canaltelegram666.workers.dev/health | grep -q '"service":"cookie-defense-api"'
-          for attempt in 1 2 3 4 5; do
-            if curl --fail --silent --show-error "${PAGE_URL}mascota/" -o /tmp/dragon.html; then
-              break
-            fi
-            sleep 5
-          done
-          grep -q '<title>Dragón del Grupo' /tmp/dragon.html
-          grep -q '/nerium-games-public/mascota/assets/' /tmp/dragon.html
-          grep -Eq 'src="[^"]+\.js\?v=[0-9]+"' /tmp/dragon.html
+          }
+
+          check_health() {
+            local url="$1"
+            local output="$2"
+            local fields="$3"
+            local expected="$4"
+            for attempt in 1 2 3 4 5; do
+              if curl --fail --silent --show-error "$url" -o "$output" &&
+                node - "$output" "$fields" "$expected" <<'NODE'
+          const fs = require("node:fs");
+          const [file, fields, expected] = process.argv.slice(2);
+          const data = JSON.parse(fs.readFileSync(file, "utf8"));
+          const ok = fields.split(",").every((field) => String(data[field]) === expected);
+          process.exit(ok ? 0 : 1);
+          NODE
+              then
+                return 0
+              fi
+              sleep 3
+            done
+            echo "API health verification failed: $url"
+            cat "$output" 2>/dev/null || true
+            return 1
+          }
+
+          fetch_page "${PAGE_URL}cookie-defense/" /tmp/cookie-defense.html
+          assert_contains /tmp/cookie-defense.html '<title>Guardianes del Polo'
+          assert_contains /tmp/cookie-defense.html '/nerium-games-public/cookie-defense/assets/'
+          check_health https://cookie-defense-api.canaltelegram666.workers.dev/health /tmp/cookie-health.json service cookie-defense-api
+
+          fetch_page "${PAGE_URL}mascota/" /tmp/dragon.html
+          assert_contains /tmp/dragon.html '<title>Dragón del Grupo'
+          assert_contains /tmp/dragon.html '/nerium-games-public/mascota/assets/'
+          assert_contains /tmp/dragon.html '.js?v='
           DRAGON_JS=$(grep -oE 'src="[^"]+\.js\?v=[^"]+"' /tmp/dragon.html | head -n 1 | cut -d '"' -f 2)
           PAGE_ORIGIN=$(printf '%s\n' "$PAGE_URL" | sed -E 's#(https?://[^/]+).*#\1#')
           case "$DRAGON_JS" in
@@ -1538,10 +1577,16 @@ jobs:
           esac
           curl --fail --silent --show-error "$DRAGON_JS_URL" -o /tmp/dragon.js
           node --input-type=module --check < /tmp/dragon.js
-          grep -F -q 'Próximamente' /tmp/dragon.js
-          grep -F -q 'Recompensas' /tmp/dragon.js
-          grep -F -q 'claimInboxReward' /tmp/dragon.js
-          curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"arenaReady":true.*"duelHistory":true'
+          assert_contains /tmp/dragon.js 'Próximamente'
+          assert_contains /tmp/dragon.js 'Recompensas'
+          assert_contains /tmp/dragon.js 'Buzón'
+          assert_contains /tmp/dragon.js 'Notificaciones'
+          assert_contains /tmp/dragon.js 'Secciones del juego'
+          assert_contains /tmp/dragon.js 'claimInboxReward'
+
+          check_health https://nerium-dragon.canaltelegram666.workers.dev/health /tmp/dragon-health.json arenaReady,duelHistory true
+          echo "Published game section tabs, in-game weekly Rewards, unchanged notifications bell, Buzón category and APIs verified.";
+
 
   cleanup:
     name: Prune old Pages artifacts
