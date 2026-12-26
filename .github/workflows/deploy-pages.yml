@@ -928,9 +928,8 @@ jobs:
           const rewardEndMarker = "</article>)}</>}";
           const rewardEnd = source.indexOf(rewardEndMarker, rewardStart);
           if (rewardStart < 0 || rewardEnd < 0) throw new Error("Could not locate the complete rewards panel.");
-          const newRewards = "{panel==='rewards'&&<>{!rewards.some((item:any)=>item.kind==='reward')&&<p>Aquí aparecerán tus recompensas semanales y los premios por hitos. Podrás reclamarlos desde este apartado.</p>}{rewards.filter((item:any)=>item.kind==='reward').map((item:any)=><article key={item.item_key}><small>RECOMPENSA · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{Number(item.reward_xp)>0?(item.claimed_at?<p className='text-emerald-300'>Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className='hot' disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>Recompensa informativa</small>}</article>)}</>}";
+          const newRewards = "{panel==='rewards'&&<><article><h2>Recompensas semanales · Ranking</h2><p>1.º · 1.000 XP</p><p>2.º · 750 XP</p><p>3.º · 500 XP</p><p>Resto de participantes · 100 XP</p></article><article><h2>Hitos · Duelos ganados</h2><p>5 victorias · 100 XP</p><p>10 victorias · 200 XP</p><p>20 victorias · 400 XP</p><p>30 victorias · 650 XP</p><p>50 victorias · 1.000 XP</p><p>100 victorias · 2.000 XP</p><small>Cada hito se consigue y recompensa una sola vez.</small></article>{rewards.filter((item:any)=>item.kind==='reward').map((item:any)=><article key={item.item_key}><small>RECOMPENSA · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{Number(item.reward_xp)>0?(item.claimed_at?<p className='text-emerald-300'>Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className='hot' disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>Recompensa informativa</small>}</article>)}</>}";
           source = source.slice(0, rewardStart) + newRewards + source.slice(rewardEnd + rewardEndMarker.length);
-          replaceOnce(oldRewards, newRewards, "rewards-only content panel");
 
           for (const required of [
             "duelTab==='active'",
@@ -938,7 +937,9 @@ jobs:
             "Finalizados · {finishedMatches.length}",
             "Recompensas",
             "rewards.filter((item:any)=>item.kind==='reward')",
-            "Aquí aparecerán tus recompensas semanales y los premios por hitos.",
+            "Hitos · Duelos ganados",
+            "Recompensas semanales · Ranking",
+            "100 victorias · 2.000 XP",
           ]) if (!source.includes(required)) throw new Error("Duel tabs/rewards verification missing: " + required);
 
           if (source.includes("Mensajes / recompensas") || source.includes("RECOMPENSA':'MENSAJE'")) {
