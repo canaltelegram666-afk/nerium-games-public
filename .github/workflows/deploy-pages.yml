@@ -830,8 +830,9 @@ jobs:
           ]) if (!runeCss.includes(term)) throw new Error("Missing temporary option flash CSS: " + term);
           if(runeCss.includes(".rune-selected-glow") || runeCss.includes("rune-flash")) throw new Error("Legacy persistent rune glow CSS remains.");
           const required = [
-            "if(memory||run){",
+            "flashAt(i)",
             "window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
+            "className={flash===i?'nerium-option-flash':undefined}",
             "if(selected.length===need)",
             "function DiceRollDisplay(",
             "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
@@ -843,6 +844,7 @@ jobs:
             'aria-live="polite"',
           ];
           for (const term of required) if (!source.includes(term)) throw new Error("Missing duel feature in source: "+term);
+          for(const legacy of ["if(memory||run){","picks.includes(i)?{outline","52,211,153","rune-selected-glow","rune-flash"]) if(source.includes(legacy)) throw new Error("Legacy persistent option highlight remains in source: "+legacy);
           if(source.includes("gana quien sume menos tiempo activo")) throw new Error("Obsolete response-time tiebreak text remains.");
           const assets="dragon-gameboost/dist/assets";
           const cssFiles=[];
@@ -854,7 +856,7 @@ jobs:
           for(const file of await readdir(assets)) if(file.endsWith(".js")) js.push(await readFile(assets+"/"+file,"utf8"));
           const bundle=js.join("\\n");
           for(const term of ["TIRADA FINAL","TRAGAMONEDAS NUMÉRICO","Dado de 6 caras","bg-gradient-to-r from-[#300D13] via-[#751A27]","ESPERANDO AL RIVAL","TU TURNO"]) if(!bundle.includes(term)) throw new Error("Compiled Dragon bundle missing dice or turn-strip UI string: "+term);
-          console.log("Verified 400 ms rune/memory flashes, automatic multi-select submission, accurate final dice display and no response-time tiebreak.");
+          console.log("Verified one 400 ms temporary flash for every selected option, no persistent red/green selection styles, automatic multi-select submission and accurate final dice display.");
           NODE
 
       - name: Install Cookie Defense dependencies
