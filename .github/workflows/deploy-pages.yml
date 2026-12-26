@@ -965,7 +965,7 @@ jobs:
             "  <h2 id='nerium-holiday-title' className='mb-2 text-2xl font-black text-[#FFF1D0]'>¡Feliz Navidad!</h2>",
             "  <div className='nerium-holiday-xp my-4 text-5xl font-black'>+1.000 XP</div>",
             "  <p className='mb-1 text-sm text-[#EBDDE0]'>Los puntos se han añadido a tu cuenta.</p>",
-            "  <p className='mb-5 text-xs text-[#D8C5C9]'>Nuevo saldo: <strong className='text-[#FFE4A3'>{Number(holidayGift.points||0).toLocaleString('es-ES')} XP</strong></p>",
+            "  <p className='mb-5 text-xs text-[#D8C5C9]'>Nuevo saldo: <strong className='text-[#FFE4A3]'>{Number(holidayGift.points||0).toLocaleString('es-ES')} XP</strong></p>",
             "  <button type='button' className='hot w-full rounded-xl px-5 py-3 font-black' onClick={acknowledgeHolidayGift}>¡Muchas gracias!</button>",
             " </>}</section></div>}"
           ].join("\n");
