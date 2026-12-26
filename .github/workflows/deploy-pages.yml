@@ -77,7 +77,7 @@ jobs:
             "/* NERIUM TEMPORARY OPTION FLASH ONLY */",
           ]) {
             const at = indexCss.indexOf(legacyMarker);
-            if (at >= 0) indexCss = indexCss.slice(0, at).trimEnd() + "\\n";
+            if (at >= 0) indexCss = indexCss.slice(0, at).trimEnd() + "\n";
           }
           await writeFile(indexCssPath, indexCss);
 
@@ -96,7 +96,7 @@ jobs:
             "@keyframes nerium-option-flash-once{0%{transform:scale(.96);filter:brightness(1.5) blur(1px)}45%{transform:scale(1.03);filter:brightness(2.2) blur(0)}100%{transform:scale(1);filter:brightness(1.35) blur(0)}}",
             ".tiles button.nerium-option-flash{animation:nerium-option-flash-once 400ms ease-out both!important;}",
             ""
-          ].join("\\n");
+          ].join("\n");
           await writeFile(cssPath, css);
 
           if (!source.includes("className={flash===i?'nerium-option-flash':undefined}") || source.includes("rune-selected-glow") || source.includes("rune-flash")) {
