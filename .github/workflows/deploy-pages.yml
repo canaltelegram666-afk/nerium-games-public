@@ -982,11 +982,6 @@ jobs:
             source = source.replace(before, after);
           };
 
-          const stateAnchor = " const [panel,show]=useState(''),[slide,next]=useState(0)";
-          if (!source.includes("const [duelTab,setDuelTab]")) {
-            replaceOnce(stateAnchor, stateAnchor + "\n const [duelTab,setDuelTab]=useState<'active'|'finished'>('active')", "duel tab state");
-          }
-
           replaceOnce(
             "const matches:any[]=box.matches||[],news:any[]=box.news||[],rewards:any[]=box.rewards||[]",
             "const matches:any[]=box.matches||[],news:any[]=box.news||[],rewards:any[]=box.rewards||[]\n const activeMatches=matches.filter((m:any)=>!m.finished),finishedMatches=matches.filter((m:any)=>!!m.finished)",
@@ -1009,13 +1004,23 @@ jobs:
           else if (!source.includes("Recompensas{unreadRewards")) throw new Error("Could not locate rewards tab label.");
 
           const oldEmpty = "{panel==='duels'&&<>{!matches.length&&<p>Aquí verás tus retos enviados, recibidos y terminados. Desafía a alguien desde la clasificación.</p>}";
-          const newEmpty = "{panel==='duels'&&<><nav aria-label='Pestañas de duelos' className='mb-3 grid grid-cols-2 gap-2'><button type='button' aria-pressed={duelTab==='active'} onClick={()=>setDuelTab('active')}>En curso · {activeMatches.length}</button><button type='button' aria-pressed={duelTab==='finished'} onClick={()=>setDuelTab('finished')}>Finalizados · {finishedMatches.length}</button></nav>{!(duelTab==='finished'?finishedMatches:activeMatches).length&&<p>{duelTab==='finished'?'Todavía no tienes duelos finalizados.':'No tienes duelos activos. Desafía a alguien desde la clasificación.'}</p>}";
-          replaceOnce(oldEmpty, newEmpty, "duel list tabs");
+          const newEmpty = "{panel==='duels'&&<>";
+          replaceOnce(oldEmpty, newEmpty, "duel sections");
 
           replaceOnce(
             "{matches.map(m=>{",
-            "{matches.filter((m:any)=>duelTab==='finished'?!!m.finished:!m.finished).map(m=>{",
-            "filter duels by selected tab"
+            "{[{key:'active',eyebrow:'EN JUEGO',title:'Duelos activos',items:activeMatches,empty:'No tienes duelos activos. Desafía a alguien desde la clasificación.'},{key:'finished',eyebrow:'HISTORIAL',title:'Duelos finalizados',items:finishedMatches,empty:'Todavía no tienes duelos finalizados.'}].map(group=><section key={group.key} className={group.key==='active'?'mb-6 rounded-2xl border border-emerald-400/25 bg-emerald-950/10 p-4 sm:p-5':'mb-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5'}><header className='mb-4 flex items-center justify-between gap-3'><div><small className={group.key==='active'?'font-semibold tracking-[0.18em] text-emerald-300':'font-semibold tracking-[0.18em] text-slate-400'}>{group.eyebrow}</small><h2 className='mt-1 text-lg font-bold text-white'>{group.title}</h2></div><span className={group.key==='active'?'rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm font-bold text-emerald-200':'rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm font-bold text-slate-300'}>{group.items.length}</span></header>{!group.items.length&&<p className='rounded-xl border border-dashed border-white/10 px-4 py-5 text-sm text-slate-400'>{group.empty}</p>}{group.items.map(m=>{",
+            "render separate active and finished duel sections"
+          );
+          replaceOnce(
+            "</article>})}",
+            "</article>})}</section>)}",
+            "close separate duel sections"
+          );
+          replaceOnce(
+            "<article key={m.mid}><small>",
+            "<article key={m.mid} className='mb-3 rounded-xl border border-white/10 bg-black/20 p-4 last:mb-0'><small>",
+            "duel card styling"
           );
 
           const rewardStart = source.indexOf("{panel==='rewards'&&<>");
@@ -1026,9 +1031,11 @@ jobs:
           source = source.slice(0, rewardStart) + newRewards + source.slice(rewardEnd + rewardEndMarker.length);
 
           for (const required of [
-            "duelTab==='active'",
-            "duelTab==='finished'",
-            "Finalizados · {finishedMatches.length}",
+            "Duelos activos",
+            "Duelos finalizados",
+            "items:activeMatches",
+            "items:finishedMatches",
+            "group.items.map(m=>{",
             "Recompensas",
             "rewards.filter((item:any)=>item.kind==='reward')",
             "Hitos · Duelos ganados",
@@ -1040,7 +1047,7 @@ jobs:
             throw new Error("The old messages-and-rewards area is still present.");
           }
           await writeFile(path, source);
-          console.log("Duel inbox is split into active and finished tabs; the old mixed messages/rewards area is now rewards-only.");
+          console.log("Duel inbox now shows separate active and finished sections with counts and independent empty states; rewards remain separate.");
           NODE
 
       - name: Keep the Buzón available; weekly Rewards unlock in the game section
