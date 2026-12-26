@@ -70,7 +70,7 @@ jobs:
             console.log("All runes and crystals stay visible; a selected tile gets a brief red glow, and crystal highlights follow the crystal ID.");
           }
           const prepAnchor = " const prep=useReady(round.mid+(round.roundId||idx))";
-          if(source.includes(prepAnchor)) source=source.replace(prepAnchor," const prep=false");
+          if(source.includes(prepAnchor)) source=source.replace(prepAnchor," const prep=0");
           const stalePicks = " const [picks,update]=useState<number[]>(()=>{try{return JSON.parse(sessionStorage.getItem(draft)||'[]')}catch{return []}})\n function set(a:number[]){update(a);try{sessionStorage.setItem(draft,JSON.stringify(a))}catch{}}";
           if(source.includes(stalePicks)) source=source.replace(stalePicks," const [picks,update]=useState<number[]>([])\n function set(a:number[]){update(a)}");
           await writeFile(path,source);
@@ -171,7 +171,7 @@ jobs:
             "if(picks.includes(i))return",
             "envío automático al completar",
             "className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined}",
-            "const prep=false",
+            "const prep=0",
             "onClick={()=>choose(i)}",
           ]) if (!source.includes(required)) throw new Error("Temporary flash/auto-submit verification failed: " + required);
           if(source.includes("picks.includes(i)?{outline") || source.includes("52,211,153") || source.includes("rune-selected-glow")) throw new Error("Persistent green/red selection styling remains.");
