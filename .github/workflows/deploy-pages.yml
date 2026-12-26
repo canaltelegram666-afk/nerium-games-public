@@ -158,38 +158,78 @@ jobs:
             "  if(memory&&MEMORY_CRYSTALS[q.options[i]])soundEngine.playTone(MEMORY_CRYSTALS[q.options[i]].noteHz,.25)",
           ].join(nl);
 
-          const oldSelection = "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))";
-          const newSelection = "  if(picks.includes(i))return";
+          const oldSelection = [
+            "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
+            "  if(picks.length<need)set([...picks,i])",
+          ].join(nl);
+          const newSelection = [
+            "  if(!memory&&picks.includes(i))return",
+            "  if(picks.length<need){",
+            "   const selected=[...picks,i]",
+            "   set(selected)",
+            "   if(selected.length===need){",
+            "    const answers=selected.map(x=>q.options[x])",
+            "    submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
+            "   }",
+            "  }",
+          ].join(nl);
+          const oldSingleAnswer = [
+            "  if(need===1){",
+            "   const answer=[i]",
+            "   set(answer)",
+            "   submit(answer,stop(),round.roundId)",
+            "   return",
+            "  }",
+          ].join(nl);
+          const newSingleAnswer = [
+            "  if(need===1){",
+            "   const answer=memory?[q.options[i]]:[i]",
+            "   set([i])",
+            "   submit(answer,stop(),round.roundId)",
+            "   return",
+            "  }",
+          ].join(nl);
 
 
 
-          for (const [before, after, label] of [
-            [oldFlashTimer, newFlashTimer, "preview-matching flash timer"],
-            [oldSelection, newSelection, "automatic multi-selection submission"],
-          ]) {
-            const count = source.split(before).length - 1;
-            if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count + ". Refusing to publish.");
-            source = source.replace(before, after);
-          }
+          const flashCount = source.split(oldFlashTimer).length - 1;
+          if (flashCount !== 1) throw new Error("Expected one preview-matching flash timer anchor; found " + flashCount + ".");
+          source = source.replace(oldFlashTimer, newFlashTimer);
+
+          const selectionCount = source.split(oldSelection).length - 1;
+          if (selectionCount === 1) source = source.replace(oldSelection, newSelection);
+          else if (!source.includes(newSelection)) throw new Error("Expected one complete multi-selection handler anchor; found " + selectionCount + ".");
+
+          const singleCount = source.split(oldSingleAnswer).length - 1;
+          if (singleCount === 1) source = source.replace(oldSingleAnswer, newSingleAnswer);
+          else if (!source.includes(newSingleAnswer)) throw new Error("Could not update the single-answer path for Memory.");
 
           const footStart = source.indexOf('{need>1&&(<button className="hot"');
           const footEnd = source.indexOf("</button>)}", footStart);
           if (footStart < 0 || footEnd < 0) throw new Error("Could not locate the multi-selection confirmation footer.");
           const footEndExclusive = footEnd + "</button>)}".length;
-          const newFooter = "{need>1&&(<p className=\"mt-3 text-center text-xs text-[#C8B7BA]\" role=\"status\">{busy?'Guardando respuesta…':'Seleccionadas · '+picks.length+'/'+need+' · envío automático al completar'}</p>)}";
+          const newFooter = "{need>1&&(<><p className=\"mt-3 text-center text-xs text-[#C8B7BA]\" role=\"status\">{busy?'Guardando respuesta…':'Seleccionadas · '+picks.length+'/'+need+' · envío automático al completar'}</p>{picks.length===need&&!busy&&<button type=\"button\" className=\"hot\" onClick={()=>{const answers=picks.map(x=>q.options[x]);submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)}}>Reintentar envío</button>}</>)}";
           source = source.slice(0, footStart) + newFooter + source.slice(footEndExclusive);
 
           for (const required of [
             "flashAt(i)",
             "window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
             "MEMORY_CRYSTALS[q.options[i]].noteHz",
-            "if(picks.includes(i))return",
-            "if(picks.includes(i))return",
+            "if(!memory&&picks.includes(i))return",
+            "const selected=[...picks,i]",
+            "if(selected.length===need)",
+            "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
+            "const answer=memory?[q.options[i]]:[i]",
+            "picks.length===need&&!busy",
+            "Reintentar envío",
             "envío automático al completar",
-            "className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined}",
             "const prep=0",
             "onClick={()=>choose(i)}",
-          ]) if (!source.includes(required)) throw new Error("Temporary flash/auto-submit verification failed: " + required);
+          ]) if (!source.includes(required)) throw new Error("Automatic multi-select verification failed: " + required);
+          for (const stale of [
+            "if(picks.includes(i))return",
+            "if(picks.length<need)set([...picks,i])",
+          ]) if (source.includes(stale)) throw new Error("Stale non-submitting selection logic remains: " + stale);
           if(source.includes("picks.includes(i)?{outline") || source.includes("52,211,153") || source.includes("rune-selected-glow")) throw new Error("Persistent green/red selection styling remains.");
 
           await writeFile(path, source);
@@ -219,7 +259,7 @@ jobs:
           source = replaceOne(source, oldClear, newClear, "memory playback clear");
 
           const oldTile = "{q.options.map((v:any,i:number)=><button key={i} className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>";
-          const newTile = "{q.options.map((v:any,i:number)=><button key={i} className={flash===i?(memory?'nerium-option-flash nerium-memory-crystal-flash':'nerium-option-flash'):need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} style={memory&&flash===i?({'--memory-crystal-color':MEMORY_CRYSTALS[v].hex} as any):undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>";
+          const newTile = "{q.options.map((v:any,i:number)=><button key={i} className={flash===i?(memory?'nerium-option-flash nerium-memory-crystal-flash':'nerium-option-flash'):!memory&&need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined} style={memory&&flash===i?({'--memory-crystal-color':MEMORY_CRYSTALS[v].hex} as any):undefined} aria-pressed={false} disabled={busy||!!prep||watch} onClick={()=>choose(i)}>";
           source = replaceOne(source, oldTile, newTile, "crystal tile renderer");
 
           for (const required of [
@@ -1248,14 +1288,23 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const source = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
-          for (const required of [
-            "if(picks.includes(i))return",
-            "if(picks.length<need)",
-            "picks.length<need",
-            "submit(answer,stop(),round.roundId)",
+          const required = [
+            "if(!memory&&picks.includes(i))return",
+            "const selected=[...picks,i]",
+            "if(selected.length===need)",
+            "const answers=selected.map(x=>q.options[x])",
+            "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
+            "const answer=memory?[q.options[i]]:[i]",
+            "picks.length===need&&!busy",
+            "Reintentar envío",
             "envío automático al completar",
-          ]) if (!source.includes(required)) throw new Error("Automatic duel answer submission is missing: " + required);
-          console.log("Multi-selection duel answers submit automatically when all required items are selected.");
+          ];
+          for (const term of required) if (!source.includes(term)) throw new Error("Automatic duel answer submission is missing: " + term);
+          for (const stale of [
+            "if(picks.includes(i))return",
+            "if(picks.length<need)set([...picks,i])",
+          ]) if (source.includes(stale)) throw new Error("Non-submitting multi-select code remains: " + stale);
+          console.log("Verified: single answers submit, Runas/Food auto-submit mapped option values on the final pick, Memory keeps sequence order and allows repeated crystals, and failed submissions can be retried.");
           NODE
 
       - name: Show the player's own duel status icon
