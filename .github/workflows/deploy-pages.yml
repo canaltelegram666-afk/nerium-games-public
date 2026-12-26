@@ -1372,6 +1372,22 @@ jobs:
         working-directory: source/dragon-gameboost
         run: npm run lint
 
+      - name: Final cleanup of Duelos controls
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile} from 'node:fs/promises';
+          const path='dragon-gameboost/src/components/Inbox.tsx';
+          let s=await readFile(path,'utf8');
+          s=s.replace(/\s*\{list&&<button[^>]*aria-label="Actualizar avisos"[\s\S]*?<\/button>\}/g,'');
+          s=s.replace(/\s*<button[^>]*>\s*<Trash2\b[^>]*\/>\s*<\/button>/g,'');
+          s=s.replace(/\s*<button[^>]*aria-label=\{panel==='round'[^>]*>\{panel==='round'[^<]*<X size=\{20\} \/>\}<\/button>/g,'');
+          s=s.replace(/\s*<button[^>]*aria-label="Cerrar avisos"[^>]*><X size=\{20\} \/><\/button>/g,'');
+          s=s.replace(/,\s*Trash2(?=[,}])/g,'');
+          await writeFile(path,s);
+          if(/aria-label="Actualizar avisos"/.test(s)||/aria-label="Quitar duelo finalizado de mi lista"/.test(s)||/<Trash2\b/.test(s)) throw new Error('Duelos still contains a refresh or trash control');
+          console.log('Removed refresh, close-X and trash controls from the final Duelos UI after all other patches.');
+          NODE
       - name: Build GameBoost Dragon
         working-directory: source/dragon-gameboost
         env:
