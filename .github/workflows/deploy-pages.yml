@@ -1419,9 +1419,9 @@ jobs:
           const token=/<\/?div[^>]*>/g;
           token.lastIndex=cardStart;
           let depth=0,end=-1,match;
-          while((match=token.exec(app))&&match.index<titleAt){if(match[0].startsWith("</"))depth--;else depth++;}
+          while((match=token.exec(app))&&match.index<titleAt){if(match[0].startsWith("</"))depth--;else if(!match[0].endsWith("/>"))depth++;}
           if(depth<1)throw new Error("Unexpected music card nesting: "+depth);
-          while((match=token.exec(app))){if(match[0].startsWith("</"))depth--;else depth++;if(depth===0){end=token.lastIndex;break;}}
+          while((match=token.exec(app))){if(match[0].startsWith("</"))depth--;else if(!match[0].endsWith("/>"))depth++;if(depth===0){end=token.lastIndex;break;}}
           if(end<0)throw new Error("Could not safely isolate the music card.");
           const audio=app.slice(cardStart,end).replace('<div className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">','<div id="dragon-audio" className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">');
           app=app.slice(0,cardStart)+app.slice(end);
