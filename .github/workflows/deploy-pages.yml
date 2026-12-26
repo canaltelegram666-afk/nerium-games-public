@@ -634,8 +634,8 @@ jobs:
 
           const patches = [
             [
+              "{m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'}",
               "{m.dice!=null&&m.rival_dice!=null?(Number(m.dice)>Number(m.rival_dice)?'Victoria':'Derrota'):m.xp>0?'Victoria':m.xp<0?'Derrota':m.score===m.against?'Sin ganador':'Derrota'}",
-              "{m.dice!=null&&m.rival_dice!=null?(Number(m.dice)>Number(m.rival_dice)?'Victoria':'Derrota'):m.xp>0?'Victoria':m.xp<0?'Derrota':m.score===m.against?'Empate':'Derrota'}",
               "final result label",
             ],
             [
