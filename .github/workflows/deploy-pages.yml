@@ -1061,49 +1061,39 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from "node:fs/promises";
-          const inboxPath="dragon-gameboost/src/components/Inbox.tsx";
-          let inbox=await readFile(inboxPath,"utf8");
-          const once=(text,before,after,label)=>{
-            const n=text.split(before).length-1;
-            if(n!==1)throw new Error("Expected one "+label+" anchor; found "+n);
-            return text.replace(before,after);
-          };
-          inbox=inbox.replace(/type Props=\{([^}]*)\}/,(_,fields)=>"type Props={"+fields+",mode?:'bell'|'duels'}");
-          if(!inbox.includes("mode?:'bell'|'duels'"))throw new Error("Inbox display mode prop was not added.");
-          inbox=once(inbox,"export function Inbox({player,day,tutorial,rival,clear,onStats,onReward}:Props){","export function Inbox({player,day,tutorial,rival,clear,onStats,onReward,mode='bell'}:Props){","Inbox display mode");
-          inbox=once(inbox,"const [panel,show]=useState(''),[slide,next]=useState(0)","const [panel,show]=useState(mode==='duels'?'duels':''),[slide,next]=useState(0)","embedded Duelos initial panel");
-          inbox=once(inbox,"onClick={()=>{show('duels');fail('');void refresh()}}","onClick={()=>{show('news');fail('');void refresh()}}","notification bell opens updates");
-          inbox=once(inbox,"{panel&&!tutorial&&<div className=\"mail\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Notificaciones\">","{panel&&!tutorial&&<div className={mode==='duels'?'nerium-duel-center':'mail'} role={mode==='duels'?undefined:'dialog'} aria-modal={mode==='duels'?undefined:true} aria-label={mode==='duels'?'Duelos':'Notificaciones'}>","embedded Duelos container");
-          inbox=once(inbox,"{panel==='update'?'Nueva actualización':list?'Notificaciones':'Duelos del Dragón'}","{mode==='duels'?'Duelos':panel==='update'?'Nueva actualización':list?'Notificaciones':'Notificaciones'}","separate Duelos title");
-          inbox=once(inbox,"{list&&<nav>","{list&&mode!=='duels'&&<nav>","hide duel navigation in bell");
-          inbox=once(inbox,"<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button>","","remove Duelos tab from bell");
-          inbox=once(inbox,"{panel==='duels'&&<>","{panel==='duels'&&mode==='duels'&&<>","Duelos only in game section");
-          await writeFile(inboxPath,inbox);
-          const cssPath="dragon-gameboost/src/components/inbox.css";
-          let css=await readFile(cssPath,"utf8");
-          const cssMarker="/* NERIUM DUELS AS A GAME SECTION */";
-          const embeddedCss=[cssMarker,".nerium-duel-center{position:relative;width:100%;max-width:none;margin:0;padding:0;background:transparent;}",".nerium-duel-center .letter{position:relative;inset:auto;width:100%;max-width:none;max-height:none;margin:0;overflow:visible;border-radius:1rem;}"].join("\n");
-          const oldCss=css.indexOf(cssMarker);
-          if(oldCss>=0)css=css.slice(0,oldCss).trimEnd()+"\n";
-          css=css.trimEnd()+"\n\n"+embeddedCss+"\n";
-          await writeFile(cssPath,css);
-          const appPath="dragon-gameboost/src/App.tsx";
-          let app=await readFile(appPath,"utf8");
+          const once=(text,before,after,label)=>{const n=text.split(before).length-1;if(n!==1)throw new Error("Expected one "+label+" anchor; found "+n);return text.replace(before,after)};
+          const ip="dragon-gameboost/src/components/Inbox.tsx";
+          let inbox=await readFile(ip,"utf8");
+          if(!inbox.includes("mode?:'bell'|'duels'")){
+            inbox=inbox.replace(/type Props=\{([^}]*)\}/,(_,fields)=>"type Props={"+fields+",mode?:'bell'|'duels'}");
+            inbox=once(inbox,"export function Inbox({player,day,tutorial,rival,clear,onStats,onReward}:Props){","export function Inbox({player,day,tutorial,rival,clear,onStats,onReward,mode='bell'}:Props){","Inbox mode");
+            inbox=once(inbox,"const [panel,show]=useState(''),[slide,next]=useState(0)","const [panel,show]=useState(mode==='duels'?'duels':''),[slide,next]=useState(0)","Duelos initial panel");
+            inbox=once(inbox,"onClick={()=>{show('duels');fail('');void refresh()}}","onClick={()=>{show('news');fail('');void refresh()}}","bell default");
+            inbox=once(inbox,"{panel&&!tutorial&&<div className=\"mail\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Notificaciones\">","{panel&&!tutorial&&<div className={mode==='duels'?'nerium-duel-center':'mail'} role={mode==='duels'?undefined:'dialog'} aria-modal={mode==='duels'?undefined:true} aria-label={mode==='duels'?'Duelos':'Notificaciones'}>","Duelos container");
+            inbox=once(inbox,"{panel==='update'?'Nueva actualización':list?'Notificaciones':'Duelos del Dragón'}","{mode==='duels'?'Duelos':panel==='update'?'Nueva actualización':list?'Notificaciones':'Notificaciones'}","Duelos title");
+            inbox=once(inbox,"{list&&<nav>","{list&&mode!=='duels'&&<nav>","bell navigation");
+            inbox=once(inbox,"<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button>","","remove bell Duelos");
+            inbox=once(inbox,"{panel==='duels'&&<>","{panel==='duels'&&mode==='duels'&&<>","Duelos panel condition");
+            await writeFile(ip,inbox);
+          }
+          const cp="dragon-gameboost/src/components/inbox.css";
+          let css=await readFile(cp,"utf8");
+          const marker="/* NERIUM DUELS AS A GAME SECTION */";
+          const at=css.indexOf(marker);if(at>=0)css=css.slice(0,at).trimEnd()+"\n";
+          css=css.trimEnd()+"\n\n"+marker+"\n.nerium-duel-center{position:relative;width:100%;max-width:none;margin:0;padding:0;background:transparent;}\n.nerium-duel-center .letter{position:relative;inset:auto;width:100%;max-width:none;max-height:none;margin:0;overflow:visible;border-radius:1rem;}\n";
+          await writeFile(cp,css);
+          const ap="dragon-gameboost/src/App.tsx";
+          let app=await readFile(ap,"utf8");
           const matches=app.match(/<Inbox\b[\s\S]*?\/>/g)||[];
-          if(matches.length!==1)throw new Error("Expected exactly one existing Inbox instance to reuse; found "+matches.length);
-          const bellInbox=matches[0];
-          const gameInbox=bellInbox.replace("<Inbox","<Inbox mode=\"duels\"");
-          if(gameInbox===bellInbox)throw new Error("Could not create the embedded Duelos instance.");
-          const rewardsAnchor='        </section>\n      </main>\n\n      {/* Account Creation + Onboarding Tutorial */}';
-          const duelsSection='        </section>\n\n        <section id="duelos" className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-4 sm:p-6">\n          '+gameInbox+'\n        </section>\n      </main>\n\n      {/* Account Creation + Onboarding Tutorial */}';
-          app=once(app,rewardsAnchor,duelsSection,"Duelos game section insertion");
-          await writeFile(appPath,app);
-          for(const required of ["mode==='duels'?'duels'","mode==='duels'&&","mode!=='duels'&&"])if(!inbox.includes(required))throw new Error("Duelos relocation verification missing: "+required);
-          const placement={css:css.includes(".nerium-duel-center{"),section:app.includes('id="duelos"'),instance:app.includes('mode="duelos"'),inboxMatches:matches.length,sectionAnchor:app.includes("Duelos game section insertion")};
-          console.log("Duelos placement diagnostics",placement);
-          if(!placement.css||!placement.section||!placement.instance)throw new Error("Duelos section placement verification failed: "+JSON.stringify(placement));
-          if(inbox.includes("onClick={()=>show('duels')}>Duelos</button>"))throw new Error("The notification bell still contains a Duelos tab.");
-          console.log("Moved the existing live duel manager into its own game section. The notification bell now opens updates/Buzón only; the same duel actions and data are reused.");
+          if(matches.length!==1)throw new Error("Expected one Inbox instance; found "+matches.length);
+          const gameInbox=matches[0].replace("<Inbox","<Inbox mode=\"duels\"");
+          if(gameInbox===matches[0])throw new Error("Could not clone Inbox instance");
+          const anchor="        {/* Leagues & Competitive Achievements */}";
+          app=once(app,anchor,"        <section id=\"duelos\" className=\"rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-4 sm:p-6\">\n          "+gameInbox+"\n        </section>\n\n"+anchor,"Duelos section");
+          await writeFile(ap,app);
+          if(!app.includes('id="duelos"')||!app.includes('mode="duelos"')||!inbox.includes("mode==='duels'&&"))throw new Error("Duelos placement verification failed");
+          if(inbox.includes("onClick={()=>show('duels')}>Duelos</button>"))throw new Error("Duelos remains in notification bell");
+          console.log("Existing duel manager relocated into the Duelos game section.");
           NODE
 
       - name: Replace scrolling links with isolated game tabs
@@ -1130,7 +1120,7 @@ jobs:
             "sticky header");
 
           const oldDesktop='<nav className="hidden items-center gap-6 text-sm font-medium text-[#C8B7BA] md:flex">\n            <a href="#arena" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Arena\n            </a>\n            <a href="#misiones" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Misiones\n            </a>\n            <a href="#retos" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Retos\n            </a>\n            <a href="#clasificacion" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Clasificación\n            </a>\n            <a href="#ligas" className="shrink-0 whitespace-nowrap transition-colors hover:text-white">\n              Ligas\n            </a>\n          </nav>';
-          const tabs=[['arena','Dragón'],['misiones','Misiones'],['duelos','Duelos'],['clasificacion','Clasificación'],['ligas','Ligas'],['recompensas','Recompensas']];
+          const tabs=[['arena','Dragón'],['misiones','Misiones'],['minijuegos','Minijuegos'],['duelos','Duelos'],['clasificacion','Clasificación'],['ligas','Ligas'],['recompensas','Recompensas']];
           const makeNav=(mobile)=>'<nav aria-label="Secciones del juego" className="'+(mobile?'mx-auto flex max-w-[1380px] gap-2 overflow-x-auto px-4 pb-3 sm:px-6 md:hidden':'hidden items-center gap-2 text-sm font-medium text-[#C8B7BA] md:flex')+'">'+tabs.map(([id,label])=>'<button type="button" aria-pressed={activeSection===\''+id+'\'} onClick={()=>setActiveSection(\''+id+'\')} className={activeSection===\''+id+'\'?\'shrink-0 rounded-lg border-b-2 border-[#E62E3D] px-2 py-2 text-white\':\'shrink-0 whitespace-nowrap rounded-lg px-2 py-2 text-[#C8B7BA] hover:text-white\'}>'+label+'</button>').join('')+'</nav>';
           app=once(app,oldDesktop,makeNav(false),"desktop tab navigation");
 
@@ -1139,6 +1129,7 @@ jobs:
           app=once(app,headerAnchor,headerReplacement,"mobile isolated tab bar");
 
           app=once(app,'<div className="lg:col-span-7">','<div id="dragon-display" className="lg:col-span-7">',"Dragon display panel");
+          app=once(app,'<section\n            id="retos"','<section\n            id="minijuegos"',"Minijuegos section");
           app=once(app,'<div className="lg:col-span-5">','<div id="clasificacion" className="lg:col-span-5">',"classification panel");
 
           const rewardsAnchor='        </section>\n      </main>\n\n      {/* Account Creation + Onboarding Tutorial */}';
@@ -1152,6 +1143,8 @@ jobs:
           const rules=[marker,
             'main[data-nerium-tab="arena"] > :not(#arena):not(:has(#arena)){display:none!important}',
             'main[data-nerium-tab="misiones"] > :not(#misiones):not(:has(#misiones)){display:none!important}',
+            'main[data-nerium-tab="minijuegos"] > :not(#minijuegos):not(:has(#minijuegos)){display:none!important}',
+            'main[data-nerium-tab="minijuegos"] #acciones{display:none!important}',
             'main[data-nerium-tab="duelos"] > :not(#duelos):not(:has(#duelos)){display:none!important}',
             'main[data-nerium-tab="duelos"] > :has(#duelos) > section:not(:has(#duelos)){display:none!important}',
             'main[data-nerium-tab="clasificacion"] > :not(#clasificacion):not(:has(#clasificacion)){display:none!important}',
@@ -1166,7 +1159,7 @@ jobs:
           await writeFile(appPath,app);
           await writeFile(cssPath,css);
 
-          for(const required of ["data-nerium-tab={activeSection}","setActiveSection('arena')","setActiveSection('misiones')","setActiveSection('duelos')","setActiveSection('clasificacion')","setActiveSection('ligas')","setActiveSection('recompensas')",'id="clasificacion"','id="duelos"','id="recompensas"','Próximamente','aria-label="Secciones del juego"']){
+          for(const required of ["data-nerium-tab={activeSection}","setActiveSection('arena')","setActiveSection('misiones')","setActiveSection('minijuegos')","setActiveSection('duelos')","setActiveSection('clasificacion')","setActiveSection('ligas')","setActiveSection('recompensas')",'id="clasificacion"','id="minijuegos"','id="duelos"','id="recompensas"','Próximamente','aria-label="Secciones del juego"']){
             if(!app.includes(required))throw new Error("Isolated navigation verification missing: "+required);
           }
           if(app.includes(oldDesktop))throw new Error("Legacy scrolling navigation remains in the game tabs.");
