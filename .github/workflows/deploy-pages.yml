@@ -912,101 +912,112 @@ jobs:
           console.log("Verified focus/active/hover no longer mark selected tiles, aria-pressed is always false, and every option uses only a 400 ms temporary flash.");
           NODE
 
-      - name: Add the animated Christmas 1000 XP gift
+      - name: Show the animated Christmas 1000 XP gift from the main app
         working-directory: source
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from "node:fs/promises";
-          const path = "dragon-gameboost/src/components/Inbox.tsx";
-          let source = await readFile(path, "utf8");
-
-          const installState = "const [installNotice,setInstallNotice]=useState(false),[installGuide,setInstallGuide]=useState(false)";
-          const giftState = "const [holidayGift,setHolidayGift]=useState<any>(null),[holidayGiftDismissed,setHolidayGiftDismissed]=useState(false),[holidayGiftOpening,setHolidayGiftOpening]=useState(false),[holidayGiftError,setHolidayGiftError]=useState('')";
-          if (!source.includes(giftState)) {
-            if (source.split(installState).length - 1 !== 1) throw new Error("Could not uniquely locate Inbox state for the Christmas gift.");
-            source = source.replace(installState, installState + "\n " + giftState);
+          const appPath = "dragon-gameboost/src/App.tsx";
+          let app = await readFile(appPath, "utf8");
+          const importAnchor = "import { playSlots } from './utils/neriumSync';";
+          if (!app.includes("import { playSlots, playRequest } from './utils/neriumSync';")) {
+            if (app.split(importAnchor).length - 1 !== 1) throw new Error("Could not add playRequest to the main app imports.");
+            app = app.replace(importAnchor, "import { playSlots, playRequest } from './utils/neriumSync';");
           }
-
-          const seenAnchor = "const [seen,mark]=useState({news:read(prefix+'news'),duels:read(prefix+'duels')})";
-          const giftEffect = "const [seen,mark]=useState({news:read(prefix+'news'),duels:read(prefix+'duels')})\\n useEffect(()=>{let active=true,attempts=0,timer:any;const checkGift=async()=>{try{const response=await playRequest('christmasGift');const gift=response?.data||response;if(active&&gift?.available){setHolidayGift(gift);return}}catch{}if(active&&++attempts<30)timer=window.setTimeout(checkGift,2000)};void checkGift();return()=>{active=false;if(timer)window.clearTimeout(timer)}},[player])";
-          if (!source.includes("playRequest('christmasGift')")) {
-            if (source.split(seenAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate Inbox's player-scoped effects.");
-            source = source.replace(seenAnchor, giftEffect);
+          const stateAnchor = "  const today = utcDateKey();";
+          const giftState = "  const [holidayGift,setHolidayGift]=useState<any>(null),[holidayGiftDismissed,setHolidayGiftDismissed]=useState(false),[holidayGiftOpening,setHolidayGiftOpening]=useState(false),[holidayGiftError,setHolidayGiftError]=useState('');";
+          if (!app.includes(giftState)) {
+            if (app.split(stateAnchor).length - 1 !== 1) throw new Error("Could not locate main app state insertion point.");
+            app = app.replace(stateAnchor, stateAnchor + "\\n" + giftState);
           }
-
-          const giftHandlers = [
-            " async function openHolidayGift(){",
-            "  if(holidayGiftOpening||!holidayGift?.pending)return",
-            "  setHolidayGiftOpening(true);setHolidayGiftError('')",
-            "  await new Promise(resolve=>window.setTimeout(resolve,950))",
-            "  try{",
-            "   const result=await playRequest('claimChristmasGift')",
-            "   if(!result?.ok||(!result.claimed&&!result.alreadyClaimed))throw new Error('No se pudo abrir el regalo. Inténtalo de nuevo.')",
-            "   setHolidayGift({...holidayGift,pending:false,claimed:true,seen:!!result.seen,xp:Number(result.xp)||1000,points:Number(result.points)||0})",
-            "  }catch(e){setHolidayGiftError(e instanceof Error?e.message:'No se pudo abrir el regalo.')}",
-            "  finally{setHolidayGiftOpening(false)}",
-            " }",
-            " async function acknowledgeHolidayGift(){",
-            "  try{await playRequest('ackChristmasGift')}catch{}",
-            "  setHolidayGift((gift:any)=>gift?{...gift,seen:true}:gift);setHolidayGiftDismissed(true)",
-            " }"
-          ].join("\n");
-          if (!source.includes("async function openHolidayGift()")) {
-            const closeAnchor = " function close(){";
-            if (source.split(closeAnchor).length - 1 !== 1) throw new Error("Could not locate Inbox close handler for Christmas gift actions.");
-            source = source.replace(closeAnchor, giftHandlers + "\n" + closeAnchor);
+          const effectAnchor = "  const todayEvent = useMemo(() => getTodayEvent(), []);";
+          const giftEffect = `  useEffect(() => {
+            if (!accountSessionReady || !state.accountCreated) return;
+            let active = true, attempts = 0, timer: number | undefined;
+            setHolidayGift(null); setHolidayGiftDismissed(false);
+            const checkGift = async () => {
+              try {
+                const response = await playRequest('christmasGift');
+                const gift = response?.data || response;
+                if (!active) return;
+                if (gift?.available) { setHolidayGift(gift); return; }
+              } catch {}
+              if (active && attempts++ < 60) timer = window.setTimeout(checkGift, 2000);
+            };
+            void checkGift();
+            return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
+          }, [accountSessionReady, state.accountCreated, state.username]);`;
+          if (!app.includes("playRequest('christmasGift')")) {
+            if (app.split(effectAnchor).length - 1 !== 1) throw new Error("Could not locate the main app session-ready effect anchor.");
+            app = app.replace(effectAnchor, effectAnchor + "\\n" + giftEffect);
           }
-
-          const overlay = [
-            "{holidayGift&&!holidayGiftDismissed&&(holidayGift.pending||(holidayGift.claimed&&!holidayGift.seen))&&<div className='nerium-holiday-backdrop fixed inset-0 z-[140] flex items-center justify-center overflow-y-auto p-4' role='presentation'><section role='dialog' aria-modal='true' aria-labelledby='nerium-holiday-title' className='nerium-holiday-card relative w-full max-w-md rounded-3xl p-6 text-center text-white'>",
-            " {!holidayGift.claimed?<>",
-            "  <button type='button' aria-label='Cerrar por ahora' className='absolute right-3 top-2 z-10 rounded-full px-3 py-1 text-2xl text-[#F8E7C7]' onClick={()=>setHolidayGiftDismissed(true)}>×</button>",
-            "  <div className={'nerium-holiday-gift mx-auto my-2 '+(holidayGiftOpening?'is-opening':'')}>",
-            "   <div className='nerium-holiday-rays'/>",
-            "   <div className='nerium-holiday-box-base'><span/></div>",
-            "   <div className='nerium-holiday-box-lid'/>",
-            "   <div className='nerium-holiday-bow'><i/><i/></div>",
-            "   <div className='nerium-holiday-gem'>✦</div>",
-            "   <div className='nerium-holiday-confetti'><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>",
-            "  </div>",
-            "  <p className='mb-1 text-xs font-extrabold uppercase tracking-[.28em] text-[#F7D58B]'>Regalo especial · Navidad</p>",
-            "  <h2 id='nerium-holiday-title' className='mb-2 text-2xl font-black text-[#FFF1D0]'>¡Una sorpresa para ti!</h2>",
-            "  <p className='mx-auto mb-4 max-w-sm text-sm leading-relaxed text-[#EBDDE0]'>Gracias por formar parte de NERIUM. Hemos preparado una caja regalo con <strong className='text-[#FFD982]'>1.000 XP</strong> para celebrar estas fiestas.</p>",
-            "  {holidayGiftError&&<p role='alert' className='mb-3 text-sm text-red-300'>{holidayGiftError}</p>}",
-            "  <button type='button' disabled={holidayGiftOpening} className='nerium-holiday-open hot w-full rounded-xl px-5 py-3 text-base font-black disabled:opacity-70' onClick={openHolidayGift}>{holidayGiftOpening?'Abriendo tu regalo…':'🎁 Abrir mi regalo · 1.000 XP'}</button>",
-            "  <button type='button' className='mt-3 text-xs text-[#CDBCC0] underline underline-offset-4' onClick={()=>setHolidayGiftDismissed(true)}>Cerrar por ahora</button>",
-            " </>:<>",
-            "  <div className='nerium-holiday-reveal mx-auto mb-3 flex h-28 w-28 items-center justify-center rounded-full text-6xl'>✨</div>",
-            "  <p className='mb-1 text-xs font-extrabold uppercase tracking-[.28em] text-[#F7D58B]'>¡Regalo recibido!</p>",
-            "  <h2 id='nerium-holiday-title' className='mb-2 text-2xl font-black text-[#FFF1D0]'>¡Feliz Navidad!</h2>",
-            "  <div className='nerium-holiday-xp my-4 text-5xl font-black'>+1.000 XP</div>",
-            "  <p className='mb-1 text-sm text-[#EBDDE0]'>Los puntos se han añadido a tu cuenta.</p>",
-            "  <p className='mb-5 text-xs text-[#D8C5C9]'>Nuevo saldo: <strong className='text-[#FFE4A3]'>{Number(holidayGift.points||0).toLocaleString('es-ES')} XP</strong></p>",
-            "  <button type='button' className='hot w-full rounded-xl px-5 py-3 font-black' onClick={acknowledgeHolidayGift}>¡Muchas gracias!</button>",
-            " </>}</section></div>}"
-          ].join("\n");
-          if (!source.includes("nerium-holiday-backdrop")) {
-            const giftInsertionAnchor = " <button aria-label={'Notificaciones · '+count}";
-            if (source.split(giftInsertionAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate the root-level notification button for Christmas gift insertion.");
-            source = source.replace(giftInsertionAnchor, overlay + giftInsertionAnchor);
-            const giftRenderAt = source.indexOf("{holidayGift&&!holidayGiftDismissed");
-            const panelRenderAt = source.indexOf("{panel&&!tutorial&&");
-            if (giftRenderAt < 0 || panelRenderAt < 0 || giftRenderAt > panelRenderAt) {
-              throw new Error("Christmas gift overlay must render outside the notification-panel conditional.");
-            }
+          const handlersAnchor = "  const canSpinWheel = state.wheelExtraSpins > 0 || state.lastWheelDate !== today;";
+          const giftHandlers = `  async function openHolidayGift() {
+            if (holidayGiftOpening || !holidayGift?.pending) return;
+            setHolidayGiftOpening(true); setHolidayGiftError('');
+            await new Promise(resolve => window.setTimeout(resolve, 950));
+            try {
+              const result = await playRequest('claimChristmasGift');
+              if (!result?.ok || (!result.claimed && !result.alreadyClaimed)) throw new Error('No se pudo abrir el regalo. Inténtalo de nuevo.');
+              const points = Number(result.points) || 0;
+              setHolidayGift({ ...holidayGift, pending: false, claimed: true, seen: !!result.seen, xp: Number(result.xp) || 1000, points });
+              setState(prev => ({ ...prev, points: Math.max(Number(prev.points) || 0, points) }));
+            } catch (e) {
+              setHolidayGiftError(e instanceof Error ? e.message : 'No se pudo abrir el regalo.');
+            } finally { setHolidayGiftOpening(false); }
           }
-
-          for (const required of [
-            "playRequest('christmasGift')",
-            "playRequest('claimChristmasGift')",
-            "playRequest('ackChristmasGift')",
-            "nerium-holiday-backdrop",
-            "+1.000 XP",
-            "Nuevo saldo:",
-            "Cerrar por ahora",
-          ]) if (!source.includes(required)) throw new Error("Christmas gift UI is missing: " + required);
-          await writeFile(path, source);
-
+          async function acknowledgeHolidayGift() {
+            try { await playRequest('ackChristmasGift'); } catch {}
+            setHolidayGift((gift: any) => gift ? { ...gift, seen: true } : gift);
+            setHolidayGiftDismissed(true);
+          }`;
+          if (!app.includes("async function openHolidayGift()")) {
+            if (app.split(handlersAnchor).length - 1 !== 1) throw new Error("Could not locate main app action handlers insertion point.");
+            app = app.replace(handlersAnchor, giftHandlers + "\\n" + handlersAnchor);
+          }
+          const rootAnchor = '    <div className="min-h-screen bg-[#080607] text-[#F5EFEF]">';
+          const overlay = `      {holidayGift && !holidayGiftDismissed && (holidayGift.pending || (holidayGift.claimed && !holidayGift.seen)) && (
+            <div className="nerium-holiday-backdrop fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto p-4" role="presentation">
+              <section role="dialog" aria-modal="true" aria-labelledby="nerium-holiday-title" className="nerium-holiday-card relative w-full max-w-md rounded-3xl p-6 text-center text-white">
+                {!holidayGift.claimed ? <>
+                  <button type="button" aria-label="Cerrar por ahora" className="absolute right-3 top-2 z-10 rounded-full px-3 py-1 text-2xl text-[#F8E7C7]" onClick={() => setHolidayGiftDismissed(true)}>×</button>
+                  <div className={'nerium-holiday-gift mx-auto my-2 ' + (holidayGiftOpening ? 'is-opening' : '')}>
+                    <div className="nerium-holiday-rays" />
+                    <div className="nerium-holiday-box-base"><span /></div>
+                    <div className="nerium-holiday-box-lid" />
+                    <div className="nerium-holiday-bow"><i /><i /></div>
+                    <div className="nerium-holiday-gem">✦</div>
+                    <div className="nerium-holiday-confetti"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
+                  </div>
+                  <p className="mb-1 text-xs font-extrabold uppercase tracking-[.28em] text-[#F7D58B]">Regalo especial · Navidad</p>
+                  <h2 id="nerium-holiday-title" className="mb-2 text-2xl font-black text-[#FFF1D0]">¡Una sorpresa para ti!</h2>
+                  <p className="mx-auto mb-4 max-w-sm text-sm leading-relaxed text-[#EBDDE0]">Gracias por formar parte de NERIUM. Hemos preparado una caja regalo con <strong className="text-[#FFD982]">1.000 XP</strong> para celebrar estas fiestas.</p>
+                  {holidayGiftError && <p role="alert" className="mb-3 text-sm text-red-300">{holidayGiftError}</p>}
+                  <button type="button" disabled={holidayGiftOpening} className="nerium-holiday-open hot w-full rounded-xl px-5 py-3 text-base font-black disabled:opacity-70" onClick={openHolidayGift}>{holidayGiftOpening ? 'Abriendo tu regalo…' : '🎁 Abrir mi regalo · 1.000 XP'}</button>
+                  <button type="button" className="mt-3 text-xs text-[#CDBCC0] underline underline-offset-4" onClick={() => setHolidayGiftDismissed(true)}>Cerrar por ahora</button>
+                </> : <>
+                  <div className="nerium-holiday-reveal mx-auto mb-3 flex h-28 w-28 items-center justify-center rounded-full text-6xl">✨</div>
+                  <p className="mb-1 text-xs font-extrabold uppercase tracking-[.28em] text-[#F7D58B]">¡Regalo recibido!</p>
+                  <h2 id="nerium-holiday-title" className="mb-2 text-2xl font-black text-[#FFF1D0]">¡Feliz Navidad!</h2>
+                  <div className="nerium-holiday-xp my-4 text-5xl font-black">+1.000 XP</div>
+                  <p className="mb-1 text-sm text-[#EBDDE0]">Los puntos se han añadido a tu cuenta.</p>
+                  <p className="mb-5 text-xs text-[#D8C5C9]">Nuevo saldo: <strong className="text-[#FFE4A3]">{Number(holidayGift.points || 0).toLocaleString('es-ES')} XP</strong></p>
+                  <button type="button" className="hot w-full rounded-xl px-5 py-3 font-black" onClick={acknowledgeHolidayGift}>¡Muchas gracias!</button>
+                </>}
+              </section>
+            </div>
+          )}`;
+          if (!app.includes("nerium-holiday-backdrop")) {
+            if (app.split(rootAnchor).length - 1 !== 1) throw new Error("Could not locate the main app root for the gift dialog.");
+            app = app.replace(rootAnchor, rootAnchor + "\\n" + overlay);
+          }
+          for (const required of ["playRequest('christmasGift')", "playRequest('claimChristmasGift')", "playRequest('ackChristmasGift')", "nerium-holiday-backdrop", "+1.000 XP"]) {
+            if (!app.includes(required)) throw new Error("Main app Christmas gift integration is missing: " + required);
+          }
+          const inbox = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
+          if (inbox.includes("christmasGift") || inbox.includes("nerium-holiday-backdrop")) throw new Error("Christmas gift must not remain coupled to the Inbox component.");
+          await writeFile(appPath, app);
+          console.log("Christmas gift request, claim and modal are owned by App.tsx and run after the account session is ready.");
           const cssPath = "dragon-gameboost/src/components/inbox.css";
           let css = await readFile(cssPath, "utf8");
           const cssMarker = "/* NERIUM CHRISTMAS GIFT BOX · 1000 XP */";
