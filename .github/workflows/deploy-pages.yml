@@ -1144,7 +1144,7 @@ jobs:
             "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
             "dado de seis caras",
             "memory&&!prep&&!busy&&<p>",
-            "Duelo sin ganador por plazo agotado · 0 XP para ambos.",
+            "Si el desempate caduca sin completarse, nadie gana ni pierde XP.",
             "bg-gradient-to-r from-[#300D13] via-[#751A27]",
             "bg-gradient-to-r from-[#260C11] via-[#54131D]",
             'aria-live="polite"',
