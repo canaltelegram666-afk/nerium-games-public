@@ -473,11 +473,6 @@ jobs:
               "draw reward text",
             ],
             [
-              "Gana quien consiga más aciertos, sin importar el tiempo de respuesta. Si hay empate, se juegan tres rondas extra. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP.",
-              "Gana quien consiga más aciertos. Si hay empate, se juegan tres rondas extra de desempate; si seguís empatados, cada jugador tira un dado de seis caras y gana el número más alto. Si coinciden, se repite la tirada. El tiempo no decide el resultado.",
-              "news fairness text",
-            ],
-            [
               "{memory&&!prep&&<p>",
               "{memory&&!prep&&!busy&&<p>",
               "memory instruction while saving",
