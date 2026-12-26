@@ -59,7 +59,7 @@ Los tres primeros puestos del ranking global histórico desbloquean un marco per
 
 NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores contactan mediante el grupo oficial.
 
-Última actualización: 24 de diciembre de 2026.
+Última actualización: 26 de diciembre de 2026.
 
 ## Último ajuste de equilibrio
 
@@ -101,4 +101,4 @@ NERIUM no dispone de un buzón de soporte por correo. Para ayuda, los jugadores 
 
 ## Duelos Dragon
 
-Los duelos se deciden por respuestas correctas, no por rapidez. Cada partida tiene cinco rondas iniciales y, si hay empate, tres rondas extra de desempate. Las rondas se juegan de forma consecutiva: cada jugador responde a la misma ronda y solo espera quien termine antes, hasta que el rival complete su respuesta. No hay pausas artificiales entre rondas. Si se detecta un fallo de red, la ronda afectada se anula para ambos y se repite con una pregunta nueva. El rival dispone de una hora para responder al desafío; se envía un recordatorio cuando quedan 15 minutos. Cada nuevo desafío genera una notificación push al dispositivo registrado, aunque esté en horario de silencio. En Memoria, los cristales no quedan marcados; en Runas, las runas elegidas desaparecen de las opciones.
+Los duelos se deciden por respuestas correctas, no por rapidez. Cada partida tiene cinco rondas iniciales y, si hay empate, tres rondas extra de desempate. Los turnos son alternos: el retador responde primero y consume su oportunidad; después responde el retado y, a partir de ahí, se alternan las respuestas. No hay pausas artificiales entre rondas. Si se detecta un fallo de red, la ronda afectada se anula para ambos y se repite con una pregunta nueva. El rival dispone de una hora para responder al desafío; se envía un recordatorio cuando quedan 15 minutos. Cada nuevo desafío genera una notificación push al dispositivo registrado, aunque esté en horario de silencio. En Memoria, los cristales no quedan marcados; en Runas, las runas elegidas desaparecen de las opciones.
