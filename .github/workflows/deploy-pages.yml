@@ -142,21 +142,8 @@ jobs:
             "  if(memory&&MEMORY_CRYSTALS[q.options[i]])soundEngine.playTone(MEMORY_CRYSTALS[q.options[i]].noteHz,.25)",
           ].join(nl);
 
-          const oldSelection = [
-            "  if(picks.includes(i))return",
-            "  if(picks.length<need)set([...picks,i])",
-          ].join(nl);
-          const newSelection = [
-            "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))",
-            "  if(picks.length<need){",
-            "   const selected=[...picks,i]",
-            "   set(selected)",
-            "   if(selected.length===need){",
-            "    const answers=selected.map(x=>q.options[x])",
-            "    submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
-            "   }",
-            "  }",
-          ].join(nl);
+          const oldSelection = "  if(!memory&&picks.includes(i))return set(picks.filter(x=>x!==i))";
+          const newSelection = "  if(picks.includes(i))return";
 
 
 
