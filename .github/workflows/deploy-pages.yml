@@ -1099,7 +1099,9 @@ jobs:
           app=once(app,rewardsAnchor,duelsSection,"Duelos game section insertion");
           await writeFile(appPath,app);
           for(const required of ["mode==='duels'?'duels'","mode==='duels'&&","mode!=='duels'&&"])if(!inbox.includes(required))throw new Error("Duelos relocation verification missing: "+required);
-          if(!css.includes(".nerium-duel-center{")||!app.includes('id="duelos"')||!app.includes('mode="duelos"'))throw new Error("Duelos section placement verification failed.");
+          const placement={css:css.includes(".nerium-duel-center{"),section:app.includes('id="duelos"'),instance:app.includes('mode="duelos"'),inboxMatches:matches.length,sectionAnchor:app.includes("Duelos game section insertion")};
+          console.log("Duelos placement diagnostics",placement);
+          if(!placement.css||!placement.section||!placement.instance)throw new Error("Duelos section placement verification failed: "+JSON.stringify(placement));
           if(inbox.includes("onClick={()=>show('duels')}>Duelos</button>"))throw new Error("The notification bell still contains a Duelos tab.");
           console.log("Moved the existing live duel manager into its own game section. The notification bell now opens updates/Buzón only; the same duel actions and data are reused.");
           NODE
