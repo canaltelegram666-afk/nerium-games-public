@@ -1091,7 +1091,7 @@ jobs:
           const anchor="        {/* Leagues & Competitive Achievements */}";
           app=once(app,anchor,"        <section id=\"duelos\" className=\"rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-4 sm:p-6\">\n          "+gameInbox+"\n        </section>\n\n"+anchor,"Duelos section");
           await writeFile(ap,app);
-          if(!app.includes('id="duelos"')||!app.includes('mode="duelos"')||!inbox.includes("mode==='duels'&&"))throw new Error("Duelos placement verification failed");
+          if(!app.includes('id="duelos"')||!app.includes('mode="duels"')||!inbox.includes("mode==='duels'&&"))throw new Error("Duelos placement verification failed");
           if(inbox.includes("onClick={()=>show('duels')}>Duelos</button>"))throw new Error("Duelos remains in notification bell");
           console.log("Existing duel manager relocated into the Duelos game section.");
           NODE
