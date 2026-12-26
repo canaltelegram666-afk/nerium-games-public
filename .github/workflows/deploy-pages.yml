@@ -1000,8 +1000,8 @@ jobs:
           );
 
           const navBefore = "Mensajes / recompensas";
-          if (source.includes(navBefore)) source = source.replace(navBefore, "Recompensas");
-          else if (!source.includes("Recompensas{unreadRewards")) throw new Error("Could not locate rewards tab label.");
+          if (source.includes(navBefore)) source = source.replace(navBefore, "Mensajes");
+          else if (!source.includes("Mensajes{unreadRewards")) throw new Error("Could not locate messages tab label.");
 
           const oldEmpty = "{panel==='duels'&&<>{!matches.length&&<p>Aquí verás tus retos enviados, recibidos y terminados. Desafía a alguien desde la clasificación.</p>}";
           const newEmpty = "{panel==='duels'&&<>";
@@ -1027,7 +1027,7 @@ jobs:
           const rewardEndMarker = "</article>)}</>}";
           const rewardEnd = source.indexOf(rewardEndMarker, rewardStart);
           if (rewardStart < 0 || rewardEnd < 0) throw new Error("Could not locate the complete rewards panel.");
-          const newRewards = "{panel==='rewards'&&<><article><h2>Recompensas semanales · Ranking</h2><p>1.º · 1.000 XP</p><p>2.º · 750 XP</p><p>3.º · 500 XP</p><p>Resto de participantes · 100 XP</p></article><article><h2>Hitos · Duelos ganados</h2><p>5 victorias · 100 XP</p><p>10 victorias · 200 XP</p><p>20 victorias · 400 XP</p><p>30 victorias · 650 XP</p><p>50 victorias · 1.000 XP</p><p>100 victorias · 2.000 XP</p><small>Cada hito se consigue y recompensa una sola vez.</small></article>{rewards.filter((item:any)=>item.kind==='reward').map((item:any)=><article key={item.item_key}><small>RECOMPENSA · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{Number(item.reward_xp)>0?(item.claimed_at?<p className='text-emerald-300'>Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className='hot' disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>Recompensa informativa</small>}</article>)}</>}";
+          const newRewards = "{panel==='rewards'&&<>{!rewards.length&&<p>Aquí recibirás mensajes especiales y avisos de recompensas. Cuando tengas algo nuevo, aparecerá en este buzón.</p>}{rewards.map((item:any)=><article key={item.item_key}><small>{item.kind==='reward'?'RECOMPENSA':'MENSAJE'} · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{item.kind==='reward'&&Number(item.reward_xp)>0?(item.claimed_at?<p className='text-emerald-300'>Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className='hot' disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>{item.read_at?'Leído':'Mensaje nuevo'}</small>}</article>)}</>}";
           source = source.slice(0, rewardStart) + newRewards + source.slice(rewardEnd + rewardEndMarker.length);
 
           for (const required of [
@@ -1038,16 +1038,13 @@ jobs:
             "group.items.map(m=>{",
             "Recompensas",
             "rewards.filter((item:any)=>item.kind==='reward')",
-            "Hitos · Duelos ganados",
-            "Recompensas semanales · Ranking",
-            "100 victorias · 2.000 XP",
           ]) if (!source.includes(required)) throw new Error("Duel tabs/rewards verification missing: " + required);
 
           if (source.includes("Mensajes / recompensas") || source.includes("RECOMPENSA':'MENSAJE'")) {
             throw new Error("The old messages-and-rewards area is still present.");
           }
           await writeFile(path, source);
-          console.log("Duel inbox now shows separate active and finished sections with counts and independent empty states; rewards remain separate.");
+          console.log("Duel inbox now shows separate active and finished sections; bell messages retain claimable reward notices without duplicating weekly ranking or milestone sections.");
           NODE
 
       - name: Keep the Buzón available; weekly Rewards unlock in the game section
