@@ -1169,6 +1169,31 @@ jobs:
           if(app.includes(oldDesktop))throw new Error("Legacy scrolling navigation remains in the game tabs.");
           console.log("Created six isolated game tabs, split the Dragon and classification panels, and added the upcoming Rewards section. The notification bell and Buzón remain separate.");
           NODE
+      - name: Remove nonfunctional controls from the Duelos section
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+          const refresh = "  {list&&<button aria-label=\"Actualizar avisos\" onClick={()=>{fail('');void refresh()}}><RefreshCw size={17}/></button>}";
+          if (source.includes(refresh)) source = source.replace(refresh, "");
+          const close = " <button disabled={busy} aria-label={panel==='round'&&(round?.wait||!round?.task)?'Salir del duelo':panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={panel==='round'&&(round?.wait||!round?.task)?exitAnsweredRound:close}>{panel==='round'&&!(round?.wait||!round?.task)?'Pausar':<X size={20}/>}</button></header>";
+          const closeWithoutX = " {!(mode==='duels'&&(round?.wait||!round?.task))&&<button disabled={busy} aria-label={panel==='round'?'Pausar duelo':'Cerrar avisos'} onClick={close}>{panel==='round'?'Pausar':<X size={20}/>}</button>}</header>";
+          if (source.includes(close)) source = source.replace(close, closeWithoutX);
+          const trash = '<button type="button" className="ml-2 inline-flex items-center justify-center rounded-full border border-red-500/40 p-2 text-red-300 hover:bg-red-950/50" aria-label="Quitar duelo finalizado de mi lista" title="Quitar de mi lista" disabled={busy} onClick={()=>hideFinishedDuel(m.mid)}><Trash2 size={17}/></button>';
+          if (source.includes(trash)) source = source.replace(trash, "");
+          const helperStart = source.indexOf("async function hideFinishedDuel(mid:string){");
+          if (helperStart >= 0) {
+            const helperEnd = source.indexOf("async function request(action:string,payload:any){", helperStart);
+            if (helperEnd < 0) throw new Error("Could not safely remove the unused finished-duel cleanup handler.");
+            source = source.slice(0, helperStart) + source.slice(helperEnd);
+          }
+          source = source.replace(/,Trash2(?=[,}])/g, "");
+          if (source.includes("aria-label=\"Actualizar avisos\"") || source.includes("Quitar duelo finalizado de mi lista") || source.includes("hideFinishedDuel")) throw new Error("A nonfunctional Duelos control remains in the source.");
+          await writeFile(path, source);
+          console.log("Removed the Duelos refresh control, saved-round X exit, and finished-duel trash controls.");
+          NODE
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
