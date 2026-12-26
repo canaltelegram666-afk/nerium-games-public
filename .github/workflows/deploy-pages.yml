@@ -843,10 +843,11 @@ jobs:
             "remove obsolete duel launch date"
           );
           replaceOnce(
-            "{done?<><p>{m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'} · {m.score} – {m.against} · {m.xp>0?'+':''}{m.xp} XP</p><p>Tiempo activo · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p><button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button></>",
-            "{done?<><p>{m.xp>0?'Victoria':m.xp<0?'Derrota':'Empate'} · {m.score} – {m.against} · {m.xp>0?'+':''}{m.xp} XP</p>{m.dice&&m.rival_dice&&<p>Desempate con dados · Tú {m.dice} · Rival {m.rival_dice}</p>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button></>",
-            "duel result no longer compares response time"
+            "<p>Tiempo de respuesta (no influye en el resultado) · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p>{m.dice!=null&&m.rival_dice!=null&&<DiceRollDisplay key={m.mid} mine={Number(m.dice)} rival={Number(m.rival_dice)}/>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
+            "{m.dice!=null&&m.rival_dice!=null&&<DiceRollDisplay key={m.mid} mine={Number(m.dice)} rival={Number(m.rival_dice)}/>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
+            "remove response-time display from final result"
           );
+          replaceOnce("const timeLabel=(ms:number)=>ms?(ms/1000).toFixed(3).replace('.',',')+' s':'Sin respuestas'\n","", "remove unused response-time formatter");
 
           const oldStart=[
             "  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>",
