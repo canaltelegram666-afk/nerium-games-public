@@ -55,7 +55,7 @@ jobs:
             ["dragon-gameboost/src/utils/neriumSync.ts",[[1,80]]]
           ]){
             const lines=(await readFile(file,"utf8")).split("\n");
-            for(const [start,end] of ranges) console.log("\\n===== "+file+":"+start+"-"+end+" =====\\n"+lines.slice(start-1,end).map((x,i)=>(start+i)+": "+x).join("\\n"));
+            for(const [start,end] of ranges) console.log("\\n===== "+file+":"+start+"-"+end+" =====\\n"+lines.slice(start-1,end).map((x,i)=>(start+i)+": "+x).join(String.fromCharCode(10)));
           }
           NODE
 
@@ -898,7 +898,7 @@ jobs:
           const assets="dragon-gameboost/dist/assets";
           const cssFiles=[];
           for(const file of await readdir(assets)) if(file.endsWith(".css")) cssFiles.push(await readFile(assets+"/"+file,"utf8"));
-          const cssBundle=cssFiles.join("\\n");
+          const cssBundle=cssFiles.join(String.fromCharCode(10));
           for(const term of [".tiles button:focus", ".tiles button.nerium-option-flash", ".tiles button.nerium-option-selected-muted", "nerium-option-flash-once", "-webkit-tap-highlight-color:transparent"]) if(!cssBundle.includes(term)) throw new Error("Compiled Dragon CSS is missing the clean temporary-only option feedback: "+term);
           if(cssBundle.includes(".rune-selected-glow") || cssBundle.includes("rune-flash")) throw new Error("Compiled Dragon CSS still contains legacy selection glow.");
           const tileRules=cssBundle.split("}").filter(rule=>rule.includes(".tiles")&&rule.includes("{"));
@@ -907,7 +907,7 @@ jobs:
           if(oldGreenStates.length) throw new Error("A tile focus/selection state still has a green visual rule: "+oldGreenStates.join(" | "));
           const js=[];
           for(const file of await readdir(assets)) if(file.endsWith(".js")) js.push(await readFile(assets+"/"+file,"utf8"));
-          const bundle=js.join("\\n");
+          const bundle=js.join(String.fromCharCode(10));
           for(const term of ["TIRADA FINAL","TRAGAMONEDAS NUMÉRICO","Dado de 6 caras","bg-gradient-to-r from-[#300D13] via-[#751A27]","ESPERANDO AL RIVAL","TU TURNO"]) if(!bundle.includes(term)) throw new Error("Compiled Dragon bundle missing dice or turn-strip UI string: "+term);
           console.log("Verified focus/active/hover no longer mark selected tiles, aria-pressed is always false, and every option uses only a 400 ms temporary flash.");
           NODE
@@ -928,7 +928,7 @@ jobs:
           const giftState = "  const [holidayGift,setHolidayGift]=useState<any>(null),[holidayGiftDismissed,setHolidayGiftDismissed]=useState(false),[holidayGiftOpening,setHolidayGiftOpening]=useState(false),[holidayGiftError,setHolidayGiftError]=useState('');";
           if (!app.includes(giftState)) {
             if (app.split(stateAnchor).length - 1 !== 1) throw new Error("Could not locate main app state insertion point.");
-            app = app.replace(stateAnchor, stateAnchor + "\\n" + giftState);
+            app = app.replace(stateAnchor, stateAnchor + String.fromCharCode(10) + giftState);
           }
           const effectAnchor = "  const todayEvent = useMemo(() => getTodayEvent(), []);";
           const giftEffect = `  useEffect(() => {
@@ -949,7 +949,7 @@ jobs:
           }, [accountSessionReady, state.accountCreated, state.username]);`;
           if (!app.includes("playRequest('christmasGift')")) {
             if (app.split(effectAnchor).length - 1 !== 1) throw new Error("Could not locate the main app session-ready effect anchor.");
-            app = app.replace(effectAnchor, effectAnchor + "\\n" + giftEffect);
+            app = app.replace(effectAnchor, effectAnchor + String.fromCharCode(10) + giftEffect);
           }
           const handlersAnchor = "  const canSpinWheel = state.wheelExtraSpins > 0 || state.lastWheelDate !== today;";
           const giftHandlers = `  async function openHolidayGift() {
@@ -973,7 +973,7 @@ jobs:
           }`;
           if (!app.includes("async function openHolidayGift()")) {
             if (app.split(handlersAnchor).length - 1 !== 1) throw new Error("Could not locate main app action handlers insertion point.");
-            app = app.replace(handlersAnchor, giftHandlers + "\\n" + handlersAnchor);
+            app = app.replace(handlersAnchor, giftHandlers + String.fromCharCode(10) + handlersAnchor);
           }
           const rootAnchor = '    <div className="min-h-screen bg-[#080607] text-[#F5EFEF]">';
           const overlay = `      {holidayGift && !holidayGiftDismissed && (holidayGift.pending || (holidayGift.claimed && !holidayGift.seen)) && (
@@ -1009,7 +1009,7 @@ jobs:
           )}`;
           if (!app.includes("nerium-holiday-backdrop")) {
             if (app.split(rootAnchor).length - 1 !== 1) throw new Error("Could not locate the main app root for the gift dialog.");
-            app = app.replace(rootAnchor, rootAnchor + "\\n" + overlay);
+            app = app.replace(rootAnchor, rootAnchor + String.fromCharCode(10) + overlay);
           }
           for (const required of ["playRequest('christmasGift')", "playRequest('claimChristmasGift')", "playRequest('ackChristmasGift')", "nerium-holiday-backdrop", "+1.000 XP"]) {
             if (!app.includes(required)) throw new Error("Main app Christmas gift integration is missing: " + required);
