@@ -412,11 +412,6 @@ jobs:
               "active-turn heading",
             ],
             [
-              "{busy?'Guardando…':idx<4?'Confirmar respuesta':'Terminar mis rondas'}",
-              "{busy?'Guardando…':'Confirmar respuesta'}",
-              "answer button copy",
-            ],
-            [
               "<small>Si empiezas ahora, el plazo termina el {expiry(new Date(Math.min(Date.now()+43200000,(Math.floor(Date.now()/86400000)+1)*86400000)).toISOString())} (hora local).</small>",
               "<small>Tu primer turno dispone de una hora desde que envías el desafío. Al responder, la hora se reinicia para el retado.</small>",
               "challenge modal initial deadline",
