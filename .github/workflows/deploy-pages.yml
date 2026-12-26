@@ -1196,6 +1196,7 @@ jobs:
           for(const required of ["show('rewards')","Buzón","rewards.filter((item:any)=>item.kind==='reward')","const count=rewards.filter((item:any)=>item.kind==='reward'&&!item.read_at).length"]){
             if(!inbox.includes(required))throw new Error("Buzón verification missing: "+required);
           }
+          console.log("FINAL INBOX SOURCE LINES 430-445\\n"+inbox.split(String.fromCharCode(10)).slice(429,445).map((line,i)=>(430+i)+": "+line).join(String.fromCharCode(10)));
           await writeFile(inboxPath,inbox);
           console.log("Mobile now has a horizontal section bar matching desktop navigation. Weekly rewards live in the game section; the bell is renamed Buzón and lists only reward notifications.");
           NODE
