@@ -183,7 +183,7 @@ jobs:
           ].join(nl);
           const newSingleAnswer = [
             "  if(need===1){",
-            "   const answer=memory?[q.options[i]]:[i]",
+            "   const answer=[q.options[i]]",
             "   set([i])",
             "   submit(answer,stop(),round.roundId)",
             "   return",
@@ -208,7 +208,7 @@ jobs:
           const footEnd = source.indexOf("</button>)}", footStart);
           if (footStart < 0 || footEnd < 0) throw new Error("Could not locate the multi-selection confirmation footer.");
           const footEndExclusive = footEnd + "</button>)}".length;
-          const newFooter = "{need>1&&(<><p className=\"mt-3 text-center text-xs text-[#C8B7BA]\" role=\"status\">{busy?'Guardando respuesta…':'Seleccionadas · '+picks.length+'/'+need+' · envío automático al completar'}</p>{picks.length===need&&!busy&&<button type=\"button\" className=\"hot\" onClick={()=>{const answers=picks.map(x=>q.options[x]);submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)}}>Reintentar envío</button>}</>)}";
+          const newFooter = "{need>1&&(<><p className=\"mt-3 text-center text-xs text-[#C8B7BA]\" role=\"status\">{busy?'Guardando respuesta…':'Seleccionadas · '+picks.length+'/'+need+' · envío automático al completar'}</p>{picks.length===need&&!busy&&<button type=\"button\" className=\"hot\" onClick={()=>{const answers=picks.map(x=>q.options[x]);submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)}}>Reintentar envío</button>}</>)}{need===1&&busy&&<p role=\"status\">Guardando respuesta…</p>}{need===1&&picks.length===1&&!busy&&<button type=\"button\" className=\"hot\" onClick={()=>submit([q.options[picks[0]]],stop(),round.roundId)}>Reintentar respuesta</button>}"
           source = source.slice(0, footStart) + newFooter + source.slice(footEndExclusive);
 
           for (const required of [
@@ -1288,23 +1288,36 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const source = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
+          const apiSource = await readFile("cloudflare/nerium-dragon/src/arena.js", "utf8");
           const required = [
             "if(!memory&&picks.includes(i))return",
             "const selected=[...picks,i]",
             "if(selected.length===need)",
             "const answers=selected.map(x=>q.options[x])",
             "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
-            "const answer=memory?[q.options[i]]:[i]",
+            "const answer=[q.options[i]]",
+            "set([i])",
             "picks.length===need&&!busy",
             "Reintentar envío",
+            "Reintentar respuesta",
             "envío automático al completar",
           ];
-          for (const term of required) if (!source.includes(term)) throw new Error("Automatic duel answer submission is missing: " + term);
+          for (const term of required) if (!source.includes(term)) throw new Error("Answer submission is missing: " + term);
           for (const stale of [
             "if(picks.includes(i))return",
             "if(picks.length<need)set([...picks,i])",
-          ]) if (source.includes(stale)) throw new Error("Non-submitting multi-select code remains: " + stale);
-          console.log("Verified: single answers submit, Runas/Food auto-submit mapped option values on the final pick, Memory keeps sequence order and allows repeated crystals, and failed submissions can be retried.");
+            "const answer=[i]",
+          ]) if (source.includes(stale)) throw new Error("Broken answer logic remains: " + stale);
+
+          const answerContracts = [
+            "solution:[q.answer]",
+            "solution:sequence",
+            "solution:[target,target,target]",
+            "solution:kitchen.goal.sort((x,y)=>x-y)",
+          ];
+          for (const term of answerContracts) if (!apiSource.includes(term)) throw new Error("Expected duel API answer contract was not found: " + term);
+
+          console.log("Verified API-compatible answers: quizzes and single picks submit option values; Runas and Cocina submit mapped multi-picks; Memory preserves sequence order and allows repeated crystals; failed submissions can be retried.");
           NODE
 
       - name: Show the player's own duel status icon
