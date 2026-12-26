@@ -1092,10 +1092,6 @@ jobs:
             '</nav>';
           const headerReplacement='        </div>\n        '+mobile+'\n      </header>\n\n      <main data-nerium-tab={activeSection} className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">';
           app=once(app,headerAnchor,headerReplacement,"mobile isolated tab bar");
-          app=once(app,
-            '<main className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">',
-            '<main data-nerium-tab={activeSection} className="mx-auto max-w-[1380px] space-y-6 px-4 py-6 sm:px-6">',
-            "active section main state");
 
           const cssPath="dragon-gameboost/src/index.css";
           let css=await readFile(cssPath,"utf8");
@@ -1103,14 +1099,13 @@ jobs:
           css=css.replace(legacy,"");
           const marker="/* NERIUM ISOLATED GAME TABS */";
           const rules=[marker,
-            "main[data-nerium-tab] > :not(:has(#arena)){display:none!important}",
+            "main[data-nerium-tab=\"arena\"] > :not(:has(#arena)){display:none!important}",
             "main[data-nerium-tab=\"misiones\"] > :not(:has(#misiones)){display:none!important}",
             "main[data-nerium-tab=\"retos\"] > :not(:has(#retos)){display:none!important}",
             "main[data-nerium-tab=\"clasificacion\"] > :not(:has(#clasificacion)){display:none!important}",
             "main[data-nerium-tab=\"ligas\"] > :not(:has(#ligas)){display:none!important}",
             "main[data-nerium-tab=\"recompensas\"] > :not(:has(#recompensas)){display:none!important}",
             "main[data-nerium-tab=\"arena\"] > :not(:has(#arena)){display:none!important}",
-            "main[data-nerium-tab=\"misiones\"] > :not(:has(#misiones)){display:none!important}"
           ].join("\n");
           if(!css.includes(marker))css=css.trimEnd()+"\n\n"+rules+"\n";
           await writeFile(appPath,app);
