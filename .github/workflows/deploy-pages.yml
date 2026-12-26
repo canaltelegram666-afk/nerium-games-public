@@ -847,7 +847,8 @@ jobs:
             "{m.dice!=null&&m.rival_dice!=null&&<DiceRollDisplay key={m.mid} mine={Number(m.dice)} rival={Number(m.rival_dice)}/>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
             "remove response-time display from final result"
           );
-          replaceOnce("const timeLabel=(ms:number)=>ms?(ms/1000).toFixed(3).replace('.',',')+' s':'Sin respuestas'\n","", "remove unused response-time formatter");
+          source=source.replace(/const timeLabel=\(ms:number\)=>[^\n]*\n/,"");
+          if(source.includes("timeLabel("))throw new Error("Response-time display remains in the duel UI.");
 
           const startStart=source.indexOf("  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>");
           const buttonEnd=source.indexOf("</button></>}",startStart);
