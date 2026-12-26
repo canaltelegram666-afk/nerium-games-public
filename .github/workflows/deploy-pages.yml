@@ -70,7 +70,7 @@ jobs:
             console.log("All runes and crystals stay visible; a selected tile gets a brief red glow, and crystal highlights follow the crystal ID.");
           }
 
-          function stripTileSelectionRules(css:string){
+          function stripTileSelectionRules(css){
             let removed=0;
             const cleaned=css.replace(/([^{}]+)\{([^{}]*)\}/g,(rule,selector)=>{
               const tileState=/\.tiles\b[^{}]*(?::focus(?:-visible)?|:active|:hover|:checked|\[aria-pressed\s*=|\.selected\b|\.correct\b|\.chosen\b|\.picked\b)/i.test(selector);
