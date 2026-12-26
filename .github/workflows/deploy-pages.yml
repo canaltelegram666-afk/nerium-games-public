@@ -249,7 +249,7 @@ jobs:
                 "const rivalStep=Number(m.rival_step??m.step)||0",
                 "const expired=Date.parse(m.expires)<=Date.now()",
                 "const paused=!!m.round_pause_until&&Date.now()<Date.parse(m.round_pause_until)",
-                "const waiting=!done&&(mineStep>rivalStep||paused)",
+                "const waiting=!done&&(!m.my_turn||paused)",
                 "const ready=!done&&!waiting&&mineStep<total&&!expired",
                 "const tiebreak=!!m.tiebreaker_started",
                 "const tieStep=Math.max(1,Math.min(3,(waiting?rivalStep:mineStep)-4))",
@@ -278,12 +278,13 @@ jobs:
             !source.includes("const rivalStep=Number(m.rival_step??m.step)||0") ||
             !source.includes("<strong>{status}</strong>") ||
             !source.includes("ESPERANDO AL RIVAL") ||
+            !source.includes("!m.my_turn") ||
             source.includes("Continuar duelo")
           ) {
             throw new Error("Duel turn status patch verification failed.");
           }
           await writeFile(path, source);
-          console.log("Duel list now displays TU TURNO or ESPERANDO AL RIVAL using both progress counters and the server pause deadline.");
+          console.log("Duel list now displays TU TURNO or ESPERANDO AL RIVAL using the server-authoritative turn owner and per-turn deadline.");
           NODE
 
       - name: Add trash buttons to finished duels
