@@ -851,7 +851,10 @@ jobs:
           for icon in cocina/39 cocina/40 23f3 cocina/44; do test -s "_site/mascota/iconos/$icon.svg"; done
           grep -R -F -q 'dragon-orbit' _site/mascota/assets
           grep -R -F -q 'obsidian-shade' _site/mascota/assets
-          grep -R -F -q '¡Nueva actualización del Dragón!' _site/mascota/assets
+          grep -R -F -q '¡NERIUM se ha actualizado!' _site/mascota/assets
+          grep -R -F -q 'Actualización general · 26 de diciembre' _site/mascota/assets
+          grep -R -F -q 'Duelos por turnos, al estilo Preguntados' _site/mascota/assets
+          grep -R -F -q 'destellos de selección duran 400 ms' _site/mascota/assets
           grep -R -F -q 'Ver actualización' _site/mascota/assets
           grep -R -F -q 'tres rondas extra de desempate' _site/mascota/assets
           ! grep -R -F -q 'gana quien sume menos tiempo activo' _site/mascota/assets
