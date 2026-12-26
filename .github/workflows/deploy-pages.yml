@@ -84,7 +84,7 @@ jobs:
           const newFlashTimer = [
             "  if(memory||run){",
             "   flashAt(i)",
-            "   window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)",
+            "   window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
             "   if(memory&&MEMORY_CRYSTALS[q.options[i]])soundEngine.playTone(MEMORY_CRYSTALS[q.options[i]].noteHz,.25)",
             "  }",
           ].join(nl);
@@ -127,7 +127,7 @@ jobs:
 
           for (const required of [
             "if(memory||run){",
-            "window.setTimeout(()=>flashAt(v=>v===i?-1:v),600)",
+            "window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
             "MEMORY_CRYSTALS[q.options[i]].noteHz",
             "if(selected.length===need)",
             "flash===i?",
@@ -135,7 +135,7 @@ jobs:
           ]) if (!source.includes(required)) throw new Error("Flash/auto-submit verification failed: " + required);
 
           await writeFile(path, source);
-          console.log("Memory selections replay the same crystal color, tone and 600 ms flash as the preview. Runes use a 600 ms red flash. Multi-picks keep a persistent outline and submit automatically when complete; all tiles remain visible.");
+          console.log("Memory selections replay the same crystal color, tone and 400 ms flash as the preview. Runes use a 400 ms red flash. Multi-picks keep a persistent outline and submit automatically when complete; all tiles remain visible.");
           NODE
 
       - name: Integrate new Dragon growth stages and branding
@@ -343,6 +343,103 @@ jobs:
           }
           await writeFile(path, source);
           console.log("Finished duels now have a trash button that hides the match only from this player's list; active duels do not show it.");
+          NODE
+
+      - name: Add numeric dice roll-off result display
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+
+          const helper = [
+            "function DiceRollDisplay({mine,rival}:{mine:number,rival:number}){",
+            " const [values,setValues]=useState<[number,number]>([1,6])",
+            " const [spinning,setSpinning]=useState(true)",
+            " useEffect(()=>{",
+            "  let count=0",
+            "  const timer=window.setInterval(()=>{",
+            "   count+=1",
+            "   setValues([1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)])",
+            "   if(count>=12){window.clearInterval(timer);setValues([mine,rival]);setSpinning(false)}",
+            "  },70)",
+            "  return()=>window.clearInterval(timer)",
+            " },[mine,rival])",
+            " const mineWins=mine>rival",
+            " const reel=(label:string,value:number,winner:boolean)=><div style={{border:winner?'2px solid #E8BD62':'1px solid #70464D',background:'linear-gradient(180deg,#10090D,#2B141B)',borderRadius:12,padding:'10px 8px',textAlign:'center',boxShadow:winner?'0 0 14px #DDAA4A66':'inset 0 0 10px #0009'}}>",
+            "  <small style={{display:'block',fontSize:10,letterSpacing:2,color:winner?'#F3D28B':'#C7AEB3',fontWeight:800}}>{label}</small>",
+            "  <strong style={{display:'block',margin:'3px 0',fontSize:40,lineHeight:1.1,fontFamily:'monospace',fontWeight:900,color:winner?'#FFE3A0':'#F8E9E6',textShadow:winner?'0 0 12px #D59B38':'0 2px 5px #000'}}>{spinning?values[label==='TÚ'?0:1]:value}</strong>",
+            "  <small style={{fontSize:10,color:winner?'#E8BD62':'#A98E94'}}>{winner?'GANADOR':label}</small>",
+            " </div>",
+            " return <section aria-label='Desempate final con tirada de dados' style={{margin:'12px 0',padding:12,border:'1px solid #79502F',borderRadius:16,background:'linear-gradient(145deg,#241218,#10090D)',boxShadow:'inset 0 0 18px #0009'}}>",
+            "  <small style={{display:'block',textAlign:'center',letterSpacing:2,fontWeight:900,color:'#E7C47F'}}>TIRADA FINAL · TRAGAMONEDAS NUMÉRICO</small>",
+            "  <div style={{display:'grid',gridTemplateColumns:'1fr 22px 1fr',alignItems:'center',gap:8,marginTop:10}}>",
+            "   {reel('TÚ',mine,mineWins)}",
+            "   <strong style={{textAlign:'center',color:'#DDB56A',fontSize:12}}>VS</strong>",
+            "   {reel('RIVAL',rival,!mineWins)}",
+            "  </div>",
+            "  <p style={{margin:'10px 0 0',textAlign:'center',fontSize:12,color:'#E8D8D5'}}>{spinning?'Girando los números…':mineWins?'¡Ganas el desempate!':'Tu rival gana la tirada.'}</p>",
+            "  <small style={{display:'block',marginTop:4,textAlign:'center',fontSize:10,color:'#B99DA3'}}>Dado de 6 caras · Si ambos números coinciden, se repite la tirada.</small>",
+            " </section>",
+            "}",
+          ].join('\\n');
+
+          if (!source.includes('function DiceRollDisplay(')) {
+            const propsAnchor = "type Props={player:string,day:string,tutorial:boolean,rival:any,clear:()=>void,onStats:(stats:any,used:number)=>void}";
+            if (source.split(propsAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate the Inbox component insertion point.");
+            source = source.replace(propsAnchor, helper + "\\n" + propsAnchor);
+          }
+
+          const patches = [
+            [
+              "{m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'}",
+              "{m.dice!=null&&m.rival_dice!=null?(Number(m.dice)>Number(m.rival_dice)?'Victoria':'Derrota'):m.xp>0?'Victoria':m.xp<0?'Derrota':m.score===m.against?'Empate':'Derrota'}",
+              "final result label",
+            ],
+            [
+              "<p>Tiempo activo · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p><button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
+              "<p>Tiempo de respuesta · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p>{m.dice!=null&&m.rival_dice!=null&&<DiceRollDisplay key={m.mid} mine={Number(m.dice)} rival={Number(m.rival_dice)}/>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
+              "dice result card",
+            ],
+            [
+              "<p>Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.</p>",
+              "<p>Si igualáis en aciertos tras las cinco rondas, jugáis tres rondas extra. Si seguís empatados, cada jugador tira un dado de seis caras: el número más alto gana. Si sale el mismo número, se repite la tirada. El tiempo de respuesta no decide el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos.</p>",
+              "start rules",
+            ],
+            [
+              "Mismos aciertos y tiempo · 0 XP para ambos.",
+              "Empate por aciertos · 0 XP para ambos.",
+              "draw reward text",
+            ],
+            [
+              "Gana quien consiga más aciertos, sin importar el tiempo de respuesta. Si hay empate, se juegan tres rondas extra. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP.",
+              "Gana quien consiga más aciertos. Si hay empate, se juegan tres rondas extra; si seguís empatados, cada jugador tira un dado de seis caras y gana el número más alto. Si coinciden, se repite la tirada. El tiempo no decide el resultado.",
+              "news fairness text",
+            ],
+            [
+              "{memory&&!prep&&<p>",
+              "{memory&&!prep&&!busy&&<p>",
+              "memory instruction while saving",
+            ],
+          ];
+          for (const [before,after,label] of patches) {
+            const count=source.split(before).length-1;
+            if(count!==1) throw new Error("Expected one " + label + " anchor; found " + count + ".");
+            source=source.replace(before,after);
+          }
+
+          for(const required of [
+            "function DiceRollDisplay(",
+            "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
+            "Number(m.dice)>Number(m.rival_dice)",
+            "dado de seis caras",
+            "Empate por aciertos · 0 XP para ambos.",
+            "memory&&!prep&&!busy&&<p>",
+          ]) if(!source.includes(required)) throw new Error("Dice display verification missing: "+required);
+
+          await writeFile(path,source);
+          console.log("Finished tied duels now show two animated numeric slot reels with the actual server-stored d6 results. Highest number wins; matching rolls are rerolled server-side. The duel guide and result labels describe this correctly.");
           NODE
 
       - name: Install GameBoost Dragon dependencies
@@ -579,65 +676,30 @@ jobs:
           console.log("The current player now sees a red active or grey blocked duel-status icon.");
           NODE
 
-      - name: Apply precision-only Dragon duels and clear rune/memory selections
+      - name: Verify precision-only results, final dice and 400 ms flashes
+        working-directory: source
         run: |
           node --input-type=module <<'NODE'
-          import { readdir, readFile, writeFile } from "node:fs/promises";
-
-          const assetsDir = "source/dragon-gameboost/dist/assets";
-          const replacements = [
-            [
-              "Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.",
-              "Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye en el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos."
-            ],
-            [
-              "Mismos aciertos y tiempo · 0 XP para ambos.",
-              "Empate por aciertos · 0 XP para ambos."
-            ],
-            [
-              "e.xp>0?\u0060Victoria\u0060:e.score===e.against&&e.ms===e.rival_ms?\u0060Empate\u0060:\u0060Derrota\u0060",
-              "e.score===e.against?\u0060Empate\u0060:e.xp>0?\u0060Victoria\u0060:\u0060Derrota\u0060"
-            ],
-            [
-              "\u0060Tiempo activo · Tú \u0060",
-              "\u0060Tiempo de respuesta · Tú \u0060"
-            ],
-            [
-              "o&&!a&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:",
-              "o&&!a&&!t&&z.jsx(\u0060p\u0060,{children:d?\u0060Observa los cristales…\u0060:"
-            ]
+          import { readdir, readFile } from "node:fs/promises";
+          const source = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
+          const required = [
+            "if(memory||run){",
+            "window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
+            "if(selected.length===need)",
+            "function DiceRollDisplay(",
+            "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
+            "dado de seis caras",
+            "memory&&!prep&&!busy&&<p>",
+            "Empate por aciertos · 0 XP para ambos.",
           ];
-
-          let patchedAssets = 0;
-          for (const file of await readdir(assetsDir)) {
-            if (!file.endsWith(".js")) continue;
-            const path = `${assetsDir}/${file}`;
-            let code = await readFile(path, "utf8");
-            if (!code.includes("function ar({round:e,busy:t,submit:n})")) continue;
-
-            for (const [before, after] of replacements) {
-              const count = code.split(before).length - 1;
-              if (count !== 1) {
-                throw new Error(`Expected exactly one occurrence of duel UI patch text in ${file}; found ${count}: ${before.slice(0, 80)}`);
-              }
-              code = code.replace(before, after);
-            }
-
-            if (code.includes("gana quien sume menos tiempo activo") ||
-                code.includes("e.score===e.against&&e.ms===e.rival_ms") ||
-                code.includes('"aria-pressed":y.includes(i)')) {
-              throw new Error(`Dragon duel balance verification failed in ${file}.`);
-            }
-
-            await writeFile(path, code);
-            patchedAssets += 1;
-          }
-
-          if (patchedAssets !== 1) {
-            throw new Error(`Expected to patch exactly one Dragon asset; patched ${patchedAssets}.`);
-          }
-
-          console.log("Dragon duels now use accuracy-only results; rune and memory selections clear visually while a response is saving.");
+          for (const term of required) if (!source.includes(term)) throw new Error("Missing duel feature in source: "+term);
+          if(source.includes("gana quien sume menos tiempo activo")) throw new Error("Obsolete response-time tiebreak text remains.");
+          const assets="dragon-gameboost/dist/assets";
+          const js=[];
+          for(const file of await readdir(assets)) if(file.endsWith(".js")) js.push(await readFile(assets+"/"+file,"utf8"));
+          const bundle=js.join("\\n");
+          for(const term of ["TIRADA FINAL","TRAGAMONEDAS NUMÉRICO","Dado de 6 caras"]) if(!bundle.includes(term)) throw new Error("Compiled Dragon bundle missing dice UI string: "+term);
+          console.log("Verified 400 ms rune/memory flashes, automatic multi-select submission, accurate final dice display and no response-time tiebreak.");
           NODE
 
       - name: Install Cookie Defense dependencies
