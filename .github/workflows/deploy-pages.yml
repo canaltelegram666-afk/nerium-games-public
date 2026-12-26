@@ -1036,7 +1036,7 @@ jobs:
             "items:activeMatches",
             "items:finishedMatches",
             "group.items.map(m=>{",
-            "Recompensas",
+            "RECOMPENSA",
             "rewards.filter((item:any)=>item.kind==='reward')",
           ]) if (!source.includes(required)) throw new Error("Duel tabs/rewards verification missing: " + required);
 
