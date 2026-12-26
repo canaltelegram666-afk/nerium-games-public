@@ -1252,8 +1252,8 @@ jobs:
           grep -R -F -q 'nerium.kitchen.' _site/mascota/assets
           grep -R -F -q 'set_duels_paused' _site/mascota/assets
           test -s _site/mascota/avisos.js
-          grep -R -F -q 'Tiempo de respuesta' _site/mascota/assets
-          grep -R -F -q 'Duelos a tu ritmo' _site/mascota/assets
+          grep -R -F -q 'El tiempo de respuesta no influye' _site/mascota/assets
+          grep -R -F -q 'Cada turno dispone de 1 hora' _site/mascota/assets
           grep -R -F -q 'Pausar duelo' _site/mascota/assets
           test -s _site/mascota/manifest.webmanifest
           grep -R -F -q 'Activar notificaciones' _site/mascota/assets
@@ -1263,11 +1263,13 @@ jobs:
           for icon in cocina/39 cocina/40 23f3 cocina/44; do test -s "_site/mascota/iconos/$icon.svg"; done
           grep -R -F -q 'dragon-orbit' _site/mascota/assets
           grep -R -F -q 'obsidian-shade' _site/mascota/assets
-          grep -R -F -q '¡NERIUM se ha actualizado!' _site/mascota/assets
+          grep -R -F -q 'Hay una nueva actualización' _site/mascota/assets
+          grep -R -F -q 'Ir a ver' _site/mascota/assets
+          grep -R -F -q 'Retar consume una de tus cinco oportunidades diarias' _site/mascota/assets
+          grep -R -F -q 'Si el desempate caduca sin completarse' _site/mascota/assets
           grep -R -F -q 'Actualización general · 26 de diciembre' _site/mascota/assets
           grep -R -F -q 'Duelos por turnos, al estilo Preguntados' _site/mascota/assets
           grep -R -F -q 'destellos de selección duran 400 ms' _site/mascota/assets
-          grep -R -F -q 'Ver actualización' _site/mascota/assets
           grep -R -F -q 'tres rondas extra de desempate' _site/mascota/assets
           ! grep -R -F -q 'gana quien sume menos tiempo activo' _site/mascota/assets
           ! grep -R -q 'telegram-web-app.js' _site/mascota
