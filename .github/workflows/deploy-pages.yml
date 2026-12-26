@@ -1100,15 +1100,15 @@ jobs:
           css=css.replace("html{scroll-behavior:smooth;scroll-padding-top:132px}","");
           const marker="/* NERIUM ISOLATED GAME TABS */";
           const rules=[marker,
-            'main[data-nerium-tab="arena"] > :not(:has(#arena)){display:none!important}',
-            'main[data-nerium-tab="misiones"] > :not(:has(#misiones)){display:none!important}',
-            'main[data-nerium-tab="retos"] > :not(:has(#retos)){display:none!important}',
+            'main[data-nerium-tab="arena"] > :not(#arena):not(:has(#arena)){display:none!important}',
+            'main[data-nerium-tab="misiones"] > :not(#misiones):not(:has(#misiones)){display:none!important}',
+            'main[data-nerium-tab="retos"] > :not(#retos):not(:has(#retos)){display:none!important}',
             'main[data-nerium-tab="retos"] > :has(#retos) > section:not(:has(#retos)){display:none!important}',
-            'main[data-nerium-tab="clasificacion"] > :not(:has(#clasificacion)){display:none!important}',
+            'main[data-nerium-tab="clasificacion"] > :not(#clasificacion):not(:has(#clasificacion)){display:none!important}',
             'main[data-nerium-tab="clasificacion"] #arena > #dragon-display{display:none!important}',
             'main[data-nerium-tab="arena"] #arena > #clasificacion{display:none!important}',
-            'main[data-nerium-tab="ligas"] > :not(:has(#ligas)){display:none!important}',
-            'main[data-nerium-tab="recompensas"] > :not(:has(#recompensas)){display:none!important}',
+            'main[data-nerium-tab="ligas"] > :not(#ligas):not(:has(#ligas)){display:none!important}',
+            'main[data-nerium-tab="recompensas"] > :not(#recompensas):not(:has(#recompensas)){display:none!important}',
           ].join("\n");
           const oldMarker=css.indexOf(marker);
           if(oldMarker>=0)css=css.slice(0,oldMarker).trimEnd()+"\n";
