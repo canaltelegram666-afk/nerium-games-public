@@ -258,11 +258,7 @@ jobs:
             ],
             [
               "{Date.parse(m.expires)<=Date.now()?'Plazo cerrado · calculando resultado':m.step===5?'Esperando al rival':m.step+' de 5 rondas'} · Hasta el {expiry(m.expires)}",
-              "<strong>{status}</strong> · Hasta el {expiry(m.expires)}",
-            ],
-            [
-              "{m.step?'Continuar duelo':m.mine?'Jugar mis rondas':'Responder desafío'}",
-              "{tiebreak?'Jugar desempate '+tieStep+'/3':mineStep?'Jugar ronda '+(mineStep+1)+'/5':m.mine?'Jugar ronda 1/5':'Responder desafío · RONDA 1/5'}",
+              "Turno vence · {expiry(m.expires)}",
             ],
           ];
 
@@ -274,9 +270,19 @@ jobs:
             source = source.replace(before, after);
           }
 
-          if (
-            !source.includes("const rivalStep=Number(m.rival_step??m.step)||0") ||
-            !source.includes("<strong>{status}</strong>") ||
+          const oldAction = "{ready&&<button className=\"hot\" disabled={busy} onClick={()=>request('resume',{mid:m.mid})}>{m.step?'Continuar duelo':m.mine?'Jugar mis rondas':'Responder desafío'}</button>}";
+          const turnStrip = "{!done&&(ready?<button type=\"button\" className=\"mt-3 block w-full rounded-xl border border-red-400/70 bg-gradient-to-r from-[#300D13] via-[#751A27] to-[#300D13] px-4 py-3 text-center text-xs font-black tracking-[0.13em] text-red-50 shadow-[0_0_20px_rgba(230,46,61,0.35)] transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-60\" disabled={busy} onClick={()=>request('resume',{mid:m.mid})} aria-label={status}>{status}</button>:<div role=\"status\" aria-live=\"polite\" className=\"mt-3 block w-full rounded-xl border border-red-500/55 bg-gradient-to-r from-[#260C11] via-[#54131D] to-[#260C11] px-4 py-3 text-center text-xs font-extrabold tracking-[0.13em] text-red-100 shadow-[0_0_15px_rgba(230,46,61,0.2)]\">{status}</div>)}";
+          if (!source.includes(turnStrip)) {
+            const count = source.split(oldAction).length - 1;
+            if (count !== 1) throw new Error("Expected one old Continue duel action to replace; found " + count);
+            source = source.replace(oldAction, turnStrip);
+          }
+
+          if (            !source.includes("const rivalStep=Number(m.rival_step??m.step)||0") ||
+            !source.includes('aria-live="polite"') ||
+            !source.includes("bg-gradient-to-r from-[#300D13] via-[#751A27]") ||
+            !source.includes("bg-gradient-to-r from-[#260C11] via-[#54131D]") ||
+            !source.includes("{status}</button>") ||
             !source.includes("ESPERANDO AL RIVAL") ||
             !source.includes("!m.my_turn") ||
             source.includes("Continuar duelo")
@@ -284,7 +290,7 @@ jobs:
             throw new Error("Duel turn status patch verification failed.");
           }
           await writeFile(path, source);
-          console.log("Duel list now displays TU TURNO or ESPERANDO AL RIVAL using the server-authoritative turn owner and per-turn deadline.");
+          console.log("Duel cards now show a vivid ruby-gradient TU TURNO / ESPERANDO AL RIVAL strip in the former Continue duel action position.");
           NODE
 
       - name: Add trash buttons to finished duels
@@ -692,6 +698,9 @@ jobs:
             "dado de seis caras",
             "memory&&!prep&&!busy&&<p>",
             "Empate por aciertos · 0 XP para ambos.",
+            "bg-gradient-to-r from-[#300D13] via-[#751A27]",
+            "bg-gradient-to-r from-[#260C11] via-[#54131D]",
+            'aria-live="polite"',
           ];
           for (const term of required) if (!source.includes(term)) throw new Error("Missing duel feature in source: "+term);
           if(source.includes("gana quien sume menos tiempo activo")) throw new Error("Obsolete response-time tiebreak text remains.");
@@ -699,7 +708,7 @@ jobs:
           const js=[];
           for(const file of await readdir(assets)) if(file.endsWith(".js")) js.push(await readFile(assets+"/"+file,"utf8"));
           const bundle=js.join("\\n");
-          for(const term of ["TIRADA FINAL","TRAGAMONEDAS NUMÉRICO","Dado de 6 caras"]) if(!bundle.includes(term)) throw new Error("Compiled Dragon bundle missing dice UI string: "+term);
+          for(const term of ["TIRADA FINAL","TRAGAMONEDAS NUMÉRICO","Dado de 6 caras","bg-gradient-to-r from-[#300D13] via-[#751A27]","ESPERANDO AL RIVAL","TU TURNO"]) if(!bundle.includes(term)) throw new Error("Compiled Dragon bundle missing dice or turn-strip UI string: "+term);
           console.log("Verified 400 ms rune/memory flashes, automatic multi-select submission, accurate final dice display and no response-time tiebreak.");
           NODE
 
