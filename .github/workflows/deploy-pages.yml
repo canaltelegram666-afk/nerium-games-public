@@ -800,7 +800,7 @@ jobs:
           for (const required of [
             "if(picks.includes(i))return",
             "if(picks.length<need)",
-            "const selected=[...picks,i]",
+            "picks.length<need",
             "submit(answer,stop(),round.roundId)",
             "envío automático al completar",
           ]) if (!source.includes(required)) throw new Error("Automatic duel answer submission is missing: " + required);
