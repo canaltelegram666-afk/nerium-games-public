@@ -912,7 +912,7 @@ jobs:
           }
 
           const seenAnchor = "const [seen,mark]=useState({news:read(prefix+'news'),duels:read(prefix+'duels')})";
-          const giftEffect = "const [seen,mark]=useState({news:read(prefix+'news'),duels:read(prefix+'duels')})\n useEffect(()=>{let active=true;playRequest('christmasGift').then((gift:any)=>{if(active&&gift?.available)setHolidayGift(gift)}).catch(()=>{});return()=>{active=false}},[player])";
+          const giftEffect = "const [seen,mark]=useState({news:read(prefix+'news'),duels:read(prefix+'duels')})\\n useEffect(()=>{let active=true,attempts=0,timer:any;const checkGift=async()=>{try{const response=await playRequest('christmasGift');const gift=response?.data||response;if(active&&gift?.available){setHolidayGift(gift);return}}catch{}if(active&&++attempts<30)timer=window.setTimeout(checkGift,2000)};void checkGift();return()=>{active=false;if(timer)window.clearTimeout(timer)}},[player])";
           if (!source.includes("playRequest('christmasGift')")) {
             if (source.split(seenAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate Inbox's player-scoped effects.");
             source = source.replace(seenAnchor, giftEffect);
@@ -942,7 +942,7 @@ jobs:
           }
 
           const overlay = [
-            "{holidayGift&&!panel&&!holidayGiftDismissed&&(holidayGift.pending||(holidayGift.claimed&&!holidayGift.seen))&&<div className='nerium-holiday-backdrop fixed inset-0 z-[140] flex items-center justify-center overflow-y-auto p-4' role='presentation'><section role='dialog' aria-modal='true' aria-labelledby='nerium-holiday-title' className='nerium-holiday-card relative w-full max-w-md rounded-3xl p-6 text-center text-white'>",
+            "{holidayGift&&!holidayGiftDismissed&&(holidayGift.pending||(holidayGift.claimed&&!holidayGift.seen))&&<div className='nerium-holiday-backdrop fixed inset-0 z-[140] flex items-center justify-center overflow-y-auto p-4' role='presentation'><section role='dialog' aria-modal='true' aria-labelledby='nerium-holiday-title' className='nerium-holiday-card relative w-full max-w-md rounded-3xl p-6 text-center text-white'>",
             " {!holidayGift.claimed?<>",
             "  <button type='button' aria-label='Cerrar por ahora' className='absolute right-3 top-2 z-10 rounded-full px-3 py-1 text-2xl text-[#F8E7C7]' onClick={()=>setHolidayGiftDismissed(true)}>×</button>",
             "  <div className={'nerium-holiday-gift mx-auto my-2 '+(holidayGiftOpening?'is-opening':'')}>",
