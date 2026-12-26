@@ -1404,6 +1404,51 @@ jobs:
           console.log("Missions displays daily actions and feeding controls; minigames remain exclusive to the Minijuegos section.");
           NODE
 
+      - name: Place dragon audio, daily actions and challenges in their own tabs
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile} from "node:fs/promises";
+          const path="dragon-gameboost/src/App.tsx";
+          let app=await readFile(path,"utf8");
+          const title="<h2 className=\"font-display text-base font-bold text-white\">Música y sonidos</h2>";
+          const titleAt=app.indexOf(title);
+          if(titleAt<0)throw new Error("Music and sound controls not found.");
+          const cardStart=app.lastIndexOf('<div className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">',titleAt);
+          if(cardStart<0)throw new Error("Music card wrapper not found.");
+          const openDivs=(app.slice(cardStart,titleAt).match(/<div\\b/g)||[]).length;
+          let depth=1,end=-1,pos=cardStart;
+          const token=/<\\/?div\\b[^>]*>/g;token.lastIndex=cardStart;
+          while((match=token.exec(app))){if(match.index>=titleAt&&depth===1&&match[0].startsWith("</div")){depth--;if(depth===0){end=token.lastIndex;break;}}else if(match[0].startsWith("<div"))depth++;else depth--;}
+          if(end<0)throw new Error("Could not safely isolate the music card.");
+          const audio=app.slice(cardStart,end).replace('<div className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">','<div id="dragon-audio" className="rounded-2xl border border-[#3E1B22] bg-[#110C0E] p-5">');
+          app=app.slice(0,cardStart)+app.slice(end);
+          const dragonClose="            </DragonStage>";
+          if(app.split(dragonClose).length!==2)throw new Error("Expected one DragonStage closing point.");
+          app=app.replace(dragonClose,dragonClose+"\\n"+audio);
+          if(!app.includes('id="dragon-audio"')||app.includes(title)&&app.indexOf(title)>app.indexOf('id="acciones"'))throw new Error("Audio relocation verification failed.");
+          await writeFile(path,app);
+
+          const cssPath="dragon-gameboost/src/index.css";
+          let css=await readFile(cssPath,"utf8");
+          const marker="/* NERIUM TAB CONTENT PLACEMENT */";
+          const rules=[
+            marker,
+            'main[data-nerium-tab="arena"] #misiones,main[data-nerium-tab="arena"] #acciones,main[data-nerium-tab="arena"] #minijuegos{display:none!important}',
+            'main[data-nerium-tab="misiones"] #arena > #dragon-display,main[data-nerium-tab="misiones"] #arena > #clasificacion,main[data-nerium-tab="misiones"] #minijuegos{display:none!important}',
+            'main[data-nerium-tab="misiones"] #misiones,main[data-nerium-tab="misiones"] #acciones{display:block!important}',
+            'main[data-nerium-tab="minijuegos"] #arena > #dragon-display,main[data-nerium-tab="minijuegos"] #arena > #clasificacion,main[data-nerium-tab="minijuegos"] #misiones,main[data-nerium-tab="minijuegos"] #acciones{display:none!important}',
+            'main[data-nerium-tab="minijuegos"] #minijuegos{display:block!important}',
+            'main[data-nerium-tab="arena"] #dragon-audio{display:block!important}',
+            'main[data-nerium-tab="misiones"] #dragon-audio,main[data-nerium-tab="minijuegos"] #dragon-audio{display:none!important}'
+          ].join("\\n");
+          const at=css.indexOf(marker);if(at>=0)css=css.slice(0,at).trimEnd()+"\\n";
+          css=css.trimEnd()+"\\n\\n"+rules+"\\n";
+          await writeFile(cssPath,css);
+          for(const required of ['id="dragon-audio"','main[data-nerium-tab="misiones"] #acciones','main[data-nerium-tab="minijuegos"] #minijuegos'])if(!app.includes(required)&&!css.includes(required))throw new Error("Tab placement verification failed: "+required);
+          console.log("Music and sound controls now sit with the Dragon; daily actions remain in Missions; daily challenges are isolated in Minigames.");
+          NODE
+
       - name: Build GameBoost Dragon
         working-directory: source/dragon-gameboost
         env:
