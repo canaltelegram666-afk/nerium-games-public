@@ -799,7 +799,9 @@ jobs:
           const source = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
           for (const required of [
             "if(picks.includes(i))return",
-            "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
+            "if(picks.length<need)",
+            "const selected=[...picks,i]",
+            "submit(answer,stop(),round.roundId)",
             "envío automático al completar",
           ]) if (!source.includes(required)) throw new Error("Automatic duel answer submission is missing: " + required);
           console.log("Multi-selection duel answers submit automatically when all required items are selected.");
