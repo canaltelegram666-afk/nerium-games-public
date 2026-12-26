@@ -623,6 +623,110 @@ jobs:
           console.log("Finished tied duels now show two animated numeric slot reels with the actual server-stored d6 results. Highest number wins; matching rolls are rerolled server-side. The duel guide and result labels describe this correctly.");
           NODE
 
+      - name: Add a persistent messages and rewards tab to Dragon notifications
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+          const replaceOnce = (before, after, label) => {
+            const count = source.split(before).length - 1;
+            if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count);
+            source = source.replace(before, after);
+          };
+
+          replaceOnce("Bell,X,Settings,RefreshCw,Trash2", "Bell,X,Settings,RefreshCw,Trash2,Gift", "notification icon import");
+          replaceOnce(
+            "type Props={player:string,day:string,tutorial:boolean,rival:any,clear:()=>void,onStats:(stats:any,used:number)=>void}",
+            "type Props={player:string,day:string,tutorial:boolean,rival:any,clear:()=>void,onStats:(stats:any,used:number)=>void,onReward:(points:number)=>void}",
+            "Inbox reward callback props"
+          );
+          replaceOnce(
+            "export function Inbox({player,day,tutorial,rival,clear,onStats}:Props){",
+            "export function Inbox({player,day,tutorial,rival,clear,onStats,onReward}:Props){",
+            "Inbox reward callback destructuring"
+          );
+          replaceOnce(
+            "const matches:any[]=box.matches||[],news:any[]=box.news||[]",
+            "const matches:any[]=box.matches||[],news:any[]=box.news||[],rewards:any[]=box.rewards||[]",
+            "Inbox rewards data source"
+          );
+          replaceOnce(
+            "const count=items.duels.filter(t=>t>seen.duels).length+items.news.filter(t=>t>seen.news).length",
+            "const unreadRewards=rewards.filter((item:any)=>!item.read_at).length\n  const count=items.duels.filter(t=>t>seen.duels).length+items.news.filter(t=>t>seen.news).length+unreadRewards",
+            "notification unread count"
+          );
+          replaceOnce(
+            "const list=panel==='duels'||panel==='news'||panel==='prefs'",
+            "const list=panel==='duels'||panel==='news'||panel==='rewards'||panel==='prefs'",
+            "notification panel list state"
+          );
+
+          const helpers = [
+            " async function markInboxItemRead(item:any){",
+            "  if(item.read_at)return",
+            "  try{",
+            "   const result=await playRequest('readInboxItem',{itemKey:item.item_key})",
+            "   if(!result?.ok)return",
+            "   const readAt=result.readAt||new Date().toISOString()",
+            "   fill((prev:any)=>({...prev,rewards:(prev.rewards||[]).map((current:any)=>current.item_key===item.item_key?{...current,read_at:readAt}:current)}))",
+            "  }catch{}",
+            " }",
+            " function openRewards(){",
+            "  show('rewards')",
+            "  for(const item of rewards)if(!item.read_at)void markInboxItemRead(item)",
+            " }",
+            " async function claimInboxReward(item:any){",
+            "  if(busy)return",
+            "  wait(true);fail('')",
+            "  try{",
+            "   const result=await playRequest('claimInboxReward',{itemKey:item.item_key})",
+            "   if(!result?.ok||(!result.claimed&&!result.alreadyClaimed))throw new Error(result?.error==='reward_not_claimable'?'Esta recompensa ya no se puede reclamar.':'No se pudo reclamar la recompensa. Inténtalo de nuevo.')",
+            "   const stamp=new Date().toISOString()",
+            "   fill((prev:any)=>({...prev,rewards:(prev.rewards||[]).map((current:any)=>current.item_key===item.item_key?{...current,claimed_at:current.claimed_at||stamp,read_at:current.read_at||stamp}:current)}))",
+            "   onReward(Number(result.points)||0)",
+            "  }catch(e){fail(e instanceof Error?e.message:'No se pudo reclamar la recompensa.')}",
+            "  finally{wait(false)}",
+            " }",
+          ].join("\n");
+          if(!source.includes("async function claimInboxReward(item:any)")){
+            replaceOnce(" async function request(action:string,payload:any){", helpers+"\n async function request(action:string,payload:any){", "Inbox reward action insertion");
+          }
+
+          const oldNav = "<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button><button aria-label=\"Configurar avisos\"";
+          const newNav = "<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button><button aria-pressed={panel==='rewards'} onClick={openRewards}><Gift size={15}/> Mensajes / recompensas{unreadRewards>0&&<b className=\"ml-1 rounded-full bg-red-700 px-1.5 text-[10px] text-white\">{unreadRewards}</b>}</button><button aria-label=\"Configurar avisos\"";
+          if(!source.includes(newNav))replaceOnce(oldNav,newNav,"messages and rewards navigation tab");
+
+          const oldNews = "{panel==='duels'&&<>{!matches.length&&<p>";
+          const rewardsPanel = "{panel==='rewards'&&<>{!rewards.length&&<p>Aquí recibirás mensajes especiales, regalos festivos y recompensas por tus logros. Cuando tengas algo nuevo, aparecerá en este buzón.</p>}{rewards.map((item:any)=><article key={item.item_key}><small>{item.kind==='reward'?'RECOMPENSA':'MENSAJE'} · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{item.kind==='reward'&&Number(item.reward_xp)>0?(item.claimed_at?<p className=\"text-emerald-300\">Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className=\"hot\" disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>{item.read_at?'Leído':'Mensaje nuevo'}</small>}</article>)}</>}\n  "+oldNews;
+          if(!source.includes(rewardsPanel))replaceOnce(oldNews,rewardsPanel,"messages and rewards content panel");
+
+          const required=[
+            "playRequest('claimInboxReward',{itemKey:item.item_key})",
+            "playRequest('readInboxItem',{itemKey:item.item_key})",
+            "panel==='rewards'",
+            "Mensajes / recompensas",
+            "rewards.map((item:any)",
+            "onReward(Number(result.points)||0)",
+          ];
+          for(const term of required)if(!source.includes(term))throw new Error("Messages/rewards inbox verification missing: "+term);
+          await writeFile(path,source);
+
+          const appPath="dragon-gameboost/src/App.tsx";
+          let app=await readFile(appPath,"utf8");
+          const appAnchor="clear={()=>setDuelRival(null)} onStats={(stats,used)=>{";
+          const appReplacement="clear={()=>setDuelRival(null)} onReward={(points)=>setState(prev=>({...prev,points:Math.max(Number(prev.points)||0,Number(points)||0)}))} onStats={(stats,used)=>{";
+          if(!app.includes(appReplacement)){
+            const count=app.split(appAnchor).length-1;
+            if(count!==1)throw new Error("Expected one App Inbox callback insertion point; found "+count);
+            app=app.replace(appAnchor,appReplacement);
+          }
+          if(!app.includes("onReward={(points)=>setState"))throw new Error("App reward balance callback was not installed.");
+          await writeFile(appPath,app);
+          console.log("Dragon notifications now include a persistent Messages / rewards tab with unread tracking, read receipts and one-time XP claims. Reward XP updates the main account balance.");
+          NODE
+
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
@@ -910,160 +1014,6 @@ jobs:
           const bundle=js.join(String.fromCharCode(10));
           for(const term of ["TIRADA FINAL","TRAGAMONEDAS NUMÉRICO","Dado de 6 caras","bg-gradient-to-r from-[#300D13] via-[#751A27]","ESPERANDO AL RIVAL","TU TURNO"]) if(!bundle.includes(term)) throw new Error("Compiled Dragon bundle missing dice or turn-strip UI string: "+term);
           console.log("Verified focus/active/hover no longer mark selected tiles, aria-pressed is always false, and every option uses only a 400 ms temporary flash.");
-          NODE
-
-      - name: Show the animated Christmas 1000 XP gift from the main app
-        working-directory: source
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFile, writeFile } from "node:fs/promises";
-          const appPath = "dragon-gameboost/src/App.tsx";
-          let app = await readFile(appPath, "utf8");
-          const importAnchor = "import { playSlots } from './utils/neriumSync';";
-          if (!app.includes("import { playSlots, playRequest } from './utils/neriumSync';")) {
-            if (app.split(importAnchor).length - 1 !== 1) throw new Error("Could not add playRequest to the main app imports.");
-            app = app.replace(importAnchor, "import { playSlots, playRequest } from './utils/neriumSync';");
-          }
-          const statePattern = /const today\s*=\s*utcDateKey\(\);/;
-          const giftState = "  const [holidayGift,setHolidayGift]=useState<any>(null),[holidayGiftDismissed,setHolidayGiftDismissed]=useState(false),[holidayGiftOpening,setHolidayGiftOpening]=useState(false),[holidayGiftError,setHolidayGiftError]=useState('');";
-          if (!app.includes(giftState)) {
-            const stateMatch = app.match(statePattern);
-            if (!stateMatch) throw new Error("Could not locate main app state insertion point.");
-            app = app.replace(stateMatch[0], stateMatch[0] + String.fromCharCode(10) + giftState);
-          }
-          const effectAnchor = "  const todayEvent = useMemo(() => getTodayEvent(), []);";
-          const giftEffect = `  useEffect(() => {
-            if (!accountSessionReady || !state.accountCreated) return;
-            let active = true, attempts = 0, timer: number | undefined;
-            setHolidayGift(null); setHolidayGiftDismissed(false);
-            const checkGift = async () => {
-              try {
-                const response = await playRequest('christmasGift');
-                const gift = response?.data || response;
-                if (!active) return;
-                if (gift?.available) { setHolidayGift(gift); return; }
-              } catch {}
-              if (active && attempts++ < 60) timer = window.setTimeout(checkGift, 2000);
-            };
-            void checkGift();
-            return () => { active = false; if (timer !== undefined) window.clearTimeout(timer); };
-          }, [accountSessionReady, state.accountCreated, state.username]);`;
-          if (!app.includes("playRequest('christmasGift')")) {
-            if (app.split(effectAnchor).length - 1 !== 1) throw new Error("Could not locate the main app session-ready effect anchor.");
-            app = app.replace(effectAnchor, effectAnchor + String.fromCharCode(10) + giftEffect);
-          }
-          const handlersAnchor = "  const canSpinWheel = state.wheelExtraSpins > 0 || state.lastWheelDate !== today;";
-          const giftHandlers = `  async function openHolidayGift() {
-            if (holidayGiftOpening || !holidayGift?.pending) return;
-            setHolidayGiftOpening(true); setHolidayGiftError('');
-            await new Promise(resolve => window.setTimeout(resolve, 950));
-            try {
-              const result = await playRequest('claimChristmasGift');
-              if (!result?.ok || (!result.claimed && !result.alreadyClaimed)) throw new Error('No se pudo abrir el regalo. Inténtalo de nuevo.');
-              const points = Number(result.points) || 0;
-              setHolidayGift({ ...holidayGift, pending: false, claimed: true, seen: !!result.seen, xp: Number(result.xp) || 1000, points });
-              setState(prev => ({ ...prev, points: Math.max(Number(prev.points) || 0, points) }));
-            } catch (e) {
-              setHolidayGiftError(e instanceof Error ? e.message : 'No se pudo abrir el regalo.');
-            } finally { setHolidayGiftOpening(false); }
-          }
-          async function acknowledgeHolidayGift() {
-            try { await playRequest('ackChristmasGift'); } catch {}
-            setHolidayGift((gift: any) => gift ? { ...gift, seen: true } : gift);
-            setHolidayGiftDismissed(true);
-          }`;
-          if (!app.includes("async function openHolidayGift()")) {
-            if (app.split(handlersAnchor).length - 1 !== 1) throw new Error("Could not locate main app action handlers insertion point.");
-            app = app.replace(handlersAnchor, giftHandlers + String.fromCharCode(10) + handlersAnchor);
-          }
-          const rootAnchor = '    <div className="min-h-screen bg-[#080607] text-[#F5EFEF]">';
-          const overlay = `      {holidayGift && !holidayGiftDismissed && (holidayGift.pending || (holidayGift.claimed && !holidayGift.seen)) && (
-            <div className="nerium-holiday-backdrop fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto p-4" role="presentation">
-              <section role="dialog" aria-modal="true" aria-labelledby="nerium-holiday-title" className="nerium-holiday-card relative w-full max-w-md rounded-3xl p-6 text-center text-white">
-                {!holidayGift.claimed ? <>
-                  <button type="button" aria-label="Cerrar por ahora" className="absolute right-3 top-2 z-10 rounded-full px-3 py-1 text-2xl text-[#F8E7C7]" onClick={() => setHolidayGiftDismissed(true)}>×</button>
-                  <div className={'nerium-holiday-gift mx-auto my-2 ' + (holidayGiftOpening ? 'is-opening' : '')}>
-                    <div className="nerium-holiday-rays" />
-                    <div className="nerium-holiday-box-base"><span /></div>
-                    <div className="nerium-holiday-box-lid" />
-                    <div className="nerium-holiday-bow"><i /><i /></div>
-                    <div className="nerium-holiday-gem">✦</div>
-                    <div className="nerium-holiday-confetti"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
-                  </div>
-                  <p className="mb-1 text-xs font-extrabold uppercase tracking-[.28em] text-[#F7D58B]">Regalo especial · Navidad</p>
-                  <h2 id="nerium-holiday-title" className="mb-2 text-2xl font-black text-[#FFF1D0]">¡Una sorpresa para ti!</h2>
-                  <p className="mx-auto mb-4 max-w-sm text-sm leading-relaxed text-[#EBDDE0]">Gracias por formar parte de NERIUM. Hemos preparado una caja regalo con <strong className="text-[#FFD982]">1.000 XP</strong> para celebrar estas fiestas.</p>
-                  {holidayGiftError && <p role="alert" className="mb-3 text-sm text-red-300">{holidayGiftError}</p>}
-                  <button type="button" disabled={holidayGiftOpening} className="nerium-holiday-open hot w-full rounded-xl px-5 py-3 text-base font-black disabled:opacity-70" onClick={openHolidayGift}>{holidayGiftOpening ? 'Abriendo tu regalo…' : '🎁 Abrir mi regalo · 1.000 XP'}</button>
-                  <button type="button" className="mt-3 text-xs text-[#CDBCC0] underline underline-offset-4" onClick={() => setHolidayGiftDismissed(true)}>Cerrar por ahora</button>
-                </> : <>
-                  <div className="nerium-holiday-reveal mx-auto mb-3 flex h-28 w-28 items-center justify-center rounded-full text-6xl">✨</div>
-                  <p className="mb-1 text-xs font-extrabold uppercase tracking-[.28em] text-[#F7D58B]">¡Regalo recibido!</p>
-                  <h2 id="nerium-holiday-title" className="mb-2 text-2xl font-black text-[#FFF1D0]">¡Feliz Navidad!</h2>
-                  <div className="nerium-holiday-xp my-4 text-5xl font-black">+1.000 XP</div>
-                  <p className="mb-1 text-sm text-[#EBDDE0]">Los puntos se han añadido a tu cuenta.</p>
-                  <p className="mb-5 text-xs text-[#D8C5C9]">Nuevo saldo: <strong className="text-[#FFE4A3]">{Number(holidayGift.points || 0).toLocaleString('es-ES')} XP</strong></p>
-                  <button type="button" className="hot w-full rounded-xl px-5 py-3 font-black" onClick={acknowledgeHolidayGift}>¡Muchas gracias!</button>
-                </>}
-              </section>
-            </div>
-          )}`;
-          if (!app.includes("nerium-holiday-backdrop")) {
-            if (app.split(rootAnchor).length - 1 !== 1) throw new Error("Could not locate the main app root for the gift dialog.");
-            app = app.replace(rootAnchor, rootAnchor + String.fromCharCode(10) + overlay);
-          }
-          for (const required of ["playRequest('christmasGift')", "playRequest('claimChristmasGift')", "playRequest('ackChristmasGift')", "nerium-holiday-backdrop", "+1.000 XP"]) {
-            if (!app.includes(required)) throw new Error("Main app Christmas gift integration is missing: " + required);
-          }
-          const inbox = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
-          if (inbox.includes("christmasGift") || inbox.includes("nerium-holiday-backdrop")) throw new Error("Christmas gift must not remain coupled to the Inbox component.");
-          await writeFile(appPath, app);
-          console.log("Christmas gift request, claim and modal are owned by App.tsx and run after the account session is ready.");
-          const cssPath = "dragon-gameboost/src/components/inbox.css";
-          let css = await readFile(cssPath, "utf8");
-          const cssMarker = "/* NERIUM CHRISTMAS GIFT BOX · 1000 XP */";
-          if (!css.includes(cssMarker)) {
-            css += "\n" + cssMarker + "\n" + [
-              ".nerium-holiday-backdrop{background:radial-gradient(ellipse at 50% 35%,rgba(116,28,39,.62),rgba(7,5,8,.94) 72%);backdrop-filter:blur(9px);}",
-              ".nerium-holiday-card{overflow:hidden;border:1px solid rgba(246,199,112,.58);background:radial-gradient(ellipse at 50% 0%,#4A1A25 0%,#211116 55%,#120D11 100%);box-shadow:0 0 0 1px rgba(255,221,157,.12),0 25px 90px rgba(0,0,0,.7),0 0 45px rgba(201,42,55,.24);}",
-              ".nerium-holiday-card:before{content:'';position:absolute;inset:8px;border:1px solid rgba(246,199,112,.16);border-radius:20px;pointer-events:none;}",
-              ".nerium-holiday-gift{position:relative;width:150px;height:140px;isolation:isolate;}",
-              ".nerium-holiday-rays{position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,219,137,.32) 0deg 5deg,transparent 5deg 18deg);mask-image:radial-gradient(circle,black 0 28%,transparent 72%);animation:nerium-holiday-rays 18s linear infinite;}",
-              ".nerium-holiday-box-base{position:absolute;left:25px;bottom:13px;width:100px;height:76px;border:2px solid #F7D17D;border-radius:7px 7px 12px 12px;background:linear-gradient(110deg,#8F1727 0%,#D52D3C 48%,#8D1526 100%);box-shadow:0 13px 22px rgba(0,0,0,.4),inset 0 2px 8px rgba(255,255,255,.25);}",
-              ".nerium-holiday-box-base:before{content:'';position:absolute;left:38px;top:-1px;width:20px;height:100%;background:linear-gradient(90deg,#F9D990,#FFF0BF,#E0A64E);}",
-              ".nerium-holiday-box-base:after{content:'';position:absolute;left:-2px;right:-2px;top:17px;height:10px;background:linear-gradient(180deg,#FFE9B0,#D99A42);}",
-              ".nerium-holiday-box-lid{position:absolute;z-index:2;left:18px;bottom:82px;width:114px;height:27px;border:2px solid #FBE2A2;border-radius:7px;background:linear-gradient(180deg,#F8D88F,#D59B48 58%,#A96A2E);box-shadow:0 5px 9px rgba(0,0,0,.35);transform-origin:20% 100%;}",
-              ".nerium-holiday-bow{position:absolute;z-index:3;left:58px;bottom:104px;width:34px;height:24px;}",
-              ".nerium-holiday-bow i{position:absolute;top:0;width:22px;height:17px;border:4px solid #FFE4A0;border-radius:80% 80% 20% 80%;background:#C51F31;}",
-              ".nerium-holiday-bow i:first-child{left:-7px;transform:rotate(28deg);}.nerium-holiday-bow i:last-child{right:-7px;transform:scaleX(-1) rotate(28deg);}",
-              ".nerium-holiday-gem{position:absolute;z-index:4;left:65px;bottom:42px;color:#FFF1B6;font-size:23px;text-shadow:0 0 12px #FFE1A0,0 0 24px #F5B950;animation:nerium-holiday-gem 1.8s ease-in-out infinite;}",
-              ".nerium-holiday-gift.is-opening .nerium-holiday-box-lid{animation:nerium-holiday-lid .95s cubic-bezier(.16,.78,.28,1) forwards;}",
-              ".nerium-holiday-gift.is-opening .nerium-holiday-bow{animation:nerium-holiday-lid .95s cubic-bezier(.16,.78,.28,1) forwards;}",
-              ".nerium-holiday-gift.is-opening .nerium-holiday-box-base{animation:nerium-holiday-box .5s ease-in-out infinite alternate;}",
-              ".nerium-holiday-confetti{position:absolute;inset:0;pointer-events:none;}",
-              ".nerium-holiday-confetti i{position:absolute;left:50%;top:58%;width:7px;height:12px;border-radius:2px;background:#F7D58B;opacity:0;}",
-              ".nerium-holiday-confetti i:nth-child(3n){background:#F04A5A;width:6px;height:14px;}.nerium-holiday-confetti i:nth-child(3n+1){background:#FFF0C3;border-radius:50%;width:8px;height:8px;}.nerium-holiday-confetti i:nth-child(1){--x:-62px;--y:-80px}.nerium-holiday-confetti i:nth-child(2){--x:68px;--y:-74px}.nerium-holiday-confetti i:nth-child(3){--x:-94px;--y:-28px}.nerium-holiday-confetti i:nth-child(4){--x:96px;--y:-30px}.nerium-holiday-confetti i:nth-child(5){--x:-75px;--y:28px}.nerium-holiday-confetti i:nth-child(6){--x:76px;--y:30px}.nerium-holiday-confetti i:nth-child(7){--x:-40px;--y:-105px}.nerium-holiday-confetti i:nth-child(8){--x:40px;--y:-110px}.nerium-holiday-confetti i:nth-child(9){--x:-105px;--y:4px}.nerium-holiday-confetti i:nth-child(10){--x:108px;--y:3px}.nerium-holiday-confetti i:nth-child(11){--x:-24px;--y:-70px}.nerium-holiday-confetti i:nth-child(12){--x:22px;--y:-85px}",
-              ".nerium-holiday-gift.is-opening .nerium-holiday-confetti i{animation:nerium-holiday-confetti .9s ease-out forwards;}",
-              ".nerium-holiday-xp{color:#FFE6A5;text-shadow:0 0 12px rgba(255,216,132,.85),0 0 34px rgba(255,176,69,.55);animation:nerium-holiday-xp .9s cubic-bezier(.2,1.3,.4,1) both;}",
-              ".nerium-holiday-reveal{background:radial-gradient(circle,#FFF0B7 0%,#F2C46C 20%,rgba(224,149,60,.18) 68%,transparent 72%);animation:nerium-holiday-reveal .8s cubic-bezier(.2,1.4,.4,1) both;}",
-              ".nerium-holiday-open{box-shadow:0 0 0 1px rgba(255,225,164,.35),0 9px 26px rgba(196,37,52,.35);}",
-              "@keyframes nerium-holiday-rays{to{transform:rotate(360deg)}}",
-              "@keyframes nerium-holiday-gem{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.2);opacity:1}}",
-              "@keyframes nerium-holiday-lid{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-14px) rotate(-8deg)}100%{transform:translate(28px,-66px) rotate(28deg);opacity:0}}",
-              "@keyframes nerium-holiday-box{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-4px) rotate(1deg)}}",
-              "@keyframes nerium-holiday-confetti{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(240deg)}}",
-              "@keyframes nerium-holiday-xp{0%{opacity:0;transform:scale(.35) translateY(18px);filter:blur(8px)}75%{transform:scale(1.12)}100%{opacity:1;transform:scale(1);filter:blur(0)}}",
-              "@keyframes nerium-holiday-reveal{0%{opacity:0;transform:scale(.35) rotate(-18deg)}75%{transform:scale(1.13) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}",
-              "@media(prefers-reduced-motion:reduce){.nerium-holiday-gift,.nerium-holiday-xp,.nerium-holiday-reveal,.nerium-holiday-rays,.nerium-holiday-gem{animation:none!important}.nerium-holiday-gift.is-opening .nerium-holiday-box-lid{transform:translate(28px,-66px) rotate(28deg);opacity:0}}",
-              ""
-            ].join("\n");
-            await writeFile(cssPath, css);
-          }
-
-          if (!app.includes("playRequest('claimChristmasGift')") || !css.includes(cssMarker) || !css.includes("@keyframes nerium-holiday-lid")) {
-            throw new Error("Christmas gift animation or claim handler was not installed.");
-          }
-          console.log("Installed a one-time 1000 XP Christmas gift dialog with a shaking animated gift box, flying lid, confetti burst and XP reveal.");
           NODE
 
       - name: Install Cookie Defense dependencies
