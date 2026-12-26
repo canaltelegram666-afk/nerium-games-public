@@ -782,6 +782,103 @@ jobs:
           console.log("Dragon notifications now include a persistent Messages / rewards tab with unread tracking, read receipts and one-time XP claims. Reward XP updates the main account balance.");
           NODE
 
+      - name: Replace legacy update history with a one-time entry announcement and current duel rules
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path="dragon-gameboost/src/components/Inbox.tsx";
+          let source=await readFile(path,"utf8");
+          const replaceOnce=(before,after,label)=>{
+            const count=source.split(before).length-1;
+            if(count!==1)throw new Error("Expected one "+label+" anchor; found "+count);
+            source=source.replace(before,after);
+          };
+
+          const tourMatch=source.match(/const tourVersion='[^']*'\nconst tour=\[[\s\S]*?\]\n/);
+          if(!tourMatch)throw new Error("Could not locate obsolete Dragon welcome tour.");
+          source=source.replace(tourMatch[0],"");
+
+          replaceOnce(
+            "const [panel,show]=useState(read(prefix+'tour')===tourVersion?'':'tour'),[slide,next]=useState(0)",
+            "const [panel,show]=useState('')",
+            "legacy tour state removal"
+          );
+          replaceOnce(
+            "fill(data);last.current=Date.now()",
+            "fill(data);last.current=Date.now();if(!panel&&Array.isArray(data.news)&&data.news.length){const latest=String(data.news[0]?.published||'');if(latest&&latest>read(prefix+'news'))show('update')}",
+            "new update on player entry"
+          );
+          replaceOnce(
+            "  if(panel==='tour')save(prefix+'tour',tourVersion)\n\n",
+            "",
+            "obsolete tour close handler"
+          );
+          replaceOnce(
+            "{panel==='tour'?'Novedades · '+(slide+1)+'/'+tour.length:list?'Notificaciones':'Duelos del Dragón'}",
+            "{panel==='update'?'Nueva actualización':list?'Notificaciones':'Duelos del Dragón'}",
+            "update modal title"
+          );
+
+          const oldTour="{panel==='tour'&&<><h2>{tour[slide][0]}</h2><p>{tour[slide][1]}</p><button className=\"hot\" onClick={()=>{save(prefix+'tour',tourVersion);show('news');fail('');void refresh()}}>Ver actualización</button>{slide<tour.length-1?<button onClick={()=>next(slide+1)}>Siguiente</button>:<><Device serverKey={box.key} player={player}/><button onClick={close}>Entrar al juego</button></>}</>}";
+          const newUpdate="{panel==='update'&&<><h2>Hay una nueva actualización</h2><p>Hemos actualizado NERIUM. Pulsa «Ir a ver» para consultar los cambios.</p><button className=\"hot\" onClick={()=>{fail('');show('news')}}>Ir a ver</button><button onClick={close}>Ahora no</button></>}";
+          replaceOnce(oldTour,newUpdate,"single update entry announcement");
+
+          const oldNewsArticle="<article><h2>Duelos más justos · 25 de diciembre</h2><p>Gana quien consiga más aciertos, sin importar el tiempo de respuesta. Si hay empate, se juegan tres rondas extra. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP.</p></article>";
+          if(source.includes(oldNewsArticle))source=source.replace(oldNewsArticle,"");
+          replaceOnce(
+            "{panel==='news'&&<>{news.map(n=><article key={n.id}><small>{expiry(n.published)}</small><p>{n.body}</p></article>)}",
+            "{panel==='news'&&<>{news.slice(0,1).map(n=><article key={n.id}><small>{expiry(n.published)}</small><p>{n.body}</p></article>)}",
+            "show only the latest update"
+          );
+
+          replaceOnce(
+            "const timeLabel=(ms:number)=>ms?(ms/1000).toFixed(3).replace('.',',')+' s':'Sin respuestas'\n",
+            "",
+            "remove misleading response-time helper"
+          );
+          replaceOnce(
+            "{box.live?'Aquí verás tus retos enviados, recibidos y terminados. Desafía a alguien desde la clasificación.':'Los nuevos duelos comienzan el 24 de diciembre a las 00:00 UTC.'}",
+            "Aquí verás tus retos enviados, recibidos y terminados. Desafía a alguien desde la clasificación.",
+            "remove obsolete duel launch date"
+          );
+          replaceOnce(
+            "{done?<><p>{m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'} · {m.score} – {m.against} · {m.xp>0?'+':''}{m.xp} XP</p><p>Tiempo activo · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p><button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button></>",
+            "{done?<><p>{m.xp>0?'Victoria':m.xp<0?'Derrota':'Empate'} · {m.score} – {m.against} · {m.xp>0?'+':''}{m.xp} XP</p>{m.dice&&m.rival_dice&&<p>Desempate con dados · Tú {m.dice} · Rival {m.rival_dice}</p>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button></>",
+            "duel result no longer compares response time"
+          );
+
+          const oldStart=[
+            "  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>",
+            "  <small>Si empiezas ahora, el plazo termina el {expiry(new Date(Math.min(Date.now()+43200000,(Math.floor(Date.now()/86400000)+1)*86400000)).toISOString())} (hora local).</small>",
+            "  <p>Al empezar, ambos recibís las mismas cinco rondas al azar. Cada ronda tiene un 25 % de probabilidad de ser preguntas, memoria, runas o cocina. Cualquier modalidad puede repetirse las cinco veces.</p>",
+            "  <p>Compartís 12 horas desde el inicio, con el reinicio diario como límite. Gana quien más aciertos tenga cuando ambos terminéis o se agote el plazo.</p>",
+            "  <p>Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.</p>",
+            "  <article>Victoria · +85 XP y el 2 % de los puntos del rival al finalizar.<br/>Derrota · Hasta −15 XP.<br/>Mismos aciertos y tiempo · 0 XP para ambos.</article>",
+            "  <p>Empezar consume un desafío. Puedes cerrar y reanudarlo desde la campana. Responder a uno recibido es gratis.</p>",
+            "  <button className=\"hot\" disabled={busy} onClick={()=>request('start',{rival:target.username,mid:target.mid})}>Empezar duelo</button></>}"
+          ].join("\n");
+          const newStart=[
+            "  {panel==='start'&&target&&<><h2>Desafiar a {target.displayName}</h2>",
+            "  <p>Al enviar el reto, tú empiezas y respondes la primera ronda. Después los turnos se alternan: solo puede responder quien tenga el turno activo.</p>",
+            "  <p>Cada turno dispone de 1 hora. Cuando un jugador responde, el plazo de 1 hora comienza para el rival. Si no responde a tiempo, el duelo se resuelve con las respuestas registradas.</p>",
+            "  <p>Jugáis cinco rondas. Si termináis empatados, hay tres rondas extra. Si seguís empatados, se lanzan dados de seis caras hasta decidir ganador. El tiempo de respuesta no influye.</p>",
+            "  <article>Victoria: +85 XP y el 2 % de los XP actuales del perdedor. Derrota: hasta −15 XP (nunca por debajo de cero). Si el desempate caduca sin completarse, nadie gana ni pierde XP.</article>",
+            "  <p>Retar consume una de tus cinco oportunidades diarias (reinicio a las 00:00 UTC; puede haber bonificaciones). Responder a un reto recibido es gratis. Si el rival ha pausado los retos, no podrás desafiarlo.</p>",
+            "  <button className=\"hot\" disabled={busy} onClick={()=>request('start',{rival:target.username,mid:target.mid})}>Empezar duelo</button></>}"
+          ].join("\n");
+          replaceOnce(oldStart,newStart,"current turn-based duel challenge information");
+
+          for(const stale of ["Compartís 12 horas desde el inicio","gana quien sume menos tiempo activo","tourVersion","Duelos más justos · 25 de diciembre","Los nuevos duelos comienzan el 24 de diciembre"]){
+            if(source.includes(stale))throw new Error("Obsolete Dragon notification copy remains: "+stale);
+          }
+          for(const required of ["Hay una nueva actualización","Ir a ver","Cada turno dispone de 1 hora","El tiempo de respuesta no influye","cinco oportunidades diarias","news.slice(0,1)"]){
+            if(!source.includes(required))throw new Error("New update/duel copy verification missing: "+required);
+          }
+          await writeFile(path,source);
+          console.log("Dragon now shows one new-update prompt on entry, keeps only the latest update visible, and explains the live alternating one-hour duel rules without response-time scoring.");
+          NODE
+
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
