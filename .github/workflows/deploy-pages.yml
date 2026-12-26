@@ -1162,30 +1162,15 @@ jobs:
 
           const inboxPath="dragon-gameboost/src/components/Inbox.tsx";
           let inbox=await readFile(inboxPath,"utf8");
-          inbox=replaceOnce(inbox,
-            "const count=items.duels.filter(t=>t>seen.duels).length+items.news.filter(t=>t>seen.news).length",
-            "const count=rewards.filter((item:any)=>item.kind==='reward'&&!item.read_at).length",
-            "rewards-only buzón counter");
-          const listMatch=inbox.match(/const list=[^\\n]+/);
+          const listMatch=inbox.match(/const list=[^\n]+/);
           if(!listMatch)throw new Error("Could not locate notification panel visibility state.");
-          inbox=inbox.replace(listMatch[0],"const list=panel==='rewards'||panel==='prefs'");
-          inbox=replaceOnce(inbox,
-            "onClick={()=>{show('duels');fail('');void refresh()}}",
-            "onClick={()=>{show('rewards');fail('');void refresh()}}",
-            "bell opens buzón");
-          inbox=replaceOnce(inbox,
-            "aria-label={'Notificaciones · '+count}",
-            "aria-label={'Buzón · '+count}",
-            "bell accessible name");
-          inbox=replaceOnce(inbox,
-            "aria-label=\"Notificaciones\"",
-            "aria-label=\"Buzón\"",
-            "buzón dialog label");
-          inbox=inbox.replaceAll("Notificaciones","Buzón");
-          const navStart=inbox.indexOf("{list&&<nav>");
-          const navEnd=inbox.indexOf("</nav>}",navStart);
-          if(navStart<0||navEnd<0)throw new Error("Could not find notification category navigation.");
-          inbox=inbox.slice(0,navStart)+"{list&&<nav><span className='font-semibold'>Recompensas</span><button aria-label='Configurar avisos' aria-pressed={panel==='prefs'} onClick={()=>show('prefs')}><Settings size={19}/></button></nav>}"+inbox.slice(navEnd+7);
+          inbox=inbox.replace(listMatch[0],"const list=panel==='duels'||panel==='news'||panel==='rewards'||panel==='prefs'");
+
+          const rewardsNavMatch=inbox.match(/<button[^>]*aria-pressed=\{panel==='rewards'\}[^>]*>[\s\S]*?<\/button>/);
+          if(!rewardsNavMatch)throw new Error("Could not locate the Recompensas category inside the notifications panel.");
+          const buzónNav=rewardsNavMatch[0].replace("Recompensas","Buzón");
+          if(buzónNav===rewardsNavMatch[0])throw new Error("Could not rename the internal rewards category to Buzón.");
+          inbox=inbox.replace(rewardsNavMatch[0],buzónNav);
 
           const panelStart=inbox.indexOf("{panel==='rewards'&&<>");
           const panelEndMarker="</article>)}</>}";
@@ -1196,9 +1181,12 @@ jobs:
           for(const required of ["show('rewards')","Buzón","rewards.filter((item:any)=>item.kind==='reward')","const count=rewards.filter((item:any)=>item.kind==='reward'&&!item.read_at).length"]){
             if(!inbox.includes(required))throw new Error("Buzón verification missing: "+required);
           }
-          console.log("FINAL INBOX SOURCE LINES 430-445\\n"+inbox.split(String.fromCharCode(10)).slice(429,445).map((line,i)=>(430+i)+": "+line).join(String.fromCharCode(10)));
           await writeFile(inboxPath,inbox);
-          console.log("Mobile now has a horizontal section bar matching desktop navigation. Weekly rewards live in the game section; the bell is renamed Buzón and lists only reward notifications.");
+          for(const required of ["onClick={()=>{show('duels');fail('');void refresh()}}","aria-label={'Notificaciones · '+count}","aria-label=\"Notificaciones\"","const list=panel==='duels'||panel==='news'||panel==='rewards'||panel==='prefs'","Buzón"]){
+            if(!inbox.includes(required))throw new Error("Buzón must remain an internal notifications category; missing: "+required);
+          }
+          if(!inbox.includes("panel==='news'")||!inbox.includes("panel==='duels'"))throw new Error("Existing notification categories were removed.");
+          console.log("The game has horizontal mobile section tabs; the notifications bell remains unchanged, and only its internal rewards category is renamed Buzón.");
           NODE
 
       - name: Install GameBoost Dragon dependencies
