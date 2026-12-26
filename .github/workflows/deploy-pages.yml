@@ -329,9 +329,9 @@ jobs:
 
           // Remove stale December 24 entries from the Updates feed. Keep the
           // current December 26 announcement and today's complete changelog.
-          const staleUpdates = source.match(/<article\\b[^>]*>[\\s\\S]*?24 de diciembre[\\s\\S]*?<\\/article>/gi) || [];
+          const staleUpdates = source.match(/<article\b[^>]*>[\s\S]*?24 de diciembre[\s\S]*?<\/article>/gi) || [];
           if (staleUpdates.length) {
-            source = source.replace(/<article\\b[^>]*>[\\s\\S]*?24 de diciembre[\\s\\S]*?<\\/article>/gi, "");
+            source = source.replace(/<article\b[^>]*>[\s\S]*?24 de diciembre[\s\S]*?<\/article>/gi, "");
             console.log("Removed " + staleUpdates.length + " obsolete December 24 update article(s).");
           }
 
@@ -339,7 +339,7 @@ jobs:
               !source.includes("<article><h2>Cómo se juega el desempate</h2>")) {
             throw new Error("Today's December 26 changelog entries are not present in the Updates panel.");
           }
-          if (/<article\\b[^>]*>[\\s\\S]*?24 de diciembre[\\s\\S]*?<\\/article>/i.test(source)) {
+          if (/<article\b[^>]*>[\s\S]*?24 de diciembre[\s\S]*?<\/article>/i.test(source)) {
             throw new Error("An obsolete December 24 update article remains in the Updates panel.");
           }
 
