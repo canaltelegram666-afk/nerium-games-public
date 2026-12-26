@@ -44,32 +44,6 @@ jobs:
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
 
-      - name: Trace Dragon app startup and gift request wiring
-        working-directory: source
-        run: |
-          node --input-type=module <<'NODE'
-          import { readdir, readFile } from "node:fs/promises";
-          import path from "node:path";
-          const root="dragon-gameboost/src";
-          async function walk(dir){const out=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())out.push(...await walk(p));else if(/\.(tsx?|jsx?)$/.test(e.name))out.push(p)}return out}
-          const files=await walk(root);
-          console.log("===== DRAGON SOURCE FILES =====\n"+files.join("\n"));
-          const pattern=/createRoot|ReactDOM\.render|<App\b|<Inbox\b|from ['"][^'"]*Inbox|function playRequest|const playRequest|async function playRequest|playRequest\s*=|session|player|setPlayer|onAuthStateChanged/;
-          for(const file of files){const s=await readFile(file,"utf8");const lines=s.split("\n");const hits=[];for(let i=0;i<lines.length;i++)if(pattern.test(lines[i]))hits.push((i+1)+": "+lines[i].slice(0,240));if(hits.length)console.log("\n===== "+file+" =====\n"+hits.slice(0,45).join("\n"))}
-          for(const file of files){const s=await readFile(file,"utf8");for(const term of ["function playRequest","const playRequest","async function playRequest","playRequest=","<Inbox"]){const at=s.indexOf(term);if(at>=0)console.log("\n===== CONTEXT "+file+" :: "+term+" =====\n"+s.slice(Math.max(0,at-900),Math.min(s.length,at+2200)))}}
-          const inbox=await readFile("dragon-gameboost/src/components/Inbox.tsx","utf8");
-          for(const [label,term,before,after] of [
-            ["INBOX IMPORTS","import ",0,1800],
-            ["GIFT RENDER ANCHOR","{installNotice&&<div",2600,900],
-            ["PANEL CONDITIONAL","panel&&",1500,1000],
-            ["INBOX RETURN","return (",500,2800],
-          ]){const at=label==="INBOX IMPORTS"?0:label==="INBOX RETURN"?inbox.lastIndexOf(term):inbox.indexOf(term);if(at>=0)console.log("\\n===== "+label+" =====\\n"+inbox.slice(Math.max(0,at-before),Math.min(inbox.length,at+after)))}
-          const app=await readFile("dragon-gameboost/src/App.tsx","utf8");
-          for(const term of ["accountSessionReady","<Inbox","return ("]){const at=term==="return ("?app.lastIndexOf(term):app.indexOf(term);if(at>=0)console.log("\\n===== APP "+term+" =====\\n"+app.slice(Math.max(0,at-1400),Math.min(app.length,at+3300)))}
-          const sync=await readFile("dragon-gameboost/src/utils/neriumSync.ts","utf8");
-          for(const term of ["getDragonSession","async function post","function post"]){const at=sync.indexOf(term);if(at>=0)console.log("\\n===== SYNC "+term+" =====\\n"+sync.slice(Math.max(0,at-500),Math.min(sync.length,at+2000)))}
-          const pkg=JSON.parse(await readFile("dragon-gameboost/package.json","utf8"));console.log("\\n===== PACKAGE SCRIPTS =====\\n"+JSON.stringify(pkg.scripts));
-          NODE
 
       - name: Remove persistent marks and flash every selected option briefly
         working-directory: source
@@ -997,9 +971,14 @@ jobs:
             " </>}</section></div>}"
           ].join("\n");
           if (!source.includes("nerium-holiday-backdrop")) {
-            const giftInsertionAnchor = "{installNotice&&<div";
-            if (source.split(giftInsertionAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate the existing install-notice overlay for Christmas gift insertion.");
-            source = source.replace(giftInsertionAnchor, overlay + "\n" + giftInsertionAnchor);
+            const giftInsertionAnchor = " <button aria-label={'Notificaciones · '+count}";
+            if (source.split(giftInsertionAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate the root-level notification button for Christmas gift insertion.");
+            source = source.replace(giftInsertionAnchor, overlay + "\\n" + giftInsertionAnchor);
+            const giftRenderAt = source.indexOf("{holidayGift&&!holidayGiftDismissed");
+            const panelRenderAt = source.indexOf("{panel&&!tutorial&&");
+            if (giftRenderAt < 0 || panelRenderAt < 0 || giftRenderAt > panelRenderAt) {
+              throw new Error("Christmas gift overlay must render outside the notification-panel conditional.");
+            }
           }
 
           for (const required of [
