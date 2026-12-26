@@ -363,7 +363,7 @@ jobs:
           const patches = [
             [
               "const tourVersion='2026-12-25'",
-              "const tourVersion='2026-12-26'",
+              "const tourVersion='2026-12-26-v2'",
               "new-entry announcement version",
             ],
             [
@@ -373,8 +373,68 @@ jobs:
             ],
             [
               "<article><h2>Duelos más justos · 25 de diciembre</h2><p>Gana quien consiga más aciertos, sin importar el tiempo de respuesta. Si hay empate, se juegan tres rondas extra. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP.</p></article>",
-              "<article><h2>Actualización general · 26 de diciembre</h2><p><strong>Duelos por turnos, al estilo Preguntados:</strong> empieza el jugador retado y después vais alternando una respuesta cada uno. Cada turno dispone de una hora completa desde que se habilita; al responder, el reloj pasa al rival y se reinicia. Solo puede contestar quien tiene el turno activo. Hay aviso al recibir el turno y recordatorio cuando quedan 15 minutos.</p><p><strong>Desempate por aciertos:</strong> gana quien consiga más respuestas correctas, sin que el tiempo influya. Si hay empate tras las cinco rondas, se juegan tres rondas extra. Si continúa el empate, cada jugador tira un dado de seis caras; el número mayor gana y, si coinciden, se repite la tirada. El resultado se decide y guarda en el servidor, y se muestra con una animación de rodillos numéricos.</p><p><strong>Tarjetas de duelo más claras:</strong> una franja rojiza muestra «TU TURNO» o «ESPERANDO AL RIVAL», con el número de ronda y el plazo. Después de guardar una respuesta puedes salir con la X. Los duelos terminados se pueden quitar de tu lista con la papelera, sin borrar el historial ni la vista del rival.</p><p><strong>Memoria de Cristales y Caza de Runas:</strong> los destellos de selección duran 400 ms, las opciones permanecen siempre en su sitio y las selecciones múltiples se envían automáticamente al completar la respuesta.</p><p><strong>Mejoras visuales:</strong> icono y logotipo del Dragón con esquinas redondeadas, favicons renovados e indicador del estado de tus duelos en rojo cuando están activos y en gris cuando están bloqueados.</p></article><article><h2>Cómo se juega el desempate</h2><p>Primero se comparan los aciertos de las tres rondas extra. Si seguís igualados, aparece la tirada final animada: un dado para ti y otro para tu rival. El número más alto decide la victoria; si sale el mismo número, se vuelve a tirar. El tiempo de respuesta nunca desempata.</p></article>",
+              "<article><h2>Actualización general · 26 de diciembre</h2><p><strong>Duelos por turnos, al estilo Preguntados:</strong> empieza el jugador retador: al enviar el desafío consume una de sus cinco oportunidades diarias y responde primero. Después responde el retado y los turnos alternan una respuesta cada uno. Solo puede contestar quien tiene el turno activo. Cada turno dispone de una hora completa desde que se habilita; al responder, el plazo pasa al rival y se reinicia. Hay aviso al recibir el turno y recordatorio cuando quedan 15 minutos. Si cierras el duelo, puedes reanudarlo desde la campana; el plazo de tu turno sigue corriendo.</p><p><strong>Desempate por aciertos:</strong> gana quien consiga más respuestas correctas, sin que el tiempo influya. Si hay empate tras las cinco rondas, se juegan tres rondas extra de desempate. Si continúa el empate, el servidor lanza un dado de seis caras para cada jugador; el número mayor gana y, si coinciden, se repite la tirada hasta decidir. El resultado se guarda en el servidor y se muestra con una animación de rodillos numéricos.</p><p><strong>Puntuación:</strong> la victoria otorga +85 XP y el 2 % de los XP actuales del perdedor. La derrota resta hasta 15 XP; nadie baja de cero.</p><p><strong>Tarjetas de duelo:</strong> la franja rojiza muestra «TU TURNO» o «ESPERANDO AL RIVAL», con el número de ronda y el plazo. Después de guardar una respuesta puedes salir con la X. La papelera oculta los duelos terminados solo de tu lista, sin borrar el historial ni la vista del rival.</p><p><strong>Memoria de Cristales y Caza de Runas:</strong> los destellos de selección duran 400 ms, las opciones permanecen siempre en su sitio y las selecciones múltiples se envían automáticamente al completar la respuesta.</p><p><strong>Mejoras visuales:</strong> icono y logotipo del Dragón con esquinas redondeadas, favicons renovados e indicador del estado de tus duelos en rojo cuando están activos y en gris cuando están bloqueados. Las notificaciones se pueden configurar por categoría y horario; el recordatorio diario sigue siendo opcional.</p><p><strong>Modo diario:</strong> la campaña diaria sustituye al modo Contrarreloj.</p></article><article><h2>Cómo se juega el desempate</h2><p>Tras las cinco rondas, comparad los aciertos. Si hay empate, jugad tres rondas extra de desempate. Si continuáis igualados, el servidor lanza dados de seis caras. El número más alto decide; si ambos números coinciden, se repite la tirada. El tiempo de respuesta nunca desempata.</p></article>",
               "complete December 26 updates section",
+            ],
+            [
+              "['Duelos a tu ritmo','Desde el reinicio del 24 de diciembre, ambos podéis jugar en cuanto se envía el desafío. Tenéis hasta 12 horas o hasta el próximo reinicio, lo que ocurra antes. Puedes pausar y continuar desde la campana, en Duelos.'],",
+              "['Duelos a tu ritmo','Quien envía el desafío gasta una de sus cinco oportunidades diarias y responde primero. Después responde el retado y los turnos alternan una respuesta cada uno. Cada turno dispone de una hora desde que se habilita; al contestar, la hora pasa al rival y se reinicia. Puedes reanudar desde la campana, pero el plazo de tu turno sigue corriendo.'],",
+              "tour duel order and deadline",
+            ],
+            [
+              "['Cinco rondas al azar','El duelo comienza con cinco rondas compartidas. Pueden salir preguntas, Memoria de Cristales, Caza de Runas o Cocina. Si hay empate en aciertos, se juegan tres rondas extra de desempate.'],",
+              "['Cinco rondas al azar','Se juegan cinco rondas iniciales con preguntas, Memoria de Cristales, Caza de Runas o Cocina. Si hay empate en aciertos, se añaden tres rondas extra de desempate. Si continúa, el servidor lanza dados de seis caras hasta que haya un resultado distinto.'],",
+              "tour rounds and tiebreak",
+            ],
+            [
+              "['¿Quién gana el duelo?','Gana quien consiga más aciertos. Si igualáis, jugáis tres rondas extra de desempate. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP. El tiempo de respuesta no influye.'],",
+              "['¿Quién gana el duelo?','Gana quien consiga más respuestas correctas; la rapidez no cuenta. Si seguís empatados después de las tres rondas extra, una tirada de dados decide la victoria. El ganador recibe +85 XP y el 2 % de los XP actuales del perdedor; quien pierde resta hasta 15 XP, sin bajar de cero.'],",
+              "tour scoring",
+            ],
+            [
+              "['Activa las notificaciones','Recibe avisos de nuevos desafíos, recordatorios, resultados y actualizaciones. También puedes activar un recordatorio diario si llevas un día sin entrar. Elige qué quieres recibir y en qué horario. Si estás ocupado, puedes dejar de recibir desafíos desde tu perfil.']]",
+              "['Activa las notificaciones','Recibe avisos al llegar un desafío, cuando se habilita tu turno, 15 minutos antes de que venza, al terminar el duelo y con las novedades. Elige qué categorías quieres recibir y configura las horas de silencio. El recordatorio diario es opcional; también puedes pausar los desafíos desde tu perfil.']]",
+              "tour notification timing",
+            ],
+            [
+              "const types={news:'Actualizaciones',challenge:'Retos recibidos',result:'Resultados',reminder:'Recordatorio una hora antes',daily:'Recordatorio diario',streak:'Racha en peligro',reward:'Recompensa diaria'}",
+              "const types={news:'Actualizaciones',challenge:'Retos recibidos',result:'Resultados',reminder:'Aviso 15 minutos antes',daily:'Recordatorio diario',streak:'Racha en peligro',reward:'Recompensa diaria'}",
+              "notification preference reminder label",
+            ],
+            [
+              "<p>Tu respuesta está guardada. La siguiente ronda se abrirá cuando el otro jugador termine y pase la comprobación de conexión.</p><p>No se consumen puntos ni tiempo mientras esperas.</p>",
+              "<p>Tu respuesta está guardada. Ahora le toca al rival. Cuando responda, se habilitará tu siguiente turno y tendrás una hora para contestar.</p><p>Mientras esperas, no se consume tu plazo de respuesta.</p>",
+              "waiting-turn explanation",
+            ],
+            [
+              "<small>{idx<5?'Ronda '+(idx+1)+' de 5':'Desempate · Ronda '+(idx-4)+' de 3'} · Hasta el {expiry(round.expires)} · hora local</small>",
+              "<small>Tu turno · {idx<5?'Ronda '+(idx+1)+' de 5':'Desempate · Ronda '+(idx-4)+' de 3'} · Responde antes del {expiry(round.expires)} · hora local</small>",
+              "active-turn heading",
+            ],
+            [
+              "{busy?'Guardando…':idx<4?'Confirmar respuesta':'Terminar mis rondas'}",
+              "{busy?'Guardando…':'Confirmar respuesta'}",
+              "answer button copy",
+            ],
+            [
+              "<small>Si empiezas ahora, el plazo termina el {expiry(new Date(Math.min(Date.now()+43200000,(Math.floor(Date.now()/86400000)+1)*86400000)).toISOString())} (hora local).</small>",
+              "<small>Tu primer turno dispone de una hora desde que envías el desafío. Al responder, la hora se reinicia para el retado.</small>",
+              "challenge modal initial deadline",
+            ],
+            [
+              "<p>Compartís 12 horas desde el inicio, con el reinicio diario como límite. Gana quien más aciertos tenga cuando ambos terminéis o se agote el plazo.</p>",
+              "<p>Cada jugador dispone de una hora desde que recibe el turno. Solo puede responder quien tiene el turno activo; al enviar su respuesta, el turno pasa al rival y comienza una nueva hora.</p>",
+              "challenge modal 12-hour rule",
+            ],
+            [
+              "<p>Empezar consume un desafío. Puedes cerrar y reanudarlo desde la campana. Responder a uno recibido es gratis.</p>",
+              "<p>Al pulsar «Empezar duelo», gastas una de tus cinco oportunidades diarias y respondes primero. Después responde el retado; a partir de ahí, se alterna una respuesta por jugador. Responder a un reto recibido no consume tu oportunidad. Puedes cerrar y reanudar desde la campana.</p>",
+              "challenge opportunity rule",
+            ],
+            [
+              ">Empezar duelo</button>",
+              ">Empezar y gastar oportunidad</button>",
+              "challenge start button",
             ],
           ];
 
@@ -402,7 +462,7 @@ jobs:
           }
 
           for (const required of [
-            "const tourVersion='2026-12-26'",
+            "const tourVersion='2026-12-26-v2'",
             "¡NERIUM se ha actualizado!",
             "Actualización general · 26 de diciembre",
             "Duelos por turnos, al estilo Preguntados",
@@ -579,23 +639,23 @@ jobs:
 
           const patches = [
             [
-              "{m.xp>0?'Victoria':m.score===m.against&&m.ms===m.rival_ms?'Empate':'Derrota'}",
+              "{m.dice!=null&&m.rival_dice!=null?(Number(m.dice)>Number(m.rival_dice)?'Victoria':'Derrota'):m.xp>0?'Victoria':m.xp<0?'Derrota':m.score===m.against?'Sin ganador':'Derrota'}",
               "{m.dice!=null&&m.rival_dice!=null?(Number(m.dice)>Number(m.rival_dice)?'Victoria':'Derrota'):m.xp>0?'Victoria':m.xp<0?'Derrota':m.score===m.against?'Empate':'Derrota'}",
               "final result label",
             ],
             [
               "<p>Tiempo activo · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p><button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
-              "<p>Tiempo de respuesta · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p>{m.dice!=null&&m.rival_dice!=null&&<DiceRollDisplay key={m.mid} mine={Number(m.dice)} rival={Number(m.rival_dice)}/>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
+              "<p>Tiempo de respuesta (no influye en el resultado) · Tú {timeLabel(m.ms)} · Rival {timeLabel(m.rival_ms)}</p>{m.dice!=null&&m.rival_dice!=null&&<DiceRollDisplay key={m.mid} mine={Number(m.dice)} rival={Number(m.rival_dice)}/>}<button onClick={()=>challenge({username:m.username,displayName:m.name})}>Revancha</button>",
               "dice result card",
             ],
             [
-              "<p>Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.</p>",
+              "<p>El retador gasta una de sus cinco oportunidades diarias y responde primero. Después responde el retado y los turnos se alternan, una respuesta por jugador. Solo puede contestar quien tiene el turno activo. Cada turno dura una hora desde que se habilita; al responder, la hora se reinicia para el rival. Si sales, puedes reanudar desde la campana, pero el plazo de tu turno sigue corriendo. El tiempo de respuesta no influye en el ganador.</p>",
               "<p>Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, cada jugador tira un dado de seis caras: el número más alto gana. Si ambos sacan el mismo número, repetimos la tirada hasta que haya ganador. El tiempo de respuesta no decide el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos.</p>",
               "start rules",
             ],
             [
               "Mismos aciertos y tiempo · 0 XP para ambos.",
-              "Empate por aciertos · 0 XP para ambos.",
+              "Duelo sin ganador por plazo agotado · 0 XP para ambos.",
               "draw reward text",
             ],
             [
@@ -615,7 +675,7 @@ jobs:
             "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
             "Number(m.dice)>Number(m.rival_dice)",
             "dado de seis caras",
-            "Empate por aciertos · 0 XP para ambos.",
+            "Duelo sin ganador por plazo agotado · 0 XP para ambos.",
             "memory&&!prep&&!busy&&<p>",
           ]) if(!source.includes(required)) throw new Error("Dice display verification missing: "+required);
 
@@ -996,7 +1056,7 @@ jobs:
             "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
             "dado de seis caras",
             "memory&&!prep&&!busy&&<p>",
-            "Empate por aciertos · 0 XP para ambos.",
+            "Duelo sin ganador por plazo agotado · 0 XP para ambos.",
             "bg-gradient-to-r from-[#300D13] via-[#751A27]",
             "bg-gradient-to-r from-[#260C11] via-[#54131D]",
             'aria-live="polite"',
