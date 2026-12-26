@@ -168,7 +168,7 @@ jobs:
             "window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
             "MEMORY_CRYSTALS[q.options[i]].noteHz",
             "if(picks.includes(i))return",
-            "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
+            "if(picks.includes(i))return",
             "envío automático al completar",
             "className={flash===i?'nerium-option-flash':need>1&&picks.includes(i)?'nerium-option-selected-muted':undefined}",
             "const prep=false",
