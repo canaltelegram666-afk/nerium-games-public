@@ -798,7 +798,7 @@ jobs:
           import { readFile } from "node:fs/promises";
           const source = await readFile("dragon-gameboost/src/components/Inbox.tsx", "utf8");
           for (const required of [
-            "if(selected.length===need)",
+            "if(picks.includes(i))return",
             "submit(food?answers.sort((a,b)=>a-b):answers,stop(),round.roundId)",
             "envío automático al completar",
           ]) if (!source.includes(required)) throw new Error("Automatic duel answer submission is missing: " + required);
@@ -861,7 +861,7 @@ jobs:
             "flashAt(i)",
             "window.setTimeout(()=>flashAt(v=>v===i?-1:v),400)",
             "className={flash===i?'nerium-option-flash':undefined}",
-            "if(selected.length===need)",
+            "if(picks.includes(i))return",
             "function DiceRollDisplay(",
             "TIRADA FINAL · TRAGAMONEDAS NUMÉRICO",
             "dado de seis caras",
