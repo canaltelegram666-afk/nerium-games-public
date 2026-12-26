@@ -875,6 +875,77 @@ jobs:
           console.log("Dragon now shows one new-update prompt on entry, keeps only the latest update visible, and explains the live alternating one-hour duel rules without response-time scoring.");
           NODE
 
+      - name: Organize duel tabs and simplify the rewards area
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+          const replaceOnce = (before, after, label) => {
+            const count = source.split(before).length - 1;
+            if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count);
+            source = source.replace(before, after);
+          };
+
+          const stateAnchor = " const [panel,show]=useState(''),[slide,next]=useState(0)";
+          if (!source.includes("const [duelTab,setDuelTab]")) {
+            replaceOnce(stateAnchor, stateAnchor + "\n const [duelTab,setDuelTab]=useState<'active'|'finished'>('active')", "duel tab state");
+          }
+
+          replaceOnce(
+            "const matches:any[]=box.matches||[],news:any[]=box.news||[],rewards:any[]=box.rewards||[]",
+            "const matches:any[]=box.matches||[],news:any[]=box.news||[],rewards:any[]=box.rewards||[]\n const activeMatches=matches.filter((m:any)=>!m.finished),finishedMatches=matches.filter((m:any)=>!!m.finished)",
+            "active and finished duel collections"
+          );
+
+          replaceOnce(
+            "const unreadRewards=rewards.filter((item:any)=>!item.read_at).length",
+            "const unreadRewards=rewards.filter((item:any)=>item.kind==='reward'&&!item.read_at).length",
+            "rewards-only unread badge"
+          );
+          replaceOnce(
+            "for(const item of rewards)if(!item.read_at)void markInboxItemRead(item)",
+            "for(const item of rewards.filter((current:any)=>current.kind==='reward'))if(!item.read_at)void markInboxItemRead(item)",
+            "mark only rewards as read"
+          );
+
+          replaceOnce(
+            "const newNav = \"<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button><button aria-pressed={panel==='rewards'} onClick={openRewards}><Gift size={15}/> Mensajes / recompensas{unreadRewards>0&&<b className='ml-1 rounded-full bg-red-700 px-1.5 text-[10px] text-white'>{unreadRewards}</b>}</button><button aria-label=\\\"Configurar avisos\\\"",
+            "const newNav = \"<button aria-pressed={panel==='duels'} onClick={()=>show('duels')}>Duelos</button><button aria-pressed={panel==='rewards'} onClick={openRewards}><Gift size={15}/> Recompensas{unreadRewards>0&&<b className='ml-1 rounded-full bg-red-700 px-1.5 text-[10px] text-white'>{unreadRewards}</b>}</button><button aria-label=\\\"Configurar avisos\\\"",
+            "rewards-only navigation label"
+          );
+
+          const oldEmpty = "{panel==='duels'&&<>{!matches.length&&<p>Aquí verás tus retos enviados, recibidos y terminados. Desafía a alguien desde la clasificación.</p>}";
+          const newEmpty = "{panel==='duels'&&<><nav aria-label='Pestañas de duelos' className='mb-3 grid grid-cols-2 gap-2'><button type='button' aria-pressed={duelTab==='active'} onClick={()=>setDuelTab('active')}>En curso · {activeMatches.length}</button><button type='button' aria-pressed={duelTab==='finished'} onClick={()=>setDuelTab('finished')}>Finalizados · {finishedMatches.length}</button></nav>{!(duelTab==='finished'?finishedMatches:activeMatches).length&&<p>{duelTab==='finished'?'Todavía no tienes duelos finalizados.':'No tienes duelos activos. Desafía a alguien desde la clasificación.'}</p>}";
+          replaceOnce(oldEmpty, newEmpty, "duel list tabs");
+
+          replaceOnce(
+            "{matches.map(m=>{",
+            "{matches.filter((m:any)=>duelTab==='finished'?!!m.finished:!m.finished).map(m=>{",
+            "filter duels by selected tab"
+          );
+
+          const oldRewards = "{panel==='rewards'&&<>{!rewards.length&&<p>Aquí recibirás mensajes especiales, regalos festivos y recompensas por tus logros. Cuando tengas algo nuevo, aparecerá en este buzón.</p>}{rewards.map((item:any)=><article key={item.item_key}><small>{item.kind==='reward'?'RECOMPENSA':'MENSAJE'} · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{item.kind==='reward'&&Number(item.reward_xp)>0?(item.claimed_at?<p className=\\"text-emerald-300\\">Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className=\\"hot\\" disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>{item.read_at?'Leído':'Mensaje nuevo'}</small>}</article>)}</>}";
+          const newRewards = "{panel==='rewards'&&<>{!rewards.some((item:any)=>item.kind==='reward')&&<p>Aquí aparecerán tus recompensas semanales y los premios por hitos. Podrás reclamarlos desde este apartado.</p>}{rewards.filter((item:any)=>item.kind==='reward').map((item:any)=><article key={item.item_key}><small>RECOMPENSA · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{Number(item.reward_xp)>0?(item.claimed_at?<p className=\\"text-emerald-300\\">Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className=\\"hot\\" disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>Recompensa informativa</small>}</article>)}</>}";
+          replaceOnce(oldRewards, newRewards, "rewards-only content panel");
+
+          for (const required of [
+            "duelTab==='active'",
+            "duelTab==='finished'",
+            "Finalizados · {finishedMatches.length}",
+            "Recompensas",
+            "rewards.filter((item:any)=>item.kind==='reward')",
+            "Aquí aparecerán tus recompensas semanales y los premios por hitos.",
+          ]) if (!source.includes(required)) throw new Error("Duel tabs/rewards verification missing: " + required);
+
+          if (source.includes("Mensajes / recompensas") || source.includes("RECOMPENSA':'MENSAJE'")) {
+            throw new Error("The old messages-and-rewards area is still present.");
+          }
+          await writeFile(path, source);
+          console.log("Duel inbox is split into active and finished tabs; the old mixed messages/rewards area is now rewards-only.");
+          NODE
+
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
