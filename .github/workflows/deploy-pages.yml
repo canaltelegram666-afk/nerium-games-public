@@ -70,6 +70,16 @@ jobs:
             console.log("All runes and crystals stay visible; a selected tile gets a brief red glow, and crystal highlights follow the crystal ID.");
           }
 
+          function stripTileSelectionRules(css:string){
+            let removed=0;
+            const cleaned=css.replace(/([^{}]+)\{([^{}]*)\}/g,(rule,selector)=>{
+              const tileState=/\.tiles\b[^{}]*(?::focus(?:-visible)?|:active|:hover|:checked|\[aria-pressed\s*=|\.selected\b|\.correct\b|\.chosen\b|\.picked\b)/i.test(selector);
+              if(tileState){removed++;return "";}
+              return rule;
+            });
+            return {css:cleaned,removed};
+          }
+
           const indexCssPath = "dragon-gameboost/src/index.css";
           let indexCss = await readFile(indexCssPath, "utf8");
           for (const legacyMarker of [
@@ -77,20 +87,24 @@ jobs:
             "/* NERIUM TEMPORARY OPTION FLASH ONLY */",
           ]) {
             const at = indexCss.indexOf(legacyMarker);
-            if (at >= 0) indexCss = indexCss.slice(0, at).trimEnd() + "\n";
+            if (at >= 0) indexCss = indexCss.slice(0, at);
           }
+          const cleanedIndex = stripTileSelectionRules(indexCss);
+          indexCss = cleanedIndex.css.trimEnd() + "\n";
           await writeFile(indexCssPath, indexCss);
 
           const cssPath = "dragon-gameboost/src/components/inbox.css";
           let css = await readFile(cssPath, "utf8");
           const cssMarker = "/* NERIUM CLEAN OPTION FEEDBACK: TEMPORARY FLASH ONLY */";
           const at = css.indexOf(cssMarker);
-          if (at >= 0) css = css.slice(0, at).trimEnd();
+          if (at >= 0) css = css.slice(0, at);
+          const cleanedInbox = stripTileSelectionRules(css);
+          css = cleanedInbox.css.trimEnd() + "\n";
           css += [
             "",
             cssMarker,
             ".tiles button{-webkit-tap-highlight-color:transparent!important;}",
-            `.tiles button:focus:not(.nerium-option-flash),.tiles button:focus-visible:not(.nerium-option-flash),.tiles button:active:not(.nerium-option-flash),.tiles button:hover:not(.nerium-option-flash),.tiles button[aria-pressed="true"]:not(.nerium-option-flash),.tiles button:checked:not(.nerium-option-flash){outline:none!important;border-color:#4A242D!important;background:#1B1015!important;box-shadow:none!important;filter:none!important;}`,
+            '.tiles button:focus:not(.nerium-option-flash),.tiles button:focus-visible:not(.nerium-option-flash),.tiles button:active:not(.nerium-option-flash),.tiles button:hover:not(.nerium-option-flash),.tiles button[aria-pressed="true"]:not(.nerium-option-flash),.tiles button:checked:not(.nerium-option-flash){outline:none!important;border-color:#4A242D!important;background:#1B1015!important;box-shadow:none!important;filter:none!important;}',
             ".tiles button.nerium-option-flash{position:relative!important;overflow:hidden!important;isolation:isolate!important;outline:0!important;border-color:#FDA4AF!important;background:radial-gradient(circle at 50% 45%,#FFF7F8 0%,#FDA4AF 17%,#F43F5E 42%,#9F1239 68%,#2A0D14 100%)!important;box-shadow:0 0 0 2px rgba(253,164,175,.75),0 0 24px 9px rgba(230,46,61,.9),inset 0 0 28px rgba(255,255,255,.55)!important;color:transparent!important;font-size:0!important;}",
             ".tiles button.nerium-option-flash>*{visibility:hidden!important;opacity:0!important;}",
             "@keyframes nerium-option-flash-once{0%{transform:scale(.96);filter:brightness(1.5) blur(1px)}45%{transform:scale(1.03);filter:brightness(2.2) blur(0)}100%{transform:scale(1);filter:brightness(1.35) blur(0)}}",
@@ -98,7 +112,7 @@ jobs:
             ""
           ].join("\n");
           await writeFile(cssPath, css);
-
+          console.log("Removed " + (cleanedIndex.removed + cleanedInbox.removed) + " legacy tile-state CSS rules before installing the temporary-only flash.");          
           if (!source.includes("className={flash===i?'nerium-option-flash':undefined}") || source.includes("rune-selected-glow") || source.includes("rune-flash")) {
             throw new Error("Options still contain legacy persistent rune marking.");
           }
