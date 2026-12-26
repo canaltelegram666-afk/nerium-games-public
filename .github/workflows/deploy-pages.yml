@@ -50,7 +50,7 @@ jobs:
           node --input-type=module <<'NODE'
           import {readFile} from "node:fs/promises";
           for(const [file,ranges] of [
-            ["dragon-gameboost/src/App.tsx",[[1,45],[250,370],[640,715],[1150,1225]]],
+            ["dragon-gameboost/src/App.tsx",[[1,45],[250,370],[700,1150],[1150,1225]]],
             ["dragon-gameboost/src/components/Inbox.tsx",[[1,35],[155,220],[220,285],[350,450]]],
             ["dragon-gameboost/src/utils/neriumSync.ts",[[1,80]]]
           ]){
