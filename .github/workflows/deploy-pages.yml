@@ -1178,7 +1178,7 @@ jobs:
           if(panelStart<0||panelEnd<0)throw new Error("Could not find reward list in the buzón.");
           const rewardOnly="{panel==='rewards'&&<>{!rewards.some((item:any)=>item.kind==='reward')&&<p>Aquí aparecerán tus recompensas cuando consigas alguna.</p>}{rewards.filter((item:any)=>item.kind==='reward').map((item:any)=><article key={item.item_key}><small>RECOMPENSA · {expiry(item.created_at)}</small><h2>{item.title}</h2><p>{item.body}</p>{Number(item.reward_xp)>0?(item.claimed_at?<p className='text-emerald-300'>Reclamada · +{Number(item.reward_xp).toLocaleString('es-ES')} XP</p>:<button className='hot' disabled={busy} onClick={()=>claimInboxReward(item)}>Reclamar +{Number(item.reward_xp).toLocaleString('es-ES')} XP</button>):<small>Recompensa informativa</small>}</article>)}</>}";
           inbox=inbox.slice(0,panelStart)+rewardOnly+inbox.slice(panelEnd+panelEndMarker.length);
-          for(const required of ["show('rewards')","Buzón","rewards.filter((item:any)=>item.kind==='reward')","const count=rewards.filter((item:any)=>item.kind==='reward'&&!item.read_at).length"]){
+          for(const required of ["Buzón","rewards.filter((item:any)=>item.kind==='reward')","onClick={()=>{show('duels');fail('');void refresh()}}","aria-label={'Notificaciones · '+count}"]){
             if(!inbox.includes(required))throw new Error("Buzón verification missing: "+required);
           }
           await writeFile(inboxPath,inbox);
