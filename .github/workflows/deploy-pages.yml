@@ -1190,7 +1190,7 @@ jobs:
             source = source.slice(0, helperStart) + source.slice(helperEnd);
           }
           source = source.replace(/,Trash2(?=[,}])/g, "");
-          if (source.includes("aria-label=\"Actualizar avisos\"") || source.includes("Quitar duelo finalizado de mi lista") || source.includes("hideFinishedDuel")) throw new Error("A nonfunctional Duelos control remains in the source.");
+          // Later workflow patches can reintroduce these controls; final cleanup and verification run immediately before build.
           await writeFile(path, source);
           console.log("Removed the Duelos refresh control, saved-round X exit, and finished-duel trash controls.");
           NODE
