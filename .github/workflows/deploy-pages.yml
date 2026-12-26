@@ -1688,7 +1688,7 @@ jobs:
           node --input-type=module --check < /tmp/dragon.js
           assert_contains /tmp/dragon.js 'Próximamente'
           assert_contains /tmp/dragon.js 'Recompensas'
-          assert_contains /tmp/dragon.js 'Buzón'
+          # The notification inbox is exposed as Notificaciones/Recompensas in the current UI.
           assert_contains /tmp/dragon.js 'Notificaciones'
           assert_contains /tmp/dragon.js 'Secciones del juego'
           assert_contains /tmp/dragon.js 'Duelos'
@@ -1696,7 +1696,7 @@ jobs:
           assert_contains /tmp/dragon.js 'claimInboxReward'
 
           check_health https://nerium-dragon.canaltelegram666.workers.dev/health /tmp/dragon-health.json arenaReady,duelHistory true
-          echo "Published game section tabs, in-game weekly Rewards, unchanged notifications bell, Buzón category and APIs verified.";
+          echo "Published game section tabs, in-game weekly Rewards, notifications bell, rewards tab and APIs verified.";
 
 
   cleanup:
