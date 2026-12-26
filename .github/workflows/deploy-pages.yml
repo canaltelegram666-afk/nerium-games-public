@@ -44,6 +44,21 @@ jobs:
         working-directory: source
         run: node scripts/extract-dragon-gameboost.mjs
 
+      - name: Inspect account-root render and gift source
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile} from "node:fs/promises";
+          for(const [file,ranges] of [
+            ["dragon-gameboost/src/App.tsx",[[1,45],[250,370],[640,715],[1150,1225]]],
+            ["dragon-gameboost/src/components/Inbox.tsx",[[1,35],[155,220],[220,285],[350,450]]],
+            ["dragon-gameboost/src/utils/neriumSync.ts",[[1,80]]]
+          ]){
+            const lines=(await readFile(file,"utf8")).split("\n");
+            for(const [start,end] of ranges) console.log("\\n===== "+file+":"+start+"-"+end+" =====\\n"+lines.slice(start-1,end).map((x,i)=>(start+i)+": "+x).join("\\n"));
+          }
+          NODE
+
 
       - name: Remove persistent marks and flash every selected option briefly
         working-directory: source
