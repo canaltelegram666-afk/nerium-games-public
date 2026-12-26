@@ -1383,7 +1383,7 @@ jobs:
           if(/aria-label="Actualizar avisos"/.test(s)||/aria-label="Quitar duelo finalizado de mi lista"/.test(s)||/<Trash2\b/.test(s)) throw new Error('Duelos still contains a refresh or trash control');
           console.log('Removed refresh, close-X and trash controls from the final Duelos UI after all other patches.');
           NODE
-      - name: Restore daily actions and minigames inside Missions
+      - name: Keep daily actions in Missions and minigames in their own section
         working-directory: source
         run: |
           node --input-type=module <<'NODE'
@@ -1391,7 +1391,7 @@ jobs:
           const path = "dragon-gameboost/src/index.css";
           let css = await readFile(path, "utf8");
           const before = 'main[data-nerium-tab="misiones"] > :not(#misiones):not(:has(#misiones)){display:none!important}';
-          const after = 'main[data-nerium-tab="misiones"] > :not(#misiones):not(:has(#misiones)):not(:has(#acciones)):not(:has(#minijuegos)){display:none!important}';
+          const after = 'main[data-nerium-tab="misiones"] > :not(#misiones):not(:has(#misiones)):not(:has(#acciones)){display:none!important}';
           if (css.includes(before)) {
             css = css.replace(before, after);
           } else if (!css.includes(after)) {
@@ -1401,7 +1401,7 @@ jobs:
             throw new Error("Missions visibility rule verification failed.");
           }
           await writeFile(path, css);
-          console.log("Missions now also displays the daily actions, feeding controls, wheel and minigames alongside the streak calendar and missions.");
+          console.log("Missions displays daily actions and feeding controls; minigames remain exclusive to the Minijuegos section.");
           NODE
 
       - name: Build GameBoost Dragon
