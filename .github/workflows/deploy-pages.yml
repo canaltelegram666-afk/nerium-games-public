@@ -1017,6 +1017,60 @@ jobs:
           console.log("Duel inbox is split into active and finished tabs; the old mixed messages/rewards area is now rewards-only.");
           NODE
 
+      - name: Keep rewards locked until the Monday weekly reset
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "dragon-gameboost/src/components/Inbox.tsx";
+          let source = await readFile(path, "utf8");
+          const replaceOnce = (before, after, label) => {
+            const count = source.split(before).length - 1;
+            if (count !== 1) throw new Error("Expected one " + label + " anchor; found " + count);
+            source = source.replace(before, after);
+          };
+
+          const unlockState = [
+            " const rewardsUnlockAt=Date.UTC(2026,11,28,0,0,0)",
+            " const [rewardsReady,setRewardsReady]=useState(()=>Date.now()>=rewardsUnlockAt)",
+            " useEffect(()=>{",
+            "  if(rewardsReady)return",
+            "  const timer=window.setTimeout(()=>setRewardsReady(true),Math.max(0,rewardsUnlockAt-Date.now()))",
+            "  return ()=>window.clearTimeout(timer)",
+            " },[rewardsReady])",
+          ].join("\\n");
+          if (!source.includes("const rewardsUnlockAt=Date.UTC(2026,11,28,0,0,0)")) {
+            const stateAnchor = " const [duelTab,setDuelTab]=useState<'active'|'finished'>('active')";
+            replaceOnce(stateAnchor, stateAnchor + "\\n" + unlockState, "Monday rewards unlock state");
+          }
+
+          const oldOpen = " function openRewards(){\\n  show('rewards')";
+          const newOpen = " function openRewards(){\\n  if(!rewardsReady)return\\n  show('rewards')";
+          if (source.includes(oldOpen)) replaceOnce(oldOpen, newOpen, "rewards open guard");
+          else if (!source.includes("if(!rewardsReady)return")) throw new Error("Could not guard the rewards panel before Monday.");
+
+          const oldButton = "<button aria-pressed={panel==='rewards'} onClick={openRewards}>";
+          const newButton = "<button type='button' aria-pressed={rewardsReady&&panel==='rewards'} disabled={!rewardsReady} title={!rewardsReady?'Se desbloquea en el reinicio semanal del lunes (28 de diciembre, 00:00 UTC)':''} onClick={rewardsReady?openRewards:undefined} className={!rewardsReady?'opacity-50 cursor-not-allowed':''}>";
+          if (source.includes(oldButton)) replaceOnce(oldButton, newButton, "rewards tab lock");
+          else if (!source.includes("disabled={!rewardsReady}")) throw new Error("Rewards navigation is not locked.");
+
+          const oldLabel = "> Recompensas{unreadRewards>0&&<b className=";
+          const newLabel = "> {rewardsReady?'Recompensas':'Próximamente'}{rewardsReady&&unreadRewards>0&&<b className=";
+          if (source.includes(oldLabel)) replaceOnce(oldLabel, newLabel, "upcoming rewards label");
+          else if (!source.includes("rewardsReady?'Recompensas':'Próximamente'")) throw new Error("Upcoming rewards label is missing.");
+
+          for (const required of [
+            "const rewardsUnlockAt=Date.UTC(2026,11,28,0,0,0)",
+            "setRewardsReady(true)",
+            "disabled={!rewardsReady}",
+            "rewardsReady?'Recompensas':'Próximamente'",
+            "if(!rewardsReady)return",
+          ]) if (!source.includes(required)) throw new Error("Monday rewards lock verification failed: " + required);
+
+          await writeFile(path, source);
+          console.log("The rewards tab shows Próximamente and stays disabled until Monday 28 December 2026 at 00:00 UTC. An open app unlocks it automatically at the reset.");
+          NODE
+
       - name: Install GameBoost Dragon dependencies
         working-directory: source/dragon-gameboost
         run: npm install --no-audit --no-fund
@@ -1470,7 +1524,7 @@ jobs:
           esac
           curl --fail --silent --show-error "$DRAGON_JS_URL" -o /tmp/dragon.js
           node --input-type=module --check < /tmp/dragon.js
-          grep -F -q 'Mensajes / recompensas' /tmp/dragon.js
+          grep -F -q 'Próximamente' /tmp/dragon.js\n          grep -F -q 'Recompensas' /tmp/dragon.js
           grep -F -q 'claimInboxReward' /tmp/dragon.js
           curl --fail --silent --show-error https://nerium-dragon.canaltelegram666.workers.dev/health | grep -q '"arenaReady":true.*"duelHistory":true'
 
