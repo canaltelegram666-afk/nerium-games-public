@@ -383,12 +383,12 @@ jobs:
             "  <small style={{display:'block',marginTop:4,textAlign:'center',fontSize:10,color:'#B99DA3'}}>Dado de 6 caras · Si ambos números coinciden, se repite la tirada.</small>",
             " </section>",
             "}",
-          ].join('\\n');
+          ].join('\n');
 
           if (!source.includes('function DiceRollDisplay(')) {
             const propsAnchor = "type Props={player:string,day:string,tutorial:boolean,rival:any,clear:()=>void,onStats:(stats:any,used:number)=>void}";
             if (source.split(propsAnchor).length - 1 !== 1) throw new Error("Could not uniquely locate the Inbox component insertion point.");
-            source = source.replace(propsAnchor, helper + "\\n" + propsAnchor);
+            source = source.replace(propsAnchor, helper + "\n" + propsAnchor);
           }
 
           const patches = [
@@ -404,7 +404,7 @@ jobs:
             ],
             [
               "<p>Si igualáis en aciertos, gana quien sume menos tiempo activo en sus respuestas. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Sin respuestas no puedes ganar.</p>",
-              "<p>Si igualáis en aciertos tras las cinco rondas, jugáis tres rondas extra. Si seguís empatados, cada jugador tira un dado de seis caras: el número más alto gana. Si sale el mismo número, se repite la tirada. El tiempo de respuesta no decide el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos.</p>",
+              "<p>Si igualáis en aciertos tras las cinco rondas, se juegan tres rondas extra de desempate. Si seguís empatados, cada jugador tira un dado de seis caras: el número más alto gana. Si ambos sacan el mismo número, repetimos la tirada hasta que haya ganador. El tiempo de respuesta no decide el resultado. Pausar detiene tu tiempo, pero el plazo sigue corriendo. Las rondas no contestadas no suman aciertos.</p>",
               "start rules",
             ],
             [
@@ -414,7 +414,7 @@ jobs:
             ],
             [
               "Gana quien consiga más aciertos, sin importar el tiempo de respuesta. Si hay empate, se juegan tres rondas extra. Si seguís empatados, el duelo termina en empate y nadie gana ni pierde XP.",
-              "Gana quien consiga más aciertos. Si hay empate, se juegan tres rondas extra; si seguís empatados, cada jugador tira un dado de seis caras y gana el número más alto. Si coinciden, se repite la tirada. El tiempo no decide el resultado.",
+              "Gana quien consiga más aciertos. Si hay empate, se juegan tres rondas extra de desempate; si seguís empatados, cada jugador tira un dado de seis caras y gana el número más alto. Si coinciden, se repite la tirada. El tiempo no decide el resultado.",
               "news fairness text",
             ],
             [
